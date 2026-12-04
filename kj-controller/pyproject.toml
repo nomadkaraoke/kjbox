@@ -1,6 +1,6 @@
 [project]
 name = "kj-controller"
-version = "0.152.6"
+version = "0.152.7"
 description = "Web-based karaoke show management with mpv + VLC playback"
 requires-python = ">=3.11"
 
