@@ -2,6 +2,18 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-03 - Singer: unanswered photo question no longer shows "📷 Don't post" (v0.152.6)
+
+**Deploy:** frontend fix plus a `.py` docstring change, so auto-deploy restarts kj-controller (playback continues).
+- Live: a singer saw a red "📷 Don't post" on their song cards and read it as the venue saying social
+  media wasn't OK ("I don't know why it says that"). They had never answered the photo question; the
+  real setting sits in "Social media settings" below the song cards, which they hadn't scrolled to.
+- Cause: the per-song toggle treated "not answered" the same as "no".
+- Now an unanswered singer's cards show a neutral, dashed "📷 Photos OK?" that opens the Social media
+  settings box, scrolls it into view, highlights it and focuses "Yes". It never saves a per-song choice.
+  The answered states read as status, matching that box: "📷 Photos OK" / "🚫 No photos" (was
+  "📷 OK to post" / "📷 Don't post"). All 33 locales updated.
+
 ## 2026-11-20 - /history/night-media also lists direct plays (v0.152.4)
 
 `GET /history/night-media` gains a `plays` list: live plays of the night with no rotation entry (the KJ
