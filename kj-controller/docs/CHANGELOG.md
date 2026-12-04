@@ -4,6 +4,14 @@ Dated entries, newest first. Each entry notes any required deploy steps.
 
 ---
 
+## 2026-12-03 - Preview: cloud loose .cdg plays with its paired MP3 (v0.152.6)
+
+**Deploy:** `.py` + frontend → auto-deploy restarts kj-controller (playback continues); refresh the KJ page.
+
+- Previewing a Divebar mirror row that is a loose `.cdg` (brands like Sandell/SDK store graphics and audio as two separate files) showed "Graphics-only .cdg — no audio track", even though queueing that version already paired the MP3. Preview now pairs it the same way (`divebar.find_sibling_audio`, mirror-first search), fetches the MP3 into the same preview-cache dir and plays CDG + audio. The KJ UI sends `artist`/`song_title`/`brand_code` with divebar preview descriptors; without them the server splits the "Artist - Title" display title. Seen live 12-03 on SDK Katy Perry - Hot N Cold.
+
+---
+
 ## 2026-11-19 - KJ UI: collapsible side panel (v0.152.0)
 
 **Deploy:** frontend + version bump → auto-deploy restarts kj-controller (playback continues); refresh the KJ page.

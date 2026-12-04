@@ -67,3 +67,49 @@ def test_divebar_no_url_unavailable(svc, monkeypatch):
 def test_divebar_no_file_id(svc):
     r = svc.resolve({"source": "divebar"})
     assert r["mode"] == "unavailable"
+
+
+def _bare_cdg_setup(monkeypatch, sibling, calls):
+    monkeypatch.setattr(preview.divebar, "get_download_url",
+                        lambda fid, cfg: f"https://storage.googleapis.com/x/{fid}")
+    monkeypatch.setattr(preview.utils, "divebar_ext",
+                        lambda url, fmt: ".cdg" if url.endswith("CDG") else ".mp3")
+    monkeypatch.setattr(preview, "_download_to",
+                        lambda url, dst: (calls.append(dst), open(dst, "wb").write(b"x")))
+
+    def fake_find(fid, artist, title, brand, cfg, search_fn=None):
+        calls.append(("find", fid, artist, title, brand))
+        return sibling
+
+    monkeypatch.setattr(preview.divebar, "find_sibling_audio", fake_find)
+
+
+def test_divebar_bare_cdg_pairs_sibling_audio(svc, monkeypatch):
+    calls = []
+    _bare_cdg_setup(monkeypatch, {"file_id": "MP3", "format": "mp3"}, calls)
+    r = svc.resolve({"source": "divebar", "file_id": "CDG", "format": "cdg",
+                     "title": "Katy Perry - Hot N Cold", "brand_code": "SHDL"})
+    assert r["mode"] == "cdg"
+    assert r["ext"] == ".cdg"
+    assert ("find", "CDG", "Katy Perry", "Hot N Cold", "SHDL") in calls
+    entry = svc._tokens[r["token"]]
+    assert entry["graphics"].endswith("blob.cdg")
+    assert entry["audio"].endswith("audio.mp3") and os.path.exists(entry["audio"])
+
+
+def test_divebar_bare_cdg_prefers_explicit_artist_title(svc, monkeypatch):
+    calls = []
+    _bare_cdg_setup(monkeypatch, {"file_id": "MP3", "format": "mp3"}, calls)
+    svc.resolve({"source": "divebar", "file_id": "CDG", "format": "cdg",
+                 "title": "ignored", "artist": "A - B", "song_title": "T"})
+    assert ("find", "CDG", "A - B", "T", None) in calls
+
+
+def test_divebar_bare_cdg_without_sibling_unavailable(svc, monkeypatch):
+    calls = []
+    _bare_cdg_setup(monkeypatch, None, calls)
+    r = svc.resolve({"source": "divebar", "file_id": "CDG", "format": "cdg",
+                     "title": "Katy Perry - Hot N Cold"})
+    assert r["mode"] == "unavailable"
+    assert "no audio track" in r["reason"]
+    assert r["ext"] == ".cdg"
