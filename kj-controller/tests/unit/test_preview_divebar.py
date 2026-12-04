@@ -119,13 +119,18 @@ def test_divebar_bare_cdg_evicted_pair_unavailable(svc, monkeypatch):
     calls = []
     _bare_cdg_setup(monkeypatch, {"file_id": "MP3", "format": "mp3"}, calls)
 
+    evictions = []
+
     def evict_everything():
-        import shutil
-        shutil.rmtree(os.path.join(svc.cache.root, "gcsblob"),
-                      ignore_errors=True)
+        # Only the eviction after the audio download (the 2nd) wipes the pair.
+        evictions.append(1)
+        if len(evictions) == 2:
+            import shutil
+            shutil.rmtree(os.path.join(svc.cache.root, "gcsblob"), ignore_errors=True)
 
     monkeypatch.setattr(svc.cache, "evict_if_needed", evict_everything)
     r = svc.resolve({"source": "divebar", "file_id": "CDG", "format": "cdg",
                      "title": "Katy Perry - Hot N Cold"})
+    assert len(evictions) == 2
     assert r["mode"] == "unavailable"
     assert "token" not in r
