@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (opcional, para que podamos etiquetarte)",
     "instagramPlaceholder": "@tunombre",
     "instagramInvalid": "Eso no parece un usuario de Instagram: usa solo letras, números, puntos y guiones bajos.",
-    "songOk": "📷 Fotos OK",
-    "songNo": "🚫 Sin fotos",
+    "songOk": "📷 Se puede publicar",
+    "songNo": "🚫 No publicada",
     "songOkTitle": "Podríamos publicar fotos/videos de esta canción en redes sociales. Toca si prefieres que no lo hagamos.",
     "songNoTitle": "No se publicarán fotos/videos de esta canción en redes sociales. Toca para permitirlo.",
     "songOkSaved": "✓ De acuerdo, se podrán publicar fotos o videos de esa canción.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "¿Prefieres omitir solo una de tus canciones o todo lo de esta noche?",
     "scopeOne": "Solo una canción",
     "scopeAll": "Nada de esta noche",
-    "scopeOneHint": "Toca «📷 Fotos OK» en la canción que prefieras que no publiquemos.",
-    "songAsk": "📷 ¿Fotos OK?",
+    "scopeOneHint": "Toca \"📷 Se puede publicar\" en la canción que prefieras que no publiquemos.",
+    "songAsk": "📷 ¿Podemos publicar?",
     "songAskTitle": "No has indicado si podemos publicar fotos/videos tuyos en redes sociales. Toca para responder."
   },
   "prefs": {

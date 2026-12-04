@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (nem kötelező, csak hogy megjelölhessünk)",
     "instagramPlaceholder": "@neved",
     "instagramInvalid": "Ez nem tűnik érvényes Instagram-felhasználónévnek: csak betűket, számokat, pontot és aláhúzásjelet tartalmazhat.",
-    "songOk": "📷 Képek mehetnek",
-    "songNo": "🚫 Ne menjen kép",
+    "songOk": "📷 Mehet a poszt",
+    "songNo": "🚫 Nem osztjuk meg",
     "songOkTitle": "Erről a dalról kikerülhetnek fotók/videók a közösségi médiába. Koppints, ha inkább mégsem szeretnéd.",
     "songNoTitle": "Erről a dalról nem posztolunk fotókat/videókat a közösségi médiában. Koppints, ha mégis engedélyeznéd.",
     "songOkSaved": "✓ Rendben, erről a dalról posztolhatunk fotót/videót.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Csak ennél az egy dalnál hagyjuk ki a posztolást, vagy a ma esti összes szereplésednél?",
     "scopeOne": "Csak egy dalt",
     "scopeAll": "Semmit a mai estéről",
-    "scopeOneHint": "Koppints a „📷 Képek mehetnek” gombra annál a dalnál, amit inkább ne tegyünk ki.",
-    "songAsk": "📷 Képek mehetnek?",
+    "scopeOneHint": "Koppints a „📷 Mehet a poszt” gombra annál a dalnál, amit inkább ne tegyünk ki.",
+    "songAsk": "📷 Megoszthatjuk?",
     "songAskTitle": "Még nem adtad meg, hogy kikerülhetnek-e rólad fotók/videók a közösségi oldalakra. Koppints a válaszhoz."
   },
   "prefs": {

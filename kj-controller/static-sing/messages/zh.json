@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram（选填，方便我们 @ 你）",
     "instagramPlaceholder": "@yourname",
     "instagramInvalid": "这看起来不太像 Instagram 账号：只能包含字母、数字、点号和下划线。",
-    "songOk": "📷 可以拍照",
-    "songNo": "🚫 不拍照片",
+    "songOk": "📷 可以发布",
+    "songNo": "🚫 不发布",
     "songOkTitle": "这首歌的照片/视频可能会发到社交媒体上。如果你不希望发布，请点击。",
     "songNoTitle": "这首歌的照片/视频不会发到社交平台上。点击改为允许。",
     "songOkSaved": "✓ 好的，这首歌的照片/视频可能会发布。",
@@ -640,8 +640,8 @@
     "scopeQuestion": "是只不发布这一首，还是今晚所有的歌都不发？",
     "scopeOne": "仅某一首歌",
     "scopeAll": "今晚的所有内容都别发",
-    "scopeOneHint": "点击你不希望我们发布的歌曲上的“📷 可以拍照”。",
-    "songAsk": "📷 可以拍照吗？",
+    "scopeOneHint": "如果有哪首歌不想让我们发，请点击那首歌上的“📷 可以发布”。",
+    "songAsk": "📷 可以发布吗？",
     "songAskTitle": "你还没说明是否可以将你的照片/视频发到社交媒体上。点击回答。"
   },
   "prefs": {

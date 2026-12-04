@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (opsyonal, para ma-tag ka namin)",
     "instagramPlaceholder": "@iyongpangalan",
     "instagramInvalid": "Hindi ito mukhang Instagram handle: mga titik, numero, tuldok, at underscore lang.",
-    "songOk": "📷 Photos OK",
-    "songNo": "🚫 Huwag kuhanan",
+    "songOk": "📷 Pwedeng i-post",
+    "songNo": "🚫 Huwag i-post",
     "songOkTitle": "Maaaring i-post sa social media ang mga litrato/video ng kantang ito. Pindutin kung mas gusto mong huwag itong i-post.",
     "songNoTitle": "Hindi ipo-post sa social media ang mga litrato/video ng kantang ito. Pindutin para payagan.",
     "songOkSaved": "✓ Sige, maaaring i-post ang mga litrato/video ng kantang 'yan.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Huwag i-post ang isa lang sa mga kanta mo, o ang lahat para sa gabing ito?",
     "scopeOne": "Isang kanta lang",
     "scopeAll": "Kahit ano mula ngayong gabi",
-    "scopeOneHint": "Pindutin ang \"📷 Photos OK\" sa kanta na ayaw mong i-post namin.",
-    "songAsk": "📷 Photos OK?",
+    "scopeOneHint": "Pindutin ang \"📷 Pwedeng i-post\" sa kantang mas gusto mong huwag naming i-post.",
+    "songAsk": "📷 Pwede bang i-post?",
     "songAskTitle": "Hindi mo pa nasasabi kung puwedeng i-post sa social media ang mga litrato/video mo. Pindutin para sumagot."
   },
   "prefs": {

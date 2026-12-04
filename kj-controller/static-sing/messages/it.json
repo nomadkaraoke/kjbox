@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (facoltativo, per taggarti)",
     "instagramPlaceholder": "@iltuonome",
     "instagramInvalid": "Non sembra un nome utente Instagram valido: usa solo lettere, numeri, punti e trattini bassi.",
-    "songOk": "📷 Foto OK",
-    "songNo": "🚫 Niente foto",
+    "songOk": "📷 OK pubblicare",
+    "songNo": "🚫 Non pubblicata",
     "songOkTitle": "Foto e video di questo brano potrebbero essere pubblicati sui social. Tocca se preferisci di no.",
     "songNoTitle": "Foto e video di questo brano non saranno pubblicati sui social. Tocca per autorizzarli.",
     "songOkSaved": "✓ OK, foto e video di quella canzone possono essere pubblicati.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Vuoi evitare la pubblicazione solo per un brano o per tutto quello di stasera?",
     "scopeOne": "Solo una canzone",
     "scopeAll": "Niente di stasera",
-    "scopeOneHint": "Tocca \"📷 Foto OK\" sul brano che preferisci non venga pubblicato.",
-    "songAsk": "📷 Foto OK?",
+    "scopeOneHint": "Tocca \"📷 OK pubblicare\" sulla canzone che preferisci non pubblichiamo.",
+    "songAsk": "📷 Possiamo pubblicare?",
     "songAskTitle": "Non hai indicato se possiamo pubblicare foto e video sui social. Tocca per rispondere."
   },
   "prefs": {

@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (optional, damit wir dich markieren können)",
     "instagramPlaceholder": "@deinname",
     "instagramInvalid": "Das sieht nicht nach einem Instagram-Namen aus: Bitte nur Buchstaben, Zahlen, Punkte und Unterstriche verwenden.",
-    "songOk": "📷 Fotos OK",
-    "songNo": "🚫 Keine Fotos",
+    "songOk": "📷 Darf gepostet werden",
+    "songNo": "🚫 Nicht gepostet",
     "songOkTitle": "Fotos/Videos von diesem Song dürfen auf Social Media gepostet werden. Tippe hier, wenn du das lieber nicht möchtest.",
     "songNoTitle": "Fotos/Videos von diesem Song werden nicht auf Social Media gepostet. Tippe hier, um es zu erlauben.",
     "songOkSaved": "✓ Alles klar, Fotos/Videos von diesem Song dürfen gepostet werden.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Nur diesen einen Song nicht posten oder gar nichts von heute Abend?",
     "scopeOne": "Nur einen bestimmten Song nicht",
     "scopeAll": "Gar nichts von heute Abend",
-    "scopeOneHint": "Tippe bei dem Song, den wir lieber nicht posten sollen, auf „📷 Fotos OK“.",
-    "songAsk": "📷 Fotos OK?",
+    "scopeOneHint": "Tippe bei dem Song, den wir lieber nicht posten sollen, auf „📷 Darf gepostet werden“.",
+    "songAsk": "📷 Posten okay?",
     "songAskTitle": "Du hast noch nicht angegeben, ob Fotos/Videos von dir auf Social Media dürfen. Tippe hier, um zu antworten."
   },
   "prefs": {

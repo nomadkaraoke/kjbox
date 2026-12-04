@@ -2710,7 +2710,7 @@ def song_consent():
     Ownership is proven with the request's edit_token, like /photo-consent.
     Body: ``{consent: "yes"|"no"|null, item: {id, edit_token}}``.
     A singer who never answered the night question doesn't reach this route:
-    their song card shows "📷 Photos OK?", which opens that question instead.
+    their song card shows "📷 OK to post?", which opens that question instead.
     """
     store = getattr(current_app, "sing_store", None)
     if store is None:

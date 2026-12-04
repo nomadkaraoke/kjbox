@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (valfritt, så att vi kan tagga dig)",
     "instagramPlaceholder": "@dittnamn",
     "instagramInvalid": "Det där ser inte ut som ett Instagram-användarnamn: använd bara bokstäver, siffror, punkter och understreck.",
-    "songOk": "📷 Foton OK",
-    "songNo": "🚫 Inga foton",
+    "songOk": "📷 Får publiceras",
+    "songNo": "🚫 Publiceras inte",
     "songOkTitle": "Foton/videor från den här låten kan komma att läggas upp på sociala medier. Tryck om du hellre inte vill det.",
     "songNoTitle": "Foton/videor från den här låten kommer inte att läggas upp på sociala medier. Tryck för att tillåta det.",
     "songOkSaved": "✓ Okej, foton/videor från den låten kan komma att läggas upp.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Vill du hoppa över att lägga upp just en av dina låtar, eller allt från ikväll?",
     "scopeOne": "Bara en låt",
     "scopeAll": "Inget från i kväll",
-    "scopeOneHint": "Tryck på \"📷 Foton OK\" vid den låt du helst inte vill att vi lägger upp.",
-    "songAsk": "📷 Foton OK?",
+    "scopeOneHint": "Tryck på \"📷 Får publiceras\" på låten du helst inte vill att vi lägger upp.",
+    "songAsk": "📷 Får det publiceras?",
     "songAskTitle": "Du har inte angett om foton/videor på dig får läggas upp på sociala medier. Tryck för att svara."
   },
   "prefs": {

@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (valgfritt, så vi kan tagge deg)",
     "instagramPlaceholder": "@dittnavn",
     "instagramInvalid": "Det ser ikke ut som et Instagram-brukernavn: kun bokstaver, tall, punktum og understrek.",
-    "songOk": "📷 Bilder OK",
-    "songNo": "🚫 Ingen bilder",
+    "songOk": "📷 OK å legge ut",
+    "songNo": "🚫 Ikke delt",
     "songOkTitle": "Bilder/videoer fra denne sangen kan bli lagt ut på sosiale medier. Trykk hvis du helst ikke vil det.",
     "songNoTitle": "Bilder/videoer fra denne sangen blir ikke lagt ut på sosiale medier. Trykk for å tillate.",
     "songOkSaved": "✓ OK, bilder/videoer av den sangen kan legges ut.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Vil du unngå publisering av bare én sang, eller alt fra i kveld?",
     "scopeOne": "Bare én sang",
     "scopeAll": "Ingenting fra i kveld",
-    "scopeOneHint": "Trykk på «📷 Bilder OK» på sangen du helst ikke vil at vi skal legge ut.",
-    "songAsk": "📷 Bilder OK?",
+    "scopeOneHint": "Trykk på «📷 OK å legge ut» på sangen du helst ikke vil at vi skal legge ut.",
+    "songAsk": "📷 Greit å dele?",
     "songAskTitle": "Du har ikke svart på om bilder/videoer av deg kan deles på sosiale medier. Trykk her for å svare."
   },
   "prefs": {

@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (opcjonalnie, żebyśmy mogli Cię oznaczyć)",
     "instagramPlaceholder": "@twojanazwa",
     "instagramInvalid": "To nie wygląda na nazwę użytkownika na Instagramie: dozwolone są tylko litery, cyfry, kropki i podkreślenia.",
-    "songOk": "📷 Zdjęcia OK",
-    "songNo": "🚫 Bez zdjęć",
+    "songOk": "📷 Można publikować",
+    "songNo": "🚫 Bez publikacji",
     "songOkTitle": "Zdjęcia/nagrania z tej piosenki mogą trafić do mediów społecznościowych. Dotknij, jeśli wolisz, żeby ich nie było.",
     "songNoTitle": "Zdjęcia/nagrania z tej piosenki nie trafią do mediów społecznościowych. Dotknij, aby na to zezwolić.",
     "songOkSaved": "✓ OK, zdjęcia/filmy z tej piosenki mogą być publikowane.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Nie publikować tylko tej jednej piosenki czy wszystkiego z dzisiejszego wieczoru?",
     "scopeOne": "Tylko jedna piosenka",
     "scopeAll": "Nic z dzisiejszego wieczoru",
-    "scopeOneHint": "Dotknij „📷 Zdjęcia OK” przy piosence, której wolisz, żebyśmy nie wrzucali.",
-    "songAsk": "📷 Zdjęcia OK?",
+    "scopeOneHint": "Dotknij „📷 Można publikować” przy piosence, której wolisz, żebyśmy nie publikowali.",
+    "songAsk": "📷 Możemy wrzucić fotkę?",
     "songAskTitle": "Nie masz jeszcze wybranej zgody na zdjęcia/nagrania w mediach społecznościowych. Dotknij, aby wybrać."
   },
   "prefs": {

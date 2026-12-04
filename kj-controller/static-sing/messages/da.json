@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (valgfrit, så vi kan tagge dig)",
     "instagramPlaceholder": "@ditnavn",
     "instagramInvalid": "Det ligner ikke et gyldigt Instagram-brugernavn: Brug kun bogstaver, tal, prikker og understregningstegn.",
-    "songOk": "📷 Billeder OK",
-    "songNo": "🚫 Ingen billeder",
+    "songOk": "📷 Må gerne deles",
+    "songNo": "🚫 Bliver ikke delt",
     "songOkTitle": "Billeder/videoer fra denne sang må gerne deles på sociale medier. Tryk, hvis du helst er fri.",
     "songNoTitle": "Billeder/videoer fra denne sang bliver ikke delt på sociale medier. Tryk for at tillade det.",
     "songOkSaved": "✓ Modtaget, billeder/videoer af den sang må gerne deles.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Vil du undgå deling af blot én sang eller alt fra i aften?",
     "scopeOne": "Bare én sang",
     "scopeAll": "Intet fra i aften",
-    "scopeOneHint": "Tryk på \"📷 Billeder OK\" ved den sang, du helst ikke vil have, vi deler.",
-    "songAsk": "📷 Billeder OK?",
+    "scopeOneHint": "Tryk på \"📷 Må gerne deles\" ved den sang, du helst ikke vil have, at vi deler.",
+    "songAsk": "📷 Må det deles?",
     "songAskTitle": "Du har ikke taget stilling til, om billeder/videoer af dig må deles på sociale medier. Tryk for at svare."
   },
   "prefs": {

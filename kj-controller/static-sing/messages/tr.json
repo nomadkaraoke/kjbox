@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (isteğe bağlı, seni etiketleyebilmemiz için)",
     "instagramPlaceholder": "@adin",
     "instagramInvalid": "Bu geçerli bir Instagram kullanıcı adına benzemiyor: yalnızca harf, rakam, nokta ve alt çizgi kullanabilirsin.",
-    "songOk": "📷 Fotoğraf Çekilebilir",
-    "songNo": "🚫 Fotoğraf Çekilmesin",
+    "songOk": "📷 Paylaşılabilir",
+    "songNo": "🚫 Paylaşılmasın",
     "songOkTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılabilir. Paylaşılmasını istemiyorsan dokun.",
     "songNoTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılmayacak. İzin vermek için dokun.",
     "songOkSaved": "✓ Tamamdır, bu şarkının fotoğraf/videoları paylaşılabilir.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Sadece şarkılarından biri mi paylaşılmasın, yoksa bu geceki her şey mi?",
     "scopeOne": "Sadece bir şarkı",
     "scopeAll": "Bu geceden hiçbir şey paylaşılmasın",
-    "scopeOneHint": "Paylaşılmasını istemediğin şarkıda \"📷 Fotoğraf Çekilebilir\"e dokun.",
-    "songAsk": "📷 Fotoğraf Çekilebilir mi?",
+    "scopeOneHint": "Paylaşılmasını istemediğin şarkının yanındaki \"📷 Paylaşılabilir\" butonuna dokun.",
+    "songAsk": "📷 Paylaşabilir miyiz?",
     "songAskTitle": "Fotoğraf veya videolarının sosyal medyada paylaşılıp paylaşılamayacağını belirtmedin. Yanıtlamak için dokun."
   },
   "prefs": {

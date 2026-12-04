@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (neobavezno, kako bismo te mogli označiti)",
     "instagramPlaceholder": "@tvojeime",
     "instagramInvalid": "To ne izgleda kao Instagram korisničko ime: dopuštena su samo slova, brojke, točke i donje crte.",
-    "songOk": "📷 Slike OK",
-    "songNo": "🚫 Bez slikanja",
+    "songOk": "📷 Može objava",
+    "songNo": "🚫 Bez objavljivanja",
     "songOkTitle": "Fotografije/snimke ove pjesme mogu biti objavljene na društvenim mrežama. Dodirni ako to ipak ne želiš.",
     "songNoTitle": "Fotografije/snimke ove pjesme neće biti objavljene na društvenim mrežama. Dodirni da dopustiš.",
     "songOkSaved": "✓ U redu, fotografije/videozapisi te pjesme mogu se objaviti.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Želiš li preskočiti objavu samo jedne svoje pjesme ili svega od večeras?",
     "scopeOne": "Samo jednu pjesmu",
     "scopeAll": "Ništa od večeras",
-    "scopeOneHint": "Dodirni „📷 Slike OK” na pjesmi za koju ne želiš da je objavimo.",
-    "songAsk": "📷 Slike OK?",
+    "scopeOneHint": "Dodirni „📷 Može objava” na pjesmi za koju ne želiš da je objavimo.",
+    "songAsk": "📷 Smijemo li objaviti?",
     "songAskTitle": "Nisi se izjasnio/la smiju li tvoje fotografije/snimke na društvene mreže. Dodirni za odgovor."
   },
   "prefs": {

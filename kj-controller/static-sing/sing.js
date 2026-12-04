@@ -5356,11 +5356,13 @@ function maybeShowPushPrompt() {
       }
       delete status.dataset.scopeConfirmed;
       setPhotoConsentLocal(v);
+      _refreshSongConsentButtons();
       try {
         await savePhotoConsent(v);
         status.textContent = t("photoConsent.saved");
       } catch (e) {
         setPhotoConsentLocal(prev);
+        _refreshSongConsentButtons();
         status.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("photoConsent.saveFailed");
       }
     }, status, { bare: true, onHandle: async () => {
@@ -5464,7 +5466,7 @@ function _songConsentButton(item) {
   // A red "Don't post" here read as the venue forbidding social media
   // (2026-12-03). Ask instead, and take them to the one real question.
   if (!effective) {
-    return el("button", {
+    const ask = el("button", {
       type: "button",
       class: "song-card-action song-consent song-consent-unset",
       "data-testid": "song-consent",
@@ -5472,6 +5474,8 @@ function _songConsentButton(item) {
       title: t("photoConsent.songAskTitle"),
       onclick: (e) => { e.stopPropagation(); _openPhotoConsentSetting(); },
     }, t("photoConsent.songAsk"));
+    ask._item = item;
+    return ask;
   }
   const ok = effective === "yes";
   const btn = el("button", {
@@ -5503,7 +5507,18 @@ function _songConsentButton(item) {
       }
     },
   }, ok ? t("photoConsent.songOk") : t("photoConsent.songNo"));
+  btn._item = item;
   return btn;
+}
+
+// The night answer just changed: redraw the song cards' 📷 pills in place so
+// they reflect it now, not at the next 15 s poll.
+function _refreshSongConsentButtons() {
+  for (const old of document.querySelectorAll('[data-testid="song-consent"]')) {
+    if (!old._item) continue;
+    const fresh = _songConsentButton(old._item);
+    if (fresh) old.replaceWith(fresh); else old.remove();
+  }
 }
 
 // Open the social-media section in My songs and bring it into view (it sits

@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (opțional, ca să-ți dăm tag)",
     "instagramPlaceholder": "@numeletau",
     "instagramInvalid": "Nu pare să fie un cont de Instagram valid: folosește doar litere, cifre, puncte și caractere de subliniere (_).",
-    "songOk": "📷 Poze OK",
-    "songNo": "🚫 Fără poze",
+    "songOk": "📷 Permite postarea",
+    "songNo": "🚫 Nu se postează",
     "songOkTitle": "Pozele/videoclipurile de la această melodie pot fi postate pe rețelele sociale. Apasă dacă preferi să nu fie postate.",
     "songNoTitle": "Pozele/videoclipurile de la această melodie nu vor fi postate pe rețelele sociale. Apasă pentru a le permite.",
     "songOkSaved": "✓ În regulă, fotografiile/videoclipurile de la piesa respectivă pot fi postate.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Să nu postăm doar o singură melodie sau nimic din seara asta?",
     "scopeOne": "Doar o melodie",
     "scopeAll": "Nimic din seara asta",
-    "scopeOneHint": "Apasă pe „📷 Poze OK” la melodia pe care ai prefera să nu o postăm.",
-    "songAsk": "📷 Poze OK?",
+    "scopeOneHint": "Apasă pe „📷 Permite postarea” la piesa pe care preferi să n-o postăm.",
+    "songAsk": "📷 Putem posta?",
     "songAskTitle": "Nu ai specificat dacă pozele/videoclipurile cu tine pot apărea pe rețelele sociale. Apasă pentru a răspunde."
   },
   "prefs": {

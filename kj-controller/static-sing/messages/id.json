@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (opsional, biar bisa kami tag)",
     "instagramPlaceholder": "@namakamu",
     "instagramInvalid": "Format username Instagram kurang pas: hanya huruf, angka, titik, dan garis bawah.",
-    "songOk": "📷 Boleh foto",
-    "songNo": "🚫 Jangan foto",
+    "songOk": "📷 Boleh diunggah",
+    "songNo": "🚫 Tidak diposting",
     "songOkTitle": "Foto/video dari lagu ini boleh diunggah ke media sosial. Ketuk jika tidak ingin diunggah.",
     "songNoTitle": "Foto/video dari lagu ini tidak akan diunggah ke media sosial. Ketuk untuk mengizinkannya.",
     "songOkSaved": "✓ Sip, foto/video lagu itu boleh diunggah.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Jangan unggah lagu ini saja, atau semua penampilan malam ini?",
     "scopeOne": "Hanya satu lagu",
     "scopeAll": "Jangan unggah apa pun malam ini",
-    "scopeOneHint": "Ketuk \"📷 Boleh foto\" pada lagu yang tidak ingin Anda tampilkan di medsos.",
-    "songAsk": "📷 Boleh foto?",
+    "scopeOneHint": "Ketuk \"📷 Boleh diunggah\" pada lagu yang tidak ingin kamu tampilkan.",
+    "songAsk": "📷 Boleh diposting?",
     "songAskTitle": "Kamu belum memilih apakah foto/video kamu boleh diunggah ke media sosial. Ketuk untuk menjawab."
   },
   "prefs": {

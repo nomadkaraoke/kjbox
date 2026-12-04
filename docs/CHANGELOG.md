@@ -9,10 +9,11 @@ Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](a
   media wasn't OK ("I don't know why it says that"). They had never answered the photo question; the
   real setting sits in "Social media settings" below the song cards, which they hadn't scrolled to.
 - Cause: the per-song toggle treated "not answered" the same as "no".
-- Now an unanswered singer's cards show a neutral, dashed "📷 Photos OK?" that opens the Social media
+- Now an unanswered singer's cards show a neutral, dashed "📷 OK to post?" that opens the Social media
   settings box, scrolls it into view, highlights it and focuses "Yes". It never saves a per-song choice.
-  The answered states read as status, matching that box: "📷 Photos OK" / "🚫 No photos" (was
-  "📷 OK to post" / "📷 Don't post"). All 33 locales updated.
+  Answering redraws the cards' pills at once. The answered states read as status: "📷 OK to post" /
+  "🚫 Not posted" (was "📷 OK to post" / "📷 Don't post"). Labels stay about *posting*, not taking
+  photos (an earlier "Photos OK" draft translated as "OK to take photos" in several locales).
 
 ## 2026-11-20 - /history/night-media also lists direct plays (v0.152.4)
 

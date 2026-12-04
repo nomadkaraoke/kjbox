@@ -631,8 +631,8 @@
     "instagramLabel": "Instagram (valinnainen, jotta voimme tägätä sinut)",
     "instagramPlaceholder": "@nimesi",
     "instagramInvalid": "Tuo ei näytä Instagram-käyttäjänimeltä: käytä vain kirjaimia, numeroita, pisteitä ja alaviivoja.",
-    "songOk": "📷 Kuvat sopivat",
-    "songNo": "🚫 Ei kuvia",
+    "songOk": "📷 Saa julkaista",
+    "songNo": "🚫 Ei julkaista",
     "songOkTitle": "Tämän kappaleen kuvia tai videoita voidaan julkaista somessa. Napauta, jos haluat kieltää ne.",
     "songNoTitle": "Tämän kappaleen kuvia tai videoita ei julkaista somessa. Napauta, jos haluat sallia ne.",
     "songOkSaved": "✓ Selvä juttu, kuvia tai videoita tästä biisistä voidaan julkaista.",
@@ -640,8 +640,8 @@
     "scopeQuestion": "Jätetäänkö julkaisematta vain yksi kappaleistasi vai koko tämä ilta?",
     "scopeOne": "Vain yksi biisi",
     "scopeAll": "Ei mitään tältä illalta",
-    "scopeOneHint": "Napauta ”📷 Kuvat sopivat” sen kappaleen kohdalta, jota et halua meidän julkaisevan.",
-    "songAsk": "📷 Sopivatko kuvat?",
+    "scopeOneHint": "Napauta \"📷 Saa julkaista\" sen biisin kohdalla, jota et halua meidän julkaisevan.",
+    "songAsk": "📷 Saako julkaista?",
     "songAskTitle": "Et ole vielä kertonut, saako sinusta julkaista kuvia tai videoita somessa. Vastaa napauttamalla."
   },
   "prefs": {
