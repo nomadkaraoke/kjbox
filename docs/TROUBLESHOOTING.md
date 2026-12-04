@@ -234,6 +234,16 @@ the KJ gets a "Library drive is offline — replug the SSD" toast (503 `library_
 instead of "ZIP file does not contain a playable .mp3" / "Invalid or inaccessible file path",
 so don't go trying other versions: replug the drive.
 
+**Recurrence (2026-12-04, 00:36 mid-show):** same signature. Two gaps found and closed in v0.152.7:
+- **No banner:** the monitor's `os.listdir()` of the mount root was answered from the kernel cache, so it stayed
+  "healthy" for minutes while every song read failed with EIO. It now also does an uncached `O_DIRECT` read of
+  `<mount>/.kjbox-health-probe`.
+- **Likely root cause — UAS:** the drive (USB id `0781:55af`) was bound to the `uas` driver. Upstream Linux added an
+  `IGNORE_UAS` quirk for exactly this device in July 2025 ("poor compatibility with UAS drivers"), but NomadPC's 6.8
+  kernel predates it. Applied by hand: `/etc/modprobe.d/sandisk-extreme-pro-no-uas.conf` →
+  `options usb-storage quirks=0781:55af:u` + `update-initramfs -u`. Check with `lsusb -t` (must say
+  `Driver=usb-storage`, not `uas`). If it hangs again even with UAS off, the drive/bridge itself is failing → replace.
+
 **Fix — only a physical power cycle recovers it:**
 1. Unplug the SSD's USB cable from the NomadPC, wait ~10 seconds, plug it back in.
 2. The drive auto-mounts and ext4 journal recovery runs on mount (check

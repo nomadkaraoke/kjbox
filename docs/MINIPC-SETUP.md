@@ -901,6 +901,20 @@ echo 'UUID=b5ec3a27-4477-467e-a002-fd7ab8b3b755 /media/nomad/Nomad4TBOne ext4 de
 - `0 2` — enables fsck on boot (after root filesystem)
 - Replace the UUID with the actual value from `blkid`
 
+
+### 6.2.1 Disable UAS for the SanDisk Extreme Pro
+
+The SanDisk Extreme Pro (USB id `0781:55af`) wedges under the Linux `uas` driver ("Medium not present", every read
+EIO, only a physical replug recovers it — see TROUBLESHOOTING.md). Force the plain `usb-storage` driver (upstream
+kernels ≥ mid-2025 do this automatically):
+
+```bash
+echo 'options usb-storage quirks=0781:55af:u' | sudo tee /etc/modprobe.d/sandisk-extreme-pro-no-uas.conf
+sudo update-initramfs -u
+# takes effect on next replug/reboot; verify:
+lsusb -t | grep -i "mass storage"   # Driver=usb-storage (not uas)
+```
+
 ### 6.3 Filler Music
 
 Copy filler music tracks to `/opt/nomad/FillerMusic/`. These play between karaoke songs.

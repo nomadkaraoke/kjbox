@@ -178,3 +178,105 @@ def test_stuck_probe_does_not_accumulate_a_thread_per_poll(tmp_path, monkeypatch
     finally:
         release.set()
         mon._probe_thread.join(timeout=2)
+
+
+# --- Uncached O_DIRECT probe (2026-12-04: listdir() of the mount root kept
+# succeeding from the dentry cache while every real read failed with EIO) ---
+
+import errno
+
+import external_media_monitor as emm
+
+
+def _force_direct_io(monkeypatch, read_error=None, open_error=None):
+    """Make O_DIRECT available (macOS has none) and control what the uncached
+    open/read does, without depending on the test filesystem's O_DIRECT support."""
+    monkeypatch.setattr(os, "O_DIRECT", 0x4000, raising=False)
+    real_open = os.open
+
+    def _open(path, flags, *a, **kw):
+        if flags & 0x4000:
+            if open_error:
+                raise OSError(open_error, os.strerror(open_error))
+            return real_open(path, os.O_RDONLY)
+        return real_open(path, flags, *a, **kw)
+
+    def _preadv(fd, bufs, offset):
+        if read_error:
+            raise OSError(read_error, os.strerror(read_error))
+        return len(bufs[0])
+
+    monkeypatch.setattr(os, "open", _open)
+    monkeypatch.setattr(os, "preadv", _preadv, raising=False)
+
+
+def test_probe_fails_when_uncached_read_hits_eio_despite_listdir_ok(tmp_path, monkeypatch):
+    # The real incident: mount still registered, listdir served from cache,
+    # but the device returns EIO for every actual read.
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch, read_error=errno.EIO)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is False
+
+
+def test_probe_healthy_when_uncached_read_succeeds_and_creates_probe_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+    probe = tmp_path / emm.PROBE_FILENAME
+    assert probe.stat().st_size == emm.PROBE_BLOCK_SIZE
+
+
+def test_probe_reuses_existing_probe_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch)
+    probe = tmp_path / emm.PROBE_FILENAME
+    probe.write_bytes(b"x" * emm.PROBE_BLOCK_SIZE)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+    assert probe.read_bytes() == b"x" * emm.PROBE_BLOCK_SIZE  # not rewritten
+
+
+def test_probe_fails_when_probe_file_stat_hits_eio(tmp_path, monkeypatch):
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch)
+
+    def _eio(path):
+        raise OSError(errno.EIO, "Input/output error")
+
+    monkeypatch.setattr(os.path, "getsize", _eio)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is False
+
+
+def test_probe_healthy_when_filesystem_rejects_o_direct(tmp_path, monkeypatch):
+    # EINVAL = O_DIRECT unsupported (e.g. tmpfs) — about the FS, not a dead drive.
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch, open_error=errno.EINVAL)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+
+
+def test_probe_healthy_when_read_returns_einval(tmp_path, monkeypatch):
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch, read_error=errno.EINVAL)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+
+
+def test_probe_healthy_on_read_only_mount_without_probe_file(tmp_path, monkeypatch):
+    # Can't create the probe file (EROFS) — fall back to the listdir() check
+    # instead of raising a false "SSD disconnected" alarm.
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch)
+    real_builtin_open = open
+
+    def _ro_open(path, mode="r", *a, **kw):
+        if str(path).endswith(emm.PROBE_FILENAME) and "w" in mode:
+            raise OSError(errno.EROFS, "Read-only file system")
+        return real_builtin_open(path, mode, *a, **kw)
+
+    monkeypatch.setattr("builtins.open", _ro_open)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+
+
+def test_probe_skips_direct_read_where_o_direct_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    monkeypatch.delattr(os, "O_DIRECT", raising=False)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True
+    assert not (tmp_path / emm.PROBE_FILENAME).exists()
