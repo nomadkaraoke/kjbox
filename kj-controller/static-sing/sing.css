@@ -1329,6 +1329,8 @@ button.status-tile:active { transform: scale(0.99); }
   gap: 6px;
 }
 .song-card:has(> .song-card-actions > :nth-child(3)) .song-card-action { padding: 0.3rem 0.4rem; }
+/* "📷 Social media: OK" is longer than the other actions: give it two columns. */
+.song-card:has(> .song-card-actions > :nth-child(3)) .song-card-actions > .song-consent { grid-column: span 2; }
 .song-card-action {
   background: none;
   border: 1px solid var(--nk-border);
@@ -1673,6 +1675,18 @@ button.sing-social-link { padding: 0; font: inherit; cursor: pointer; }
 .song-card-action.song-consent-yes { color: var(--nk-text); }
 .song-card-action.song-consent-no { color: var(--nk-error); border-color: var(--nk-error); }
 .song-card-action.song-consent-unset { color: var(--nk-text-dim); border-style: dashed; }
+/* Panel under a song card: this song's choice + the night-wide answer. */
+.song-consent-panel {
+  margin-top: 0.6rem; padding: 0.7rem 0.8rem;
+  border: 1px solid var(--nk-border); border-radius: var(--nk-radius-sm);
+  background: var(--nk-bg, transparent);
+}
+.song-consent-question { margin: 0 0 0.5rem; color: var(--nk-text); }
+.song-consent-choices { gap: 0.5rem; flex-wrap: wrap; }
+.song-consent-choices .btn { flex: 1 1 0; min-width: 0; min-height: 44px; }
+.song-consent-choice[aria-pressed="true"] { border-color: var(--nk-accent); color: var(--nk-text); background: rgba(255, 77, 207, 0.12); }
+.song-consent-default, .song-consent-note { margin: 0.5rem 0 0; text-align: left; }
+.song-consent-default a { white-space: nowrap; }
 /* Briefly highlight the social-media box when a song card's 📷 sends you there. */
 .pref-box-flash { outline: 2px solid var(--nk-accent, currentColor); outline-offset: 2px; transition: outline-color 0.4s; }
 @media (prefers-reduced-motion: reduce) { .pref-box-flash { transition: none; } }

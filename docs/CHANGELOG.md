@@ -2,6 +2,23 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-04 - Singer: 📷 per-song panel shows this song AND the all-songs answer (v0.153.0)
+
+**Deploy:** frontend change plus a `.py` docstring change, so auto-deploy restarts kj-controller (playback continues).
+- Andrew: "🚫 No filming" was confusing even to him (it reads as a ban on filming in the venue). Also a
+  singer who taps the pill beside a song changes only that song, and may never realise there's an
+  all-songs answer in Social media settings further down.
+- The pill now reads as a status of one thing: **📷 Social media: OK** / **🚫 Social media: no** /
+  **📷 Social media?** (unanswered). It takes two grid columns so it never overlaps Change.
+- Tapping it no longer flips the song. It opens a panel under the card: "OK to post photos or videos
+  of this song on our social media?" with Yes / Please don't, the singer's answer for all their songs
+  tonight with a **Change for all songs** / **Answer for all songs** link (opens, scrolls to and focuses
+  the Social media settings box), and "This is only about what we post online. It doesn't stop anyone
+  filming."
+- The Social media settings box (when the singer has songs) says it is the answer for all songs tonight,
+  that the host sees it, and that one song changes from its 📷.
+- "Already sung tonight" now stays open across a full re-render (it only survived the 15 s poll before).
+
 ## 2026-12-03 - Singer: unanswered photo question no longer shows "📷 Don't post" (v0.152.6)
 
 **Deploy:** frontend fix plus a `.py` docstring change, so auto-deploy restarts kj-controller (playback continues).
