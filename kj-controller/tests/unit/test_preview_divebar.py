@@ -113,3 +113,19 @@ def test_divebar_bare_cdg_without_sibling_unavailable(svc, monkeypatch):
     assert r["mode"] == "unavailable"
     assert "no audio track" in r["reason"]
     assert r["ext"] == ".cdg"
+
+
+def test_divebar_bare_cdg_evicted_pair_unavailable(svc, monkeypatch):
+    calls = []
+    _bare_cdg_setup(monkeypatch, {"file_id": "MP3", "format": "mp3"}, calls)
+
+    def evict_everything():
+        import shutil
+        shutil.rmtree(os.path.join(svc.cache.root, "gcsblob"),
+                      ignore_errors=True)
+
+    monkeypatch.setattr(svc.cache, "evict_if_needed", evict_everything)
+    r = svc.resolve({"source": "divebar", "file_id": "CDG", "format": "cdg",
+                     "title": "Katy Perry - Hot N Cold"})
+    assert r["mode"] == "unavailable"
+    assert "token" not in r

@@ -256,6 +256,9 @@ class PreviewService:
                 logger.exception("divebar preview audio fetch failed for file_id=%s", sibling["file_id"])
                 return {**self._unavailable("Could not fetch this version's audio from the mirror"), **res}
             self.cache.evict_if_needed()
+            if not (os.path.exists(audio) and os.path.exists(blob)):
+                # Eviction removed the pair we just fetched (cache too small).
+                return {**self._unavailable("Preview cache is full — try again"), **res}
         return {**self._mk(title, "cdg", audio=audio, graphics=blob), **res}
 
     # ---- shared classification (trusted path) ---------------------------
