@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@numeletau",
     "instagramInvalid": "Nu pare să fie un cont de Instagram valid: folosește doar litere, cifre, puncte și caractere de subliniere (_).",
     "songOk": "📷 Permite postarea",
-    "songNo": "📷 Nu posta",
-    "songOkTitle": "Fotografiile/videoclipurile de la această piesă pot fi postate. Apasă dacă preferi să nu le postăm.",
-    "songNoTitle": "Fotografiile/videoclipurile de la această piesă nu vor fi postate. Apasă pentru a le permite.",
+    "songNo": "🚫 Fără filmare",
+    "songOkTitle": "Pozele/videoclipurile de la această melodie pot fi postate pe rețelele sociale. Apasă dacă preferi să nu fie postate.",
+    "songNoTitle": "Pozele/videoclipurile de la această melodie nu vor fi postate pe rețelele sociale. Apasă pentru a le permite.",
     "songOkSaved": "✓ În regulă, fotografiile/videoclipurile de la piesa respectivă pot fi postate.",
     "songNoSaved": "✓ Am reținut, nu vom posta piesa respectivă.",
-    "scopeQuestion": "Să nu postăm doar una dintre piese sau nimic din seara asta?",
+    "scopeQuestion": "Să nu postăm doar o singură melodie sau nimic din seara asta?",
     "scopeOne": "Doar o melodie",
     "scopeAll": "Nimic din seara asta",
-    "scopeOneHint": "Apasă pe „📷 Permite postarea” la piesa pe care preferi să n-o postăm."
+    "scopeOneHint": "Apasă pe „📷 Permite postarea” la piesa pe care preferi să n-o postăm.",
+    "songAsk": "📷 Putem posta?",
+    "songAskTitle": "Nu ai specificat dacă pozele/videoclipurile cu tine pot apărea pe rețelele sociale. Apasă pentru a răspunde."
   },
   "prefs": {
     "notifyTitle": "🔔 Setări notificări",

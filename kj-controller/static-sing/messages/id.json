@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@namakamu",
     "instagramInvalid": "Format username Instagram kurang pas: hanya huruf, angka, titik, dan garis bawah.",
     "songOk": "📷 Boleh diunggah",
-    "songNo": "📷 Jangan unggah",
-    "songOkTitle": "Foto/video lagu ini mungkin diunggah. Ketuk jika kamu tidak ingin diunggah.",
-    "songNoTitle": "Foto/video lagu ini tidak akan diunggah. Ketuk untuk mengizinkan.",
+    "songNo": "🚫 Dilarang merekam",
+    "songOkTitle": "Foto/video dari lagu ini boleh diunggah ke media sosial. Ketuk jika tidak ingin diunggah.",
+    "songNoTitle": "Foto/video dari lagu ini tidak akan diunggah ke media sosial. Ketuk untuk mengizinkannya.",
     "songOkSaved": "✓ Sip, foto/video lagu itu boleh diunggah.",
     "songNoSaved": "✓ Oke, kami tidak akan mengunggah lagu itu.",
-    "scopeQuestion": "Jangan unggah satu lagu saja, atau sama sekali tidak untuk malam ini?",
+    "scopeQuestion": "Jangan unggah lagu ini saja, atau semua penampilan malam ini?",
     "scopeOne": "Hanya satu lagu",
     "scopeAll": "Jangan unggah apa pun malam ini",
-    "scopeOneHint": "Ketuk \"📷 Boleh diunggah\" pada lagu yang tidak ingin kamu tampilkan."
+    "scopeOneHint": "Ketuk \"📷 Boleh diunggah\" pada lagu yang tidak ingin kamu tampilkan.",
+    "songAsk": "📷 Boleh diposting?",
+    "songAskTitle": "Kamu belum memilih apakah foto/video kamu boleh diunggah ke media sosial. Ketuk untuk menjawab."
   },
   "prefs": {
     "notifyTitle": "🔔 Pengaturan notifikasi",

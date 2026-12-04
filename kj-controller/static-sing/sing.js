@@ -5356,11 +5356,13 @@ function maybeShowPushPrompt() {
       }
       delete status.dataset.scopeConfirmed;
       setPhotoConsentLocal(v);
+      _refreshSongConsentButtons();
       try {
         await savePhotoConsent(v);
         status.textContent = t("photoConsent.saved");
       } catch (e) {
         setPhotoConsentLocal(prev);
+        _refreshSongConsentButtons();
         status.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("photoConsent.saveFailed");
       }
     }, status, { bare: true, onHandle: async () => {
@@ -5460,6 +5462,21 @@ function _songConsentButton(item) {
   if (!askPhotoConsent() || !req || !_isOwnRequest(req.id)) return null;
   if (req.status === "rejected" || req.status === "cancelled" || item.removed) return null;
   const effective = req.media_consent || state.photoConsent || "";
+  // Never answered (no night choice, no song override): don't show a verdict.
+  // A red "Don't post" here read as the venue forbidding social media
+  // (2026-12-03). Ask instead, and take them to the one real question.
+  if (!effective) {
+    const ask = el("button", {
+      type: "button",
+      class: "song-card-action song-consent song-consent-unset",
+      "data-testid": "song-consent",
+      "data-consent": "unknown",
+      title: t("photoConsent.songAskTitle"),
+      onclick: (e) => { e.stopPropagation(); _openPhotoConsentSetting(); },
+    }, t("photoConsent.songAsk"));
+    ask._item = item;
+    return ask;
+  }
   const ok = effective === "yes";
   const btn = el("button", {
     type: "button",
@@ -5490,7 +5507,32 @@ function _songConsentButton(item) {
       }
     },
   }, ok ? t("photoConsent.songOk") : t("photoConsent.songNo"));
+  btn._item = item;
   return btn;
+}
+
+// The night answer just changed: redraw the song cards' 📷 pills in place so
+// they reflect it now, not at the next 15 s poll.
+function _refreshSongConsentButtons() {
+  for (const old of document.querySelectorAll('[data-testid="song-consent"]')) {
+    if (!old._item) continue;
+    const fresh = _songConsentButton(old._item);
+    if (fresh) old.replaceWith(fresh); else old.remove();
+  }
+}
+
+// Open the social-media section in My songs and bring it into view (it sits
+// below the song cards, so singers rarely scroll down to it).
+function _openPhotoConsentSetting() {
+  state.prefOpen.photo = true;
+  maybeShowPushPrompt();
+  const box = document.querySelector('[data-testid="pref-box-photo"]');
+  if (!box) return;
+  if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  box.classList.add("pref-box-flash");
+  setTimeout(() => box.classList.remove("pref-box-flash"), 1600);
+  const first = box.querySelector('[data-testid="photo-consent-yes"]');
+  if (first) first.focus({ preventScroll: true });
 }
 
 // "Just one song, or everything tonight?" — shown when a singer who already

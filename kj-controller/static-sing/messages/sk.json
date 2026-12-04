@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@tvojemeno",
     "instagramInvalid": "Toto nevyzerá ako používateľské meno na Instagrame: používaj iba písmená, čísla, bodky a podčiarkovníky.",
     "songOk": "📷 Možno zverejniť",
-    "songNo": "📷 Nezverejňovať",
-    "songOkTitle": "Fotky/videá z tejto pesničky môžeme zverejniť. Ťukni, ak si to neželáš.",
-    "songNoTitle": "Fotky/videá z tejto pesničky nezverejníme. Ťuknutím ich povolíš.",
+    "songNo": "🚫 Nenatáčať",
+    "songOkTitle": "Fotky/videá z tejto pesničky môžu byť zverejnené na sociálnych sieťach. Ťukni, ak si to neželáš.",
+    "songNoTitle": "Fotky/videá z tejto pesničky nebudú zverejnené na sociálnych sieťach. Ťuknutím ich povolíš.",
     "songOkSaved": "✓ V poriadku, fotky/videá z tejto pesničky môžeme zverejniť.",
     "songNoSaved": "✓ Rozumieme, túto pesničku nezverejníme.",
-    "scopeQuestion": "Nezverejňovať iba jednu z tvojich pesničiek, alebo nič z dnešného večera?",
+    "scopeQuestion": "Nezverejňovať len jednu z tvojich pesničiek, alebo všetko z dnešného večera?",
     "scopeOne": "Iba jednu pesničku",
     "scopeAll": "Nič z dnešného večera",
-    "scopeOneHint": "Ťukni na „📷 Možno zverejniť“ pri pesničke, ktorú si neželáš zverejniť."
+    "scopeOneHint": "Ťukni na „📷 Možno zverejniť“ pri pesničke, ktorú si neželáš zverejniť.",
+    "songAsk": "📷 Môžeme zverejniť?",
+    "songAskTitle": "Ešte si nenapísal/a, či môžeme dať tvoje fotky/videá na sociálne siete. Ťuknutím odpovedz."
   },
   "prefs": {
     "notifyTitle": "🔔 Nastavenia upozornení",

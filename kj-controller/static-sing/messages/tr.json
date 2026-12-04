@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@adin",
     "instagramInvalid": "Bu geçerli bir Instagram kullanıcı adına benzemiyor: yalnızca harf, rakam, nokta ve alt çizgi kullanabilirsin.",
     "songOk": "📷 Paylaşılabilir",
-    "songNo": "📷 Paylaşma",
-    "songOkTitle": "Bu şarkının fotoğraf/videoları paylaşılabilir. Paylaşılmasını istemiyorsan dokun.",
-    "songNoTitle": "Bu şarkının fotoğraf/videoları paylaşılmayacak. İzin vermek için dokun.",
+    "songNo": "🚫 Video çekilmesin",
+    "songOkTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılabilir. Paylaşılmasını istemiyorsan dokun.",
+    "songNoTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılmayacak. İzin vermek için dokun.",
     "songOkSaved": "✓ Tamamdır, bu şarkının fotoğraf/videoları paylaşılabilir.",
     "songNoSaved": "✓ Anlaşıldı, bu şarkıyı paylaşmayacağız.",
-    "scopeQuestion": "Sadece tek bir şarkın mı, yoksa bu geceden hiçbir şey mi paylaşılmasın?",
+    "scopeQuestion": "Sadece şarkılarından biri mi paylaşılmasın, yoksa bu geceki her şey mi?",
     "scopeOne": "Sadece bir şarkı",
     "scopeAll": "Bu geceden hiçbir şey paylaşılmasın",
-    "scopeOneHint": "Paylaşılmasını istemediğin şarkının yanındaki \"📷 Paylaşılabilir\" butonuna dokun."
+    "scopeOneHint": "Paylaşılmasını istemediğin şarkının yanındaki \"📷 Paylaşılabilir\" butonuna dokun.",
+    "songAsk": "📷 Paylaşabilir miyiz?",
+    "songAskTitle": "Fotoğraf veya videolarının sosyal medyada paylaşılıp paylaşılamayacağını belirtmedin. Yanıtlamak için dokun."
   },
   "prefs": {
     "notifyTitle": "🔔 Bildirim ayarları",

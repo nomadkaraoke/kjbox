@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@iyongpangalan",
     "instagramInvalid": "Hindi ito mukhang Instagram handle: mga titik, numero, tuldok, at underscore lang.",
     "songOk": "📷 Pwedeng i-post",
-    "songNo": "📷 Huwag i-post",
-    "songOkTitle": "Maaaring i-post ang mga litrato/video ng kantang ito. Pindutin kung mas gusto mong huwag i-post ang mga ito.",
-    "songNoTitle": "Hindi ipo-post ang mga litrato/video ng kantang ito. Pindutin para payagan.",
+    "songNo": "🚫 Bawal mag-video",
+    "songOkTitle": "Maaaring i-post sa social media ang mga litrato/video ng kantang ito. Pindutin kung mas gusto mong huwag itong i-post.",
+    "songNoTitle": "Hindi ipo-post sa social media ang mga litrato/video ng kantang ito. Pindutin para payagan.",
     "songOkSaved": "✓ Sige, maaaring i-post ang mga litrato/video ng kantang 'yan.",
     "songNoSaved": "✓ Naintindihan, hindi namin ipo-post ang kantang 'yan.",
-    "scopeQuestion": "Huwag i-post ang isa lang sa mga kanta mo, o wala talagang ipo-post mula ngayong gabi?",
+    "scopeQuestion": "Huwag i-post ang isa lang sa mga kanta mo, o ang lahat para sa gabing ito?",
     "scopeOne": "Isang kanta lang",
     "scopeAll": "Kahit ano mula ngayong gabi",
-    "scopeOneHint": "Pindutin ang \"📷 Pwedeng i-post\" sa kantang mas gusto mong huwag naming i-post."
+    "scopeOneHint": "Pindutin ang \"📷 Pwedeng i-post\" sa kantang mas gusto mong huwag naming i-post.",
+    "songAsk": "📷 Pwede bang i-post?",
+    "songAskTitle": "Hindi mo pa nasasabi kung puwedeng i-post sa social media ang mga litrato/video mo. Pindutin para sumagot."
   },
   "prefs": {
     "notifyTitle": "🔔 Mga setting ng notification",

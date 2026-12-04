@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@tenban",
     "instagramInvalid": "Tên tài khoản Instagram không hợp lệ: chỉ gồm chữ cái, số, dấu chấm và dấu gạch dưới.",
     "songOk": "📷 Được phép đăng",
-    "songNo": "📷 Không đăng",
-    "songOkTitle": "Ảnh/video của bài này có thể được đăng. Nhấn nếu bạn không muốn đăng.",
-    "songNoTitle": "Ảnh/video của bài này sẽ không được đăng. Nhấn để cho phép đăng.",
+    "songNo": "🚫 Không quay phim",
+    "songOkTitle": "Ảnh/video của bài hát này có thể được đăng lên mạng xã hội. Nhấn nếu bạn không muốn đăng.",
+    "songNoTitle": "Ảnh/video của bài hát này sẽ không được đăng lên mạng xã hội. Nhấn để cho phép.",
     "songOkSaved": "✓ Xong, ảnh/video của bài hát đó có thể được đăng.",
     "songNoSaved": "✓ Đã hiểu, tụi mình sẽ không đăng bài hát đó.",
-    "scopeQuestion": "Bạn chỉ muốn không đăng một bài, hay không đăng gì cả tối nay?",
+    "scopeQuestion": "Chỉ không đăng một bài hát này, hay tất cả các bài tối nay của bạn?",
     "scopeOne": "Chỉ một bài hát",
     "scopeAll": "Không đăng gì cả tối nay",
-    "scopeOneHint": "Nhấn vào \"📷 Được phép đăng\" ở bài hát mà bạn không muốn tụi mình đăng."
+    "scopeOneHint": "Nhấn vào \"📷 Được phép đăng\" ở bài hát mà bạn không muốn tụi mình đăng.",
+    "songAsk": "📷 Được đăng ảnh/video không bạn?",
+    "songAskTitle": "Bạn chưa cho biết có thể đăng ảnh/video của bạn lên mạng xã hội hay không. Nhấn vào đây để chọn nhé."
   },
   "prefs": {
     "notifyTitle": "🔔 Cài đặt thông báo",

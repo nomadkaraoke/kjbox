@@ -80,6 +80,32 @@ class TestSongCardConsent:
                                ".dataset.consent === 'yes'")
         assert posted[0]["consent"] is None
 
+    def test_unanswered_asks_instead_of_saying_dont_post(self, page, live_server, live_token):
+        # 2026-12-03: a singer who never answered saw a red "📷 Don't post" and
+        # read it as the venue banning social media. Unset must ask, never post
+        # an override, and take them to the night-wide question.
+        posted = []
+        page.route("**/sing/song-consent*", lambda r: (posted.append(1), r.fulfill(
+            status=200, content_type="application/json", body='{"success": true}')))
+        _done_with_songs(page, live_server, live_token,
+                         [{"request": _req(1), "performed": True}], consent="")
+        btn = page.locator('[data-testid="song-consent"]')
+        expect(btn).to_have_attribute("data-consent", "unknown")
+        expect(btn).to_contain_text("OK to post?")
+        expect(btn).not_to_contain_text("Don't post")
+        btn.click()
+        box = page.locator('[data-testid="pref-box-photo"]')
+        expect(box).to_be_visible()
+        expect(box).to_be_in_viewport()
+        expect(box.locator('[data-testid="photo-consent-yes"]')).to_be_focused()
+        assert posted == []
+        # Answering redraws the song pills at once (no wait for the 15 s poll).
+        page.route("**/sing/photo-consent*", lambda r: r.fulfill(
+            status=200, content_type="application/json", body='{"success": true}'))
+        box.locator('[data-testid="photo-consent-no"]').click()
+        expect(btn).to_have_attribute("data-consent", "no")
+        expect(btn).to_contain_text("No filming")
+
     def test_no_toggle_on_friend_song_or_when_not_asked(self, page, live_server, live_token):
         _done_with_songs(page, live_server, live_token,
                          [{"request": _req(1), "performed": True}], friends={"1": "Bob"})

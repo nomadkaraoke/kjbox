@@ -1672,6 +1672,10 @@ button.sing-social-link { padding: 0; font: inherit; cursor: pointer; }
 /* Per-song 📷 toggle on My songs cards. */
 .song-card-action.song-consent-yes { color: var(--nk-text); }
 .song-card-action.song-consent-no { color: var(--nk-error); border-color: var(--nk-error); }
+.song-card-action.song-consent-unset { color: var(--nk-text-dim); border-style: dashed; }
+/* Briefly highlight the social-media box when a song card's 📷 sends you there. */
+.pref-box-flash { outline: 2px solid var(--nk-accent, currentColor); outline-offset: 2px; transition: outline-color 0.4s; }
+@media (prefers-reduced-motion: reduce) { .pref-box-flash { transition: none; } }
 
 /* My songs: "Notification preferences" / "Social media preferences" — the
    same subtle box as the photo picker; collapsed to side-by-side toggles

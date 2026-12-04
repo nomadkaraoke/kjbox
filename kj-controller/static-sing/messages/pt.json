@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@seunome",
     "instagramInvalid": "Isso não parece um nome de usuário do Instagram: use apenas letras, números, pontos e sublinhados.",
     "songOk": "📷 Pode postar",
-    "songNo": "📷 Não postar",
-    "songOkTitle": "Fotos/vídeos desta música podem ser postados. Toque se preferir que não sejam.",
-    "songNoTitle": "Fotos/vídeos desta música não serão postados. Toque para permitir.",
+    "songNo": "🚫 Não filmar",
+    "songOkTitle": "Fotos ou vídeos desta música podem ser postados nas redes sociais. Toque se preferir que não sejam.",
+    "songNoTitle": "Fotos ou vídeos desta música não serão postados nas redes sociais. Toque para permitir.",
     "songOkSaved": "✓ Beleza, fotos/vídeos dessa música podem ser postados.",
     "songNoSaved": "✓ Entendido, não vamos postar essa música.",
-    "scopeQuestion": "Não postar apenas uma das suas músicas ou nada de hoje à noite?",
+    "scopeQuestion": "Deixar de postar apenas uma das suas músicas ou tudo desta noite?",
     "scopeOne": "Apenas uma música",
     "scopeAll": "Nada de hoje à noite",
-    "scopeOneHint": "Toque em \"📷 Pode postar\" na música que você prefere que a gente não poste."
+    "scopeOneHint": "Toque em \"📷 Pode postar\" na música que você prefere que a gente não poste.",
+    "songAsk": "📷 Pode postar?",
+    "songAskTitle": "Você ainda não disse se fotos ou vídeos seus podem ir para as redes sociais. Toque para responder."
   },
   "prefs": {
     "notifyTitle": "🔔 Configurações de notificação",

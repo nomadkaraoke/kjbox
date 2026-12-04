@@ -632,15 +632,17 @@
     "instagramPlaceholder": "@yourname",
     "instagramInvalid": "这看起来不太像 Instagram 账号：只能包含字母、数字、点号和下划线。",
     "songOk": "📷 可以发布",
-    "songNo": "📷 请勿发布",
-    "songOkTitle": "这首歌的照片/视频可能会发布。如果不想被发，点击可更改。",
-    "songNoTitle": "这首歌的照片/视频不会发布。点击可允许发布。",
+    "songNo": "🚫 请勿拍摄",
+    "songOkTitle": "这首歌的照片/视频可能会发到社交媒体上。如果你不希望发布，请点击。",
+    "songNoTitle": "这首歌的照片/视频不会发到社交平台上。点击改为允许。",
     "songOkSaved": "✓ 好的，这首歌的照片/视频可能会发布。",
     "songNoSaved": "✓ 收到，我们不会发这首歌的内容。",
-    "scopeQuestion": "是某首歌不想发，还是今晚的所有内容都别发？",
+    "scopeQuestion": "是只不发布这一首，还是今晚所有的歌都不发？",
     "scopeOne": "仅某一首歌",
     "scopeAll": "今晚的所有内容都别发",
-    "scopeOneHint": "如果有哪首歌不想让我们发，请点击那首歌上的“📷 可以发布”。"
+    "scopeOneHint": "如果有哪首歌不想让我们发，请点击那首歌上的“📷 可以发布”。",
+    "songAsk": "📷 可以发布吗？",
+    "songAskTitle": "你还没说明是否可以将你的照片/视频发到社交媒体上。点击回答。"
   },
   "prefs": {
     "notifyTitle": "🔔 通知设置",
