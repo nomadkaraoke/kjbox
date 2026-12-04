@@ -4714,6 +4714,7 @@ async function pollMyRequests(card) {
   // with the cached view-model on render (so a tab switch shows the songs
   // immediately instead of "Loading…"), then again by every poll.
   const paint = (data) => {
+    _keepConsentFocusAcrossPaint();
     const hasNowSinging = !!(data.now_playing && data.now_playing.now_singing);
     // A drag in progress must never be clobbered by the poll — freeze the
     // list (and controls) until the singer saves or cancels.
@@ -4750,6 +4751,7 @@ async function pollMyRequests(card) {
       }
     }
     if (sungSection) _renderSungSection(sungSection, performed);
+    _applyConsentFocus();
   };
 
   // Cached first paint — only when the cache can include the just-submitted
@@ -5514,13 +5516,36 @@ async function _saveSongConsent(req, next) {
 
 // A full render replaces the focused button; put keyboard focus back on the
 // panel's current choice when it opens, or on the 📷 pill when it closes.
+// The cards can be painted after render() returns (when My songs refetches),
+// so the wanted focus is kept in state and applied whenever cards are painted.
 function _renderKeepingConsentFocus(reqId, opened) {
+  state._consentFocus = { reqId, opened };
   if (typeof window.__sing_render === "function") window.__sing_render();
+  _applyConsentFocus();
+}
+
+// A repaint (fetch, 15 s poll) rebuilds the cards; if focus was on a 📷 pill
+// or panel choice, ask for the same control back after the paint.
+function _keepConsentFocusAcrossPaint() {
+  if (state._consentFocus) return;
+  const a = document.activeElement;
+  const id = a && a.dataset && a.dataset.requestId;
+  if (!id || !/^song-consent/.test(a.dataset.testid || "")) return;
+  state._consentFocus = { reqId: id, opened: a.dataset.testid !== "song-consent", testid: a.dataset.testid };
+}
+
+function _applyConsentFocus() {
+  const want = state._consentFocus;
+  if (!want) return;
+  const { reqId, opened, testid } = want;
   const panel = `#song-consent-panel-${reqId}`;
-  const target = opened
+  const target = testid && opened ? document.querySelector(`${panel} [data-testid="${testid}"]`)
+    : opened
     ? document.querySelector(`${panel} [aria-pressed="true"]`) || document.querySelector(`${panel} button`)
     : document.querySelector(`[data-testid="song-consent"][data-request-id="${reqId}"]`);
-  if (target) target.focus({ preventScroll: true });
+  if (!target) return;   // not painted yet: the next paint tries again
+  target.focus({ preventScroll: true });
+  state._consentFocus = null;
 }
 
 // Close this song's panel, unless the singer has since opened another one.
@@ -5538,6 +5563,7 @@ function _songConsentPanel(item) {
   const choice = (value, label) => el("button", {
     type: "button", class: "btn ghost song-consent-choice",
     "data-testid": `song-consent-${value}`,
+    "data-request-id": String(req.id),
     "aria-pressed": effective === value ? "true" : "false",
     onclick: async (e) => {
       e.stopPropagation();
