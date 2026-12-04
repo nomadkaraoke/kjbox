@@ -427,13 +427,16 @@ def find_sibling_audio(cdg_file_id, artist, title, brand_code, config=None,
             # empty-stem match against another empty-stem track. A different
             # query would return the same row, so don't bother retrying.
             return None
+        # Without a caller-supplied brand, pin to the cdg row's own brand so a
+        # same-basename file from another brand can never be paired.
+        want_brand = brand_code or cdg.get("brand_code")
 
         for t in tracks:
             if t.get("file_id") == cdg_file_id:
                 continue
             if (t.get("format") or "").lower() not in _CDG_AUDIO_FORMATS:
                 continue
-            if brand_code and t.get("brand_code") != brand_code:
+            if want_brand and t.get("brand_code") != want_brand:
                 continue
             # Require a basename match so we never pair the wrong audio when a
             # brand has several tracks for one song.

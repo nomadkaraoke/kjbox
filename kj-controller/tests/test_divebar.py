@@ -376,6 +376,26 @@ class TestFindSiblingAudio:
         assert sib["format"] == "mp3"
 
     @patch("divebar.search")
+    def test_brandless_call_pins_to_cdg_rows_brand(self, mock_search):
+        # Same basename in another brand, listed first: with no brand_code
+        # passed, the cdg row's own brand (SDK) must still win.
+        mock_search.return_value = [{
+            "artist": "ABBA", "title": "Dancing Queen",
+            "tracks": [
+                {"file_id": "other_mp3", "brand_code": "OTHER", "format": "mp3",
+                 "drive_path": "Other/(SDK) ABBA - Dancing Queen.mp3"},
+                {"file_id": "sdk_cdg", "brand_code": "SDK", "format": "cdg",
+                 "drive_path": "Sandell Karaoke/CDG/CDG #-B/(SDK) ABBA - Dancing Queen.cdg"},
+                {"file_id": "sdk_mp3", "brand_code": "SDK", "format": "mp3",
+                 "drive_path": "Sandell Karaoke/CDG/CDG #-B/(SDK) ABBA - Dancing Queen.mp3"},
+            ],
+        }]
+        sib = divebar.find_sibling_audio(
+            "sdk_cdg", "ABBA", "Dancing Queen", None,
+            config={"divebar_api_url": "http://test"})
+        assert sib["file_id"] == "sdk_mp3"
+
+    @patch("divebar.search")
     def test_returns_none_when_no_audio_sibling(self, mock_search):
         # Only the cdg exists in the mirror — no companion audio.
         mock_search.return_value = [{

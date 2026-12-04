@@ -111,6 +111,20 @@ def _ffprobe_codecs(path):
     return (v, a)
 
 
+def _divebar_search_fn(config):
+    """Mirror-first divebar search (same as the download pairing path), or the
+    remote search when there is no app context / mirror."""
+    try:
+        from flask import current_app, has_app_context
+        if has_app_context():
+            from routes import _divebar_search_local_first
+            mirror = getattr(current_app, "catalog_mirror", None)
+            return lambda q: _divebar_search_local_first(q, config, mirror)
+    except Exception:
+        logger.exception("divebar mirror search unavailable for preview pairing")
+    return lambda q: divebar.search(q, config=config)
+
+
 def _mime_for(path):
     return mimetypes.guess_type(path)[0] or "application/octet-stream"
 
@@ -207,7 +221,45 @@ class PreviewService:
             self.cache.evict_if_needed()
         self.cache.touch(os.path.dirname(blob))
         title = descriptor.get("title") or os.path.basename(blob)
+        if ext == ".cdg":
+            return self._resolve_divebar_bare_cdg(fid, blob, descriptor, title)
         return self._classify_and_mode(blob, descriptor, title, key=self.cache.gcs_key(fid))
+
+    def _resolve_divebar_bare_cdg(self, fid, blob, descriptor, title):
+        """A loose divebar .cdg is graphics-only: some brands (e.g. Sandell / SHDL)
+        store the audio as a separate mirror file. Pair it the same way the
+        download path does (``divebar.find_sibling_audio``) and preview both."""
+        res = {"format": media_type_label(blob), "ext": ".cdg"}
+        artist = (descriptor.get("artist") or "").strip()
+        song_title = (descriptor.get("song_title") or "").strip()
+        if not (artist or song_title):
+            # The KJ UI sends "Artist - Title" as the display title.
+            a, sep, t = (descriptor.get("title") or "").partition(" - ")
+            if sep:
+                artist, song_title = a.strip(), t.strip()
+            else:
+                song_title = a.strip()
+        sibling = divebar.find_sibling_audio(
+            fid, artist, song_title, descriptor.get("brand_code") or None,
+            self.config, search_fn=_divebar_search_fn(self.config))
+        if not sibling:
+            return {**self._unavailable("Graphics-only .cdg — no audio track in the mirror"), **res}
+        url = divebar.get_download_url(sibling["file_id"], self.config)
+        if not url:
+            return {**self._unavailable("Could not fetch this version's audio from the mirror"), **res}
+        aext = utils.divebar_ext(url, sibling.get("format") or "mp3")
+        audio = os.path.join(os.path.dirname(blob), f"audio{aext}")
+        if not os.path.exists(audio):
+            try:
+                _download_to(url, audio)
+            except Exception:
+                logger.exception("divebar preview audio fetch failed for file_id=%s", sibling["file_id"])
+                return {**self._unavailable("Could not fetch this version's audio from the mirror"), **res}
+            self.cache.evict_if_needed()
+            if not (os.path.exists(audio) and os.path.exists(blob)):
+                # Eviction removed the pair we just fetched (cache too small).
+                return {**self._unavailable("Preview cache is full — try again"), **res}
+        return {**self._mk(title, "cdg", audio=audio, graphics=blob), **res}
 
     # ---- shared classification (trusted path) ---------------------------
     def _classify_and_mode(self, real, descriptor, title, key):

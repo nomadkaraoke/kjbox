@@ -4476,7 +4476,8 @@ function renderKnTrackVersion(group, v) {
         // Same-brand file in the Divebar GCS mirror (server xref) —
         // download from there instead of YouTube (canonical file).
         actions.appendChild(knPreviewBtn({ source: 'divebar', file_id: track.divebar.file_id,
-            format: track.divebar.format, title: songArtist }));
+            format: track.divebar.format, title: songArtist,
+            artist: group.artist, song_title: group.title, brand_code: track.brand_code }));
         actions.appendChild(makeDivebarDownloadBtn({
             file_id: track.divebar.file_id,
             artist: group.artist,
@@ -10304,7 +10305,8 @@ function renderRotKnRow(song, track, idx, isTop, isBest, downloadedIdToPath) {
             link_idx: idx, link_label: 'Link this version' };
     } else if (track.divebar) {
         pvd = { source: 'divebar', file_id: track.divebar.file_id, format: track.divebar.format,
-            title: result.song_artist, link_idx: idx, link_label: 'Download & Link' };
+            title: result.song_artist, artist: result.artist, song_title: result.title,
+            brand_code: result.brand_code, link_idx: idx, link_label: 'Download & Link' };
     } else if (track.youtube_url) {
         pvd = { source: 'youtube', youtube_url: track.youtube_url,
             title: result.song_artist, link_idx: idx, link_label: 'Download & Link' };
@@ -10345,7 +10347,8 @@ function renderRotDivebarRow(dv, idx, isTop, isBest) {
         song_artist: (dv.artist || '') + ' - ' + (dv.title || ''),
     };
     let actions = previewButtonHtml({ source: 'divebar', file_id: dv.file_id, format: dv.format,
-        title: result.song_artist, link_idx: idx, link_label: 'Download & Link' });
+        title: result.song_artist, artist: dv.artist, song_title: dv.title,
+        brand_code: dv.brand_code, link_idx: idx, link_label: 'Download & Link' });
     // Community mirror (GCS or Drive) — Drive icon + green outline on the button.
     actions += rotDownloadBtn('mirror', idx);
     const html = renderRotRowHtml({
