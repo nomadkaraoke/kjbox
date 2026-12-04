@@ -12,7 +12,7 @@ Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](a
 - Now an unanswered singer's cards show a neutral, dashed "📷 OK to post?" that opens the Social media
   settings box, scrolls it into view, highlights it and focuses "Yes". It never saves a per-song choice.
   Answering redraws the cards' pills at once. The answered states read as status: "📷 OK to post" /
-  "🚫 Not posted" (was "📷 OK to post" / "📷 Don't post"). Labels stay about *posting*, not taking
+  "🚫 No filming" (was "📷 OK to post" / "📷 Don't post"). Labels stay about *posting*, not taking
   photos (an earlier "Photos OK" draft translated as "OK to take photos" in several locales).
 
 ## 2026-11-20 - /history/night-media also lists direct plays (v0.152.4)

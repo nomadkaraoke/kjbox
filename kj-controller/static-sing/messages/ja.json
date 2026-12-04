@@ -632,7 +632,7 @@
     "instagramPlaceholder": "@yourname",
     "instagramInvalid": "Instagramのユーザーネームが正しくないようです。半角英数字、ピリオド、アンダースコアのみ使用できます。",
     "songOk": "📷 投稿OK",
-    "songNo": "🚫 投稿NG",
+    "songNo": "🚫 撮影NG",
     "songOkTitle": "この曲の写真や動画はSNSに投稿される場合があります。投稿を希望しない場合はタップしてください。",
     "songNoTitle": "この曲の写真や動画はSNSに投稿されません。許可する場合はタップしてください。",
     "songOkSaved": "✓ 了解しました。この曲の写真や動画は投稿される場合があります。",

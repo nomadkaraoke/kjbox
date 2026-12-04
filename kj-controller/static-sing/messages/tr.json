@@ -632,7 +632,7 @@
     "instagramPlaceholder": "@adin",
     "instagramInvalid": "Bu geçerli bir Instagram kullanıcı adına benzemiyor: yalnızca harf, rakam, nokta ve alt çizgi kullanabilirsin.",
     "songOk": "📷 Paylaşılabilir",
-    "songNo": "🚫 Paylaşılmasın",
+    "songNo": "🚫 Video çekilmesin",
     "songOkTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılabilir. Paylaşılmasını istemiyorsan dokun.",
     "songNoTitle": "Bu şarkının fotoğraf/videoları sosyal medyada paylaşılmayacak. İzin vermek için dokun.",
     "songOkSaved": "✓ Tamamdır, bu şarkının fotoğraf/videoları paylaşılabilir.",

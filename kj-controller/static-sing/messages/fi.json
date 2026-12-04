@@ -632,7 +632,7 @@
     "instagramPlaceholder": "@nimesi",
     "instagramInvalid": "Tuo ei näytä Instagram-käyttäjänimeltä: käytä vain kirjaimia, numeroita, pisteitä ja alaviivoja.",
     "songOk": "📷 Saa julkaista",
-    "songNo": "🚫 Ei julkaista",
+    "songNo": "🚫 Ei kuvaamista",
     "songOkTitle": "Tämän kappaleen kuvia tai videoita voidaan julkaista somessa. Napauta, jos haluat kieltää ne.",
     "songNoTitle": "Tämän kappaleen kuvia tai videoita ei julkaista somessa. Napauta, jos haluat sallia ne.",
     "songOkSaved": "✓ Selvä juttu, kuvia tai videoita tästä biisistä voidaan julkaista.",

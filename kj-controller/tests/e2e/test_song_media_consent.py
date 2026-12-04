@@ -104,7 +104,7 @@ class TestSongCardConsent:
             status=200, content_type="application/json", body='{"success": true}'))
         box.locator('[data-testid="photo-consent-no"]').click()
         expect(btn).to_have_attribute("data-consent", "no")
-        expect(btn).to_contain_text("Not posted")
+        expect(btn).to_contain_text("No filming")
 
     def test_no_toggle_on_friend_song_or_when_not_asked(self, page, live_server, live_token):
         _done_with_songs(page, live_server, live_token,

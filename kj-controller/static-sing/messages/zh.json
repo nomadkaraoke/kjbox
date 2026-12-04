@@ -632,7 +632,7 @@
     "instagramPlaceholder": "@yourname",
     "instagramInvalid": "这看起来不太像 Instagram 账号：只能包含字母、数字、点号和下划线。",
     "songOk": "📷 可以发布",
-    "songNo": "🚫 不发布",
+    "songNo": "🚫 请勿拍摄",
     "songOkTitle": "这首歌的照片/视频可能会发到社交媒体上。如果你不希望发布，请点击。",
     "songNoTitle": "这首歌的照片/视频不会发到社交平台上。点击改为允许。",
     "songOkSaved": "✓ 好的，这首歌的照片/视频可能会发布。",
