@@ -5489,10 +5489,11 @@ function _songConsentButton(item) {
     "data-consent": effective || "unknown",
     "aria-expanded": open ? "true" : "false",
     "aria-controls": `song-consent-panel-${req.id}`,
+    "data-request-id": String(req.id),
     onclick: (e) => {
       e.stopPropagation();
       state.consentPanelFor = open ? null : req.id;
-      if (typeof window.__sing_render === "function") window.__sing_render();
+      _renderKeepingConsentFocus(req.id, !open);
     },
   }, effective === "yes" ? t("photoConsent.songOk")
     : effective === "no" ? t("photoConsent.songNo") : t("photoConsent.songAsk"));
@@ -5511,6 +5512,23 @@ async function _saveSongConsent(req, next) {
   req.media_consent = (data && data.request) ? data.request.media_consent : value;
 }
 
+// A full render replaces the focused button; put keyboard focus back on the
+// panel's current choice when it opens, or on the 📷 pill when it closes.
+function _renderKeepingConsentFocus(reqId, opened) {
+  if (typeof window.__sing_render === "function") window.__sing_render();
+  const panel = `#song-consent-panel-${reqId}`;
+  const target = opened
+    ? document.querySelector(`${panel} [aria-pressed="true"]`) || document.querySelector(`${panel} button`)
+    : document.querySelector(`[data-testid="song-consent"][data-request-id="${reqId}"]`);
+  if (target) target.focus({ preventScroll: true });
+}
+
+// Close this song's panel, unless the singer has since opened another one.
+function _closeConsentPanel(reqId) {
+  if (state.consentPanelFor === reqId) state.consentPanelFor = null;
+  _renderKeepingConsentFocus(reqId, false);
+}
+
 function _songConsentPanel(item) {
   const req = item.request;
   if (!req || state.consentPanelFor !== req.id || !_songConsentButton(item)) return null;
@@ -5523,13 +5541,12 @@ function _songConsentPanel(item) {
     "aria-pressed": effective === value ? "true" : "false",
     onclick: async (e) => {
       e.stopPropagation();
-      if (effective === value) { state.consentPanelFor = null; window.__sing_render(); return; }
+      if (effective === value) { _closeConsentPanel(req.id); return; }
       for (const b of panel.querySelectorAll("button")) b.disabled = true;
       try {
         await _saveSongConsent(req, value);
-        state.consentPanelFor = null;
         flashMySongsNotice(value === "yes" ? t("photoConsent.songOkSaved") : t("photoConsent.songNoSaved"));
-        window.__sing_render();
+        _closeConsentPanel(req.id);
       } catch (err) {
         for (const b of panel.querySelectorAll("button")) b.disabled = false;
         status.textContent = err && err.status === 429 ? t("common.tooManyChanges")

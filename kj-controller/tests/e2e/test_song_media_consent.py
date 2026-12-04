@@ -65,6 +65,7 @@ class TestSongCardConsent:
         assert posted == []
         # Both levels are visible: this song's choice and tonight's answer.
         expect(panel.locator('[data-testid="song-consent-yes"]')).to_have_attribute("aria-pressed", "true")
+        expect(panel.locator('[data-testid="song-consent-yes"]')).to_be_focused()
         expect(panel).to_contain_text("all your songs tonight: OK to post")
         expect(panel).to_contain_text("doesn't stop anyone filming")
         panel.locator('[data-testid="song-consent-no"]').click()
@@ -72,6 +73,7 @@ class TestSongCardConsent:
                                ".dataset.consent === 'no'")
         expect(page.locator('[data-testid="song-consent"]')).to_contain_text("Social media: no")
         expect(panel).to_have_count(0)
+        expect(page.locator('[data-testid="song-consent"]')).to_be_focused()
         assert posted[0]["consent"] == "no"
         assert posted[0]["item"] == {"id": 1, "edit_token": "tok1"}
 
@@ -88,6 +90,8 @@ class TestSongCardConsent:
         page.route("**/sing/song-consent*", on_song)
         _done_with_songs(page, live_server, live_token, items)
         page.locator('[data-testid="song-consent"]').click()
+        # Focus lands on the current answer for this song, not just the first button.
+        expect(page.locator('[data-testid="song-consent-no"]')).to_be_focused()
         page.locator('[data-testid="song-consent-yes"]').click()
         page.wait_for_function("document.querySelector('[data-testid=\"song-consent\"]')"
                                ".dataset.consent === 'yes'")
