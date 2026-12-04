@@ -41,7 +41,7 @@ def _done_with_songs(page, live_server, live_token, items, consent="yes", friend
 
 
 class TestSongCardConsent:
-    def test_toggle_posts_override_for_that_song(self, page, live_server, live_token):
+    def test_panel_sets_override_for_that_song(self, page, live_server, live_token):
         posted = []
 
         items = [{"request": _req(1), "performed": True}]
@@ -56,10 +56,22 @@ class TestSongCardConsent:
         _done_with_songs(page, live_server, live_token, items)
         btn = page.locator('[data-testid="song-consent"]')
         expect(btn).to_have_attribute("data-consent", "yes")
-        expect(btn).to_contain_text("OK to post")
+        expect(btn).to_contain_text("Social media: OK")
+        # Tapping the pill opens a panel; it doesn't flip anything by itself.
         btn.click()
+        panel = page.locator('[data-testid="song-consent-panel"]')
+        expect(panel).to_be_visible()
+        expect(btn).to_have_attribute("aria-expanded", "true")
+        assert posted == []
+        # Both levels are visible: this song's choice and tonight's answer.
+        expect(panel.locator('[data-testid="song-consent-yes"]')).to_have_attribute("aria-pressed", "true")
+        expect(panel).to_contain_text("all your songs tonight: OK to post")
+        expect(panel).to_contain_text("doesn't stop anyone filming")
+        panel.locator('[data-testid="song-consent-no"]').click()
         page.wait_for_function("document.querySelector('[data-testid=\"song-consent\"]')"
                                ".dataset.consent === 'no'")
+        expect(page.locator('[data-testid="song-consent"]')).to_contain_text("Social media: no")
+        expect(panel).to_have_count(0)
         assert posted[0]["consent"] == "no"
         assert posted[0]["item"] == {"id": 1, "edit_token": "tok1"}
 
@@ -76,14 +88,15 @@ class TestSongCardConsent:
         page.route("**/sing/song-consent*", on_song)
         _done_with_songs(page, live_server, live_token, items)
         page.locator('[data-testid="song-consent"]').click()
+        page.locator('[data-testid="song-consent-yes"]').click()
         page.wait_for_function("document.querySelector('[data-testid=\"song-consent\"]')"
                                ".dataset.consent === 'yes'")
         assert posted[0]["consent"] is None
 
-    def test_unanswered_asks_instead_of_saying_dont_post(self, page, live_server, live_token):
+    def test_unanswered_shows_question_and_links_to_default(self, page, live_server, live_token):
         # 2026-12-03: a singer who never answered saw a red "📷 Don't post" and
-        # read it as the venue banning social media. Unset must ask, never post
-        # an override, and take them to the night-wide question.
+        # read it as the venue banning social media. Unset asks; the panel links
+        # to the night-wide question, which explains it covers every song.
         posted = []
         page.route("**/sing/song-consent*", lambda r: (posted.append(1), r.fulfill(
             status=200, content_type="application/json", body='{"success": true}')))
@@ -91,20 +104,22 @@ class TestSongCardConsent:
                          [{"request": _req(1), "performed": True}], consent="")
         btn = page.locator('[data-testid="song-consent"]')
         expect(btn).to_have_attribute("data-consent", "unknown")
-        expect(btn).to_contain_text("OK to post?")
-        expect(btn).not_to_contain_text("Don't post")
+        expect(btn).to_contain_text("Social media?")
         btn.click()
+        panel = page.locator('[data-testid="song-consent-panel"]')
+        expect(panel).to_contain_text("haven't answered for all your songs")
+        panel.locator('[data-testid="song-consent-default-link"]').click()
         box = page.locator('[data-testid="pref-box-photo"]')
-        expect(box).to_be_visible()
         expect(box).to_be_in_viewport()
         expect(box.locator('[data-testid="photo-consent-yes"]')).to_be_focused()
+        expect(box.locator('[data-testid="photo-consent-hint"]')).to_contain_text("all your songs")
         assert posted == []
-        # Answering redraws the song pills at once (no wait for the 15 s poll).
+        # Answering the default redraws the pill and the open panel at once.
         page.route("**/sing/photo-consent*", lambda r: r.fulfill(
             status=200, content_type="application/json", body='{"success": true}'))
         box.locator('[data-testid="photo-consent-no"]').click()
         expect(btn).to_have_attribute("data-consent", "no")
-        expect(btn).to_contain_text("No filming")
+        expect(panel).to_contain_text("please don't post")
 
     def test_no_toggle_on_friend_song_or_when_not_asked(self, page, live_server, live_token):
         _done_with_songs(page, live_server, live_token,

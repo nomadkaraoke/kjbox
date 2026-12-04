@@ -239,6 +239,7 @@ const state = {
   // Notification / social-media preference sections: undefined = default
   // (open until set up), true/false = the singer toggled it this page load.
   prefOpen: {},
+  consentPanelFor: null,   // request id whose 📷 panel is open on My songs
   query: "",
   selected: null,   // { source_type, source_ref, song_artist, song_title, label }
   makeArtist: "",
@@ -4079,7 +4080,12 @@ function _renderSongCard(item, ctx = {}) {
   }
   const songConsent = _songConsentButton(item);
   if (songConsent) actions.appendChild(songConsent);
-  const finish = () => { if (actions.childNodes.length) card.appendChild(actions); return card; };
+  const consentPanel = _songConsentPanel(item);
+  const finish = () => {
+    if (actions.childNodes.length) card.appendChild(actions);
+    if (consentPanel) card.appendChild(consentPanel);
+    return card;
+  };
   // A performed song is read-only — no cancel/change/reorder (the backend would
   // reject them 409 anyway, and there's nothing to change once it's been sung).
   if (item.performed) return finish();
@@ -4869,7 +4875,8 @@ function _activeSortKey(item) {
 // every poll, so preserve the singer's open/closed choice across refreshes.
 function _renderSungSection(container, performed) {
   const details = container.querySelector("details");
-  const wasOpen = details ? details.open : false;
+  // A full re-render rebuilds the container, so also remember it in state.
+  const wasOpen = details ? details.open : !!state.sungOpen;
   container.innerHTML = "";
   if (!performed || !performed.length) {
     container.setAttribute("hidden", "");
@@ -4882,6 +4889,7 @@ function _renderSungSection(container, performed) {
       performed.map((item) => _renderSongCard(item))),
   );
   if (wasOpen) next.open = true;
+  next.addEventListener("toggle", () => { state.sungOpen = next.open; });
   container.appendChild(next);
 }
 
@@ -5365,7 +5373,8 @@ function maybeShowPushPrompt() {
         _refreshSongConsentButtons();
         status.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("photoConsent.saveFailed");
       }
-    }, status, { bare: true, onHandle: async () => {
+    }, status, { bare: true, hint: _ownRequestItems().length ? t("photoConsent.defaultHint") : null,
+      onHandle: async () => {
       if (state.photoConsent !== "yes") return;
       await savePhotoConsent("yes");
       status.textContent = t("photoConsent.saved");
@@ -5457,66 +5466,104 @@ function _hasSungOwnSong() {
     .some((it) => it.performed && it.request && _isOwnRequest(it.request.id));
 }
 
+// Pill = this song's status; tapping opens a small panel under the card with
+// the choice for THIS song plus the night-wide default (and a link to it), so
+// singers see both levels. 2026-12-04: a bare toggle hid the default, and
+// "Don't post"/"No filming" read as rules about filming at the venue.
+function _songConsentEffective(req) {
+  return req.media_consent || state.photoConsent || "";
+}
+
 function _songConsentButton(item) {
   const req = item.request;
   if (!askPhotoConsent() || !req || !_isOwnRequest(req.id)) return null;
   if (req.status === "rejected" || req.status === "cancelled" || item.removed) return null;
-  const effective = req.media_consent || state.photoConsent || "";
-  // Never answered (no night choice, no song override): don't show a verdict.
-  // A red "Don't post" here read as the venue forbidding social media
-  // (2026-12-03). Ask instead, and take them to the one real question.
-  if (!effective) {
-    const ask = el("button", {
-      type: "button",
-      class: "song-card-action song-consent song-consent-unset",
-      "data-testid": "song-consent",
-      "data-consent": "unknown",
-      title: t("photoConsent.songAskTitle"),
-      onclick: (e) => { e.stopPropagation(); _openPhotoConsentSetting(); },
-    }, t("photoConsent.songAsk"));
-    ask._item = item;
-    return ask;
-  }
-  const ok = effective === "yes";
+  const effective = _songConsentEffective(req);
+  const open = state.consentPanelFor === req.id;
+  const cls = effective === "yes" ? "song-consent-yes" : effective === "no" ? "song-consent-no"
+    : "song-consent-unset";
   const btn = el("button", {
     type: "button",
-    class: "song-card-action song-consent " + (ok ? "song-consent-yes" : "song-consent-no"),
+    class: `song-card-action song-consent ${cls}`,
     "data-testid": "song-consent",
     "data-consent": effective || "unknown",
-    "aria-pressed": ok ? "true" : "false",
-    title: ok ? t("photoConsent.songOkTitle") : t("photoConsent.songNoTitle"),
-    onclick: async (e) => {
+    "aria-expanded": open ? "true" : "false",
+    "aria-controls": `song-consent-panel-${req.id}`,
+    onclick: (e) => {
       e.stopPropagation();
-      const next = ok ? "no" : "yes";
-      // Matching the night choice clears the override instead of pinning it.
-      const value = next === state.photoConsent ? null : next;
-      btn.disabled = true;
-      try {
-        const data = await fetchJson(`${BASE}/song-consent`, {
-          method: "POST",
-          body: JSON.stringify({ consent: value, device_id: DEVICE_ID,
-            item: { id: req.id, edit_token: readEditToken(TOKEN, req.id) } }),
-        });
-        req.media_consent = (data && data.request) ? data.request.media_consent : value;
-        flashMySongsNotice(next === "yes" ? t("photoConsent.songOkSaved")
-          : t("photoConsent.songNoSaved"));
-        if (typeof window.__sing_render === "function") window.__sing_render();
-      } catch (err) {
-        btn.disabled = false;
-        alert(err && err.status === 429 ? t("common.tooManyChanges") : t("photoConsent.saveFailed"));
-      }
+      state.consentPanelFor = open ? null : req.id;
+      if (typeof window.__sing_render === "function") window.__sing_render();
     },
-  }, ok ? t("photoConsent.songOk") : t("photoConsent.songNo"));
+  }, effective === "yes" ? t("photoConsent.songOk")
+    : effective === "no" ? t("photoConsent.songNo") : t("photoConsent.songAsk"));
   btn._item = item;
   return btn;
 }
 
-// The night answer just changed: redraw the song cards' 📷 pills in place so
-// they reflect it now, not at the next 15 s poll.
+async function _saveSongConsent(req, next) {
+  // Matching the night choice clears the override instead of pinning it.
+  const value = next === state.photoConsent ? null : next;
+  const data = await fetchJson(`${BASE}/song-consent`, {
+    method: "POST",
+    body: JSON.stringify({ consent: value, device_id: DEVICE_ID,
+      item: { id: req.id, edit_token: readEditToken(TOKEN, req.id) } }),
+  });
+  req.media_consent = (data && data.request) ? data.request.media_consent : value;
+}
+
+function _songConsentPanel(item) {
+  const req = item.request;
+  if (!req || state.consentPanelFor !== req.id || !_songConsentButton(item)) return null;
+  const effective = _songConsentEffective(req);
+  const night = state.photoConsent;
+  const status = el("p", { class: "hint song-consent-status", "aria-live": "polite" }, "");
+  const choice = (value, label) => el("button", {
+    type: "button", class: "btn ghost song-consent-choice",
+    "data-testid": `song-consent-${value}`,
+    "aria-pressed": effective === value ? "true" : "false",
+    onclick: async (e) => {
+      e.stopPropagation();
+      if (effective === value) { state.consentPanelFor = null; window.__sing_render(); return; }
+      for (const b of panel.querySelectorAll("button")) b.disabled = true;
+      try {
+        await _saveSongConsent(req, value);
+        state.consentPanelFor = null;
+        flashMySongsNotice(value === "yes" ? t("photoConsent.songOkSaved") : t("photoConsent.songNoSaved"));
+        window.__sing_render();
+      } catch (err) {
+        for (const b of panel.querySelectorAll("button")) b.disabled = false;
+        status.textContent = err && err.status === 429 ? t("common.tooManyChanges")
+          : t("photoConsent.saveFailed");
+      }
+    },
+  }, label);
+  const defaultText = night === "yes" ? t("photoConsent.defaultYes")
+    : night === "no" ? t("photoConsent.defaultNo") : t("photoConsent.defaultUnset");
+  const panel = el("div", {
+    class: "song-consent-panel", id: `song-consent-panel-${req.id}`,
+    "data-testid": "song-consent-panel", onclick: (e) => e.stopPropagation(),
+  },
+    el("p", { class: "song-consent-question" }, t("photoConsent.songQuestion")),
+    el("div", { class: "row song-consent-choices" },
+      choice("yes", t("photoConsent.yes")), choice("no", t("photoConsent.no"))),
+    el("p", { class: "hint song-consent-default" }, defaultText, " ",
+      el("a", { href: "#", "data-testid": "song-consent-default-link", onclick: (e) => {
+        e.preventDefault(); e.stopPropagation(); _openPhotoConsentSetting();
+      } }, night ? t("photoConsent.changeDefault") : t("photoConsent.setDefault"))),
+    el("p", { class: "hint song-consent-note" }, t("photoConsent.postingOnlyNote")),
+    status);
+  panel._item = item;
+  return panel;
+}
+
+// The night answer just changed: redraw the song cards' 📷 pills (and an open
+// panel) in place so they reflect it now, not at the next 15 s poll.
 function _refreshSongConsentButtons() {
-  for (const old of document.querySelectorAll('[data-testid="song-consent"]')) {
+  const sel = '[data-testid="song-consent"], [data-testid="song-consent-panel"]';
+  for (const old of document.querySelectorAll(sel)) {
     if (!old._item) continue;
-    const fresh = _songConsentButton(old._item);
+    const fresh = old.dataset.testid === "song-consent-panel"
+      ? _songConsentPanel(old._item) : _songConsentButton(old._item);
     if (fresh) old.replaceWith(fresh); else old.remove();
   }
 }
@@ -5562,7 +5609,8 @@ function _consentScopeChooser(status, proceedEverything) {
 // itself so the choice is visible immediately. `extra` is appended below.
 // If `onPick` returns a promise (a server save), both buttons stay disabled
 // until it settles so rapid taps can't fire a burst of POSTs.
-function photoConsentPicker(onPick, extra, { bare = false, onHandle = null } = {}) {
+// `hint` replaces the default hint (My songs says it covers every song tonight).
+function photoConsentPicker(onPick, extra, { bare = false, onHandle = null, hint = null } = {}) {
   // `bare`: no box of its own — it sits inside a preference section box.
   const wrap = el("div", { class: bare ? "photo-consent photo-consent-bare" : "photo-consent",
     "data-testid": "photo-consent" });
@@ -5626,7 +5674,8 @@ function photoConsentPicker(onPick, extra, { bare = false, onHandle = null } = {
     btn("no", t("photoConsent.no")),
   ));
   wrap.appendChild(handleRow);
-  wrap.appendChild(el("p", { class: "hint" }, t("photoConsent.hint")));
+  wrap.appendChild(el("p", { class: "hint", "data-testid": "photo-consent-hint" },
+    hint || t("photoConsent.hint")));
   if (extra) wrap.appendChild(extra);
   mark();
   return wrap;
