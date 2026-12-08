@@ -2,7 +2,7 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
-## 2026-12-03 - Singers no longer locked out by "You've submitted a lot" after refused changes (v0.153.1)
+## 2026-12-07 - Singers no longer locked out by "You've submitted a lot" after refused changes (v0.153.1)
 
 Live 2026-12-03 Alanna couldn't submit mid-show. A name+phone claim (`/identity/claim`) had handed her phone
 her earlier **reorder** meta-request with an edit token, so the phone showed it as a song with Change. Six
@@ -14,6 +14,7 @@ page-load claims and a cancel that hit the 8-per-5-min budget, so her real submi
 - `/identity/claim` (runs on every page load / name save) has its own bucket (20 per device per 5 min)
   instead of spending the submit budget.
 - Per-device budget 8 → 12 per 5 min (`sing_rate_limit_per_device`).
+
 ## 2026-12-04 - Singer: 📷 per-song panel shows this song AND the all-songs answer (v0.153.0)
 
 **Deploy:** frontend change plus a `.py` docstring change, so auto-deploy restarts kj-controller (playback continues).
