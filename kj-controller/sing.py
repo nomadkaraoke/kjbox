@@ -933,6 +933,7 @@ _EVENT_RATE_PER_IP = 1500
 
 
 _CLAIM_RATE_PER_DEVICE = 20
+_CLAIM_RATE_PER_IP = 60   # claims can return edit tokens: keep the old venue ceiling
 
 
 def _resolve_rate_limited(device_id, bucket="resolve", per_device=None, per_ip=None):
@@ -2955,7 +2956,7 @@ def claim_identity():
     # load and name save, so sharing the budget locked singers out of submitting
     # (2026-12-03). Still per device + IP to keep phone-number guessing bounded.
     if _resolve_rate_limited(str(data.get("device_id") or "").strip()[:64], "claim",
-                             per_device=_CLAIM_RATE_PER_DEVICE):
+                             per_device=_CLAIM_RATE_PER_DEVICE, per_ip=_CLAIM_RATE_PER_IP):
         return jsonify({"error": "rate_limited"}), 429
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
