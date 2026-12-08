@@ -158,6 +158,15 @@ def test_ledger_failure_puts_the_file_back(drive, monkeypatch):
     assert drive["cat"].search("quiet outro")  # still indexed
 
 
+def test_torn_ledger_line_does_not_swallow_next_record(drive):
+    cfg = drive["cfg"]
+    os.makedirs(os.path.dirname(cfg["library_archive_log"]))
+    with open(cfg["library_archive_log"], "w") as f:
+        f.write('{"original_path": "/torn"')  # no newline, no closing brace
+    library_archive.archive_song(drive["paths"][1], "dup", cfg)
+    assert drive["paths"][1] in library_archive.archived_paths(cfg)
+
+
 def test_no_drive_configured(tmp_path):
     with pytest.raises(library_archive.ArchiveError):
         library_archive.archive_song(str(tmp_path / "a.zip"), "why", {})

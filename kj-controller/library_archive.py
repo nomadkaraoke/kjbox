@@ -166,8 +166,15 @@ def archive_song(file_path, reason, cfg, catalog=None, now=None):
         try:
             ledger = log_path(cfg)
             os.makedirs(os.path.dirname(ledger), exist_ok=True)
-            with open(ledger, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            with open(ledger, "a+b") as f:
+                # A torn earlier write (disk full) can leave a line without its
+                # newline; start on a fresh line so this record still parses.
+                prefix = b""
+                if f.seek(0, os.SEEK_END) > 0:
+                    f.seek(-1, os.SEEK_END)
+                    if f.read(1) != b"\n":
+                        prefix = b"\n"
+                f.write(prefix + (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8"))
                 f.flush()
                 os.fsync(f.fileno())
         except OSError as e:
