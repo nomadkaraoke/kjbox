@@ -282,8 +282,9 @@ find a playable version."
 
 The singer UI shows one generic error for every 400. "Lots going on right now — try again in N
 seconds" is a 429: the phone (60 per 5 min) or the venue IP (150 per 5 min) is over the singer
-mutation budget (v0.154.1; refused 4xx calls don't count). No real singer has come near those since they
-were sized from real nights, so a 429 now points at a client stuck in a loop. A 400 never creates a
+mutation budget (v0.154.1). Refused 4xx calls give back the phone's slot but still count against the
+venue IP, so a flood of invalid calls from any phone can 429 the whole venue. Both limits were sized
+far above real nights, so check the action log for a phone stuck in a retry loop (or a flood) first. A 400 never creates a
 request, so the KJ sees nothing. (Before v0.154.1 the copy was "You've submitted a lot" and the budget
 was 8, later 12, per phone.)
 

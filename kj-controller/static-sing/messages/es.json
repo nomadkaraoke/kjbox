@@ -17,10 +17,7 @@
     "offline": "Sin internet — mantén esta página abierta y la actualizaremos cuando vuelva la conexión.",
     "untitledSong": "(canción)",
     "tooManyChanges": "Hay mucho movimiento ahora mismo; espera un minuto y vuelve a intentarlo.",
-    "tryAgainIn": {
-      "one": "Hay mucho movimiento ahora mismo; vuelve a intentarlo en {count} segundo.",
-      "other": "Hay mucho movimiento ahora mismo; vuelve a intentarlo en {count} segundos."
-    }
+    "tryAgainWhen": "Hay mucho movimiento ahora mismo; inténtalo de nuevo {when}."
   },
   "lang": {
     "button": "🌐 {name}",

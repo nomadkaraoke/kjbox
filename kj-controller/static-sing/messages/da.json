@@ -17,10 +17,7 @@
     "offline": "Intet internet — hold denne side åben, så opdaterer vi, når vi er tilbage.",
     "untitledSong": "(sang)",
     "tooManyChanges": "Der sker meget lige nu – vent et øjeblik og prøv igen.",
-    "tryAgainIn": {
-      "one": "Der sker meget lige nu – prøv igen om {count} sekund.",
-      "other": "Der sker meget lige nu – prøv igen om {count} sekunder."
-    }
+    "tryAgainWhen": "Der er travlt lige nu – prøv igen {when}."
   },
   "lang": {
     "button": "🌐 {name}",

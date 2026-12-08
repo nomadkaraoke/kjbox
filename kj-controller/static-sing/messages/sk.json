@@ -17,10 +17,7 @@
     "offline": "Bez internetu — nechaj túto stránku otvorenú a aktualizujeme ju, keď budeme opäť online.",
     "untitledSong": "(pieseň)",
     "tooManyChanges": "Práve sa toho veľa deje — chvíľu počkaj a skús to znova.",
-    "tryAgainIn": {
-      "one": "Práve sa toho veľa deje — skús to znova o {count} sekundu.",
-      "other": "Práve sa toho veľa deje — skús to znova o {count} sekúnd."
-    }
+    "tryAgainWhen": "Teraz sa toho veľa deje – skús to znova {when}."
   },
   "lang": {
     "button": "🌐 {name}",

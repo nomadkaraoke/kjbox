@@ -185,7 +185,9 @@ def _singer_retry_after(req, data=None):
             live = [ts for ts in _rate_limit_state.get(key, ()) if ts >= now - window]
             if limit > 0 and len(live) >= limit:
                 waits.append(live[len(live) - limit] + window - now)
-    return max(1, math.ceil(max(waits))) if waits else window
+    # Nothing exhausted any more (a slot aged out since the 429): retry now-ish,
+    # never "wait the whole window".
+    return max(1, math.ceil(max(waits))) if waits else 1
 
 
 def _singer_rate_limited_response(req, data=None):

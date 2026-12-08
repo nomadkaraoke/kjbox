@@ -17,10 +17,7 @@
     "offline": "Geen internet — houd deze pagina open en we updaten zodra we terug zijn.",
     "untitledSong": "(nummer)",
     "tooManyChanges": "Het is even erg druk — wacht een minuutje en probeer het opnieuw.",
-    "tryAgainIn": {
-      "one": "Het is even erg druk — probeer het over {count} seconde opnieuw.",
-      "other": "Het is even erg druk — probeer het over {count} seconden opnieuw."
-    }
+    "tryAgainWhen": "Het is erg druk op dit moment — probeer het {when} nog eens."
   },
   "lang": {
     "button": "🌐 {name}",

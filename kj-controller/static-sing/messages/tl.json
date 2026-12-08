@@ -17,10 +17,7 @@
     "offline": "Walang internet — panatilihing bukas ang page na ito at mag-u-update kami kapag bumalik na.",
     "untitledSong": "(kanta)",
     "tooManyChanges": "Medyo marami lang ginagawa ngayon — maghintay muna nang sandali at subukang muli.",
-    "tryAgainIn": {
-      "one": "Medyo marami lang ginagawa ngayon — subukang muli pagkalipas ng {count} segundo.",
-      "other": "Medyo marami lang ginagawa ngayon — subukang muli pagkalipas ng {count} segundo."
-    }
+    "tryAgainWhen": "Medyo marami pang nangyayari ngayon — subukan ulit {when}."
   },
   "lang": {
     "button": "🌐 {name}",

@@ -17,10 +17,7 @@
     "offline": "Tiada internet — biarkan halaman ini terbuka dan kami akan kemas kini apabila sambungan kembali.",
     "untitledSong": "(lagu)",
     "tooManyChanges": "Keadaan agak sibuk sekarang — tunggu sebentar dan cuba lagi.",
-    "tryAgainIn": {
-      "one": "Keadaan agak sibuk sekarang — cuba lagi dalam {count} saat.",
-      "other": "Keadaan agak sibuk sekarang — cuba lagi dalam {count} saat."
-    }
+    "tryAgainWhen": "Keadaan agak sibuk sekarang — cuba lagi {when}."
   },
   "lang": {
     "button": "🌐 {name}",

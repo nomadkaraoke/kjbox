@@ -17,10 +17,7 @@
     "offline": "Brak internetu — zostaw tę stronę otwartą, zaktualizujemy ją, gdy wrócimy online.",
     "untitledSong": "(piosenka)",
     "tooManyChanges": "Dużo się teraz dzieje — poczekaj chwilę i spróbuj ponownie.",
-    "tryAgainIn": {
-      "one": "Dużo się teraz dzieje — spróbuj ponownie za {count} sekundę.",
-      "other": "Dużo się teraz dzieje — spróbuj ponownie za {count} s."
-    }
+    "tryAgainWhen": "Dużo się teraz dzieje — spróbuj ponownie {when}."
   },
   "lang": {
     "button": "🌐 {name}",

@@ -343,9 +343,20 @@ async function fetchJson(url, opts = {}) {
 // A 429 from a singer mutation carries retry_after (seconds): say exactly how
 // long to wait rather than a vague "too many" that reads as the singer's fault
 // (Alanna, 2026-12-03). Older/other limiters send no number → ``fallbackKey``.
+// The "in N seconds" comes from Intl.RelativeTimeFormat, which gets every
+// language's plural forms right (Czech 2–4, Arabic 3–10, Ukrainian 5+…) where
+// our one/other message forms can't.
 function rateLimitText(e, fallbackKey = "common.tooManyChanges") {
-  const secs = Number(e && e.data && e.data.retry_after);
-  return secs > 0 ? tn("common.tryAgainIn", Math.ceil(secs)) : t(fallbackKey);
+  const secs = Math.ceil(Number(e && e.data && e.data.retry_after));
+  if (!(secs > 0)) return t(fallbackKey);
+  let when;
+  try {
+    const rtf = new Intl.RelativeTimeFormat(getLocale(), { numeric: "always" });
+    when = secs >= 90 ? rtf.format(Math.ceil(secs / 60), "minute") : rtf.format(secs, "second");
+  } catch {
+    return t(fallbackKey);
+  }
+  return t("common.tryAgainWhen", { when });
 }
 
 // sid ties a search to its identification and to what the singer then chose,
@@ -669,10 +680,12 @@ function render() {
   // "Change song" mode is only valid across the search flow it starts.
   // Clearing it on any other screen prevents an abandoned change from
   // misrouting a later brand-new request to the /change endpoint.
-  if (state.changeRequestId && state.step !== "search") {
+  if ((state.changeRequestId || state.changeFallback) && state.step !== "search") {
     state.changeRequestId = null;
     state.changeEditToken = null;
     state.changeSongLabel = "";
+    state.changeForFriend = "";
+    state.changeFallback = false;
   }
   // A song-for-a-friend only spans the name → search (→ make) flow;
   // leaving it (My songs, Rotation, Tip…) drops back to requesting for yourself.
@@ -3657,7 +3670,10 @@ async function submitSelection() {
     song: data.request.song_title || "",
     make: data.request.source_type === "make",
     request: data.request,
+    // Sent in place of a Change the server refused: the note says why.
+    changedAsNew: !!state.changeFallback,
   };
+  state.changeFallback = false;
   state.step = "done";
   state._navReplace = true;   // Back returns past the search, not into it
   render();
@@ -3766,15 +3782,10 @@ let _sendingPick = false;
 async function sendPicked() {
   if (_sendingPick) return;
   _sendingPick = true;
-  const card = root.querySelector(".sing-card");
-  const buttons = card ? [...card.querySelectorAll(".btn-primary-cta, .sing-version-pick")] : [];
+  let card = root.querySelector(".sing-card");
+  let buttons = card ? [...card.querySelectorAll(".btn-primary-cta, .sing-version-pick")] : [];
   for (const b of buttons) b.disabled = true;
-  let status = card && card.querySelector('[data-testid="send-status"]');
-  if (card && !status) {
-    status = el("p", { class: "hint sing-send-status", role: "status", "data-testid": "send-status" });
-    const results = card.querySelector(".results");
-    if (results) results.before(status); else card.appendChild(status);
-  }
+  let status = _sendStatusEl(card);
   if (status) { status.classList.remove("error"); status.textContent = t("common.sending"); }
   try {
     if (state.changeRequestId) {
@@ -3805,18 +3816,27 @@ async function sendPicked() {
     // The song being changed can't be changed any more (sung, gone, not this
     // phone's, or not a song at all): send the new pick as a new song rather
     // than failing on every tap (Alanna, 2026-12-03: six refused Changes).
+    // changeFallback outlives a failed attempt (e.g. a 429), so the retry
+    // still sends a new song and still explains why.
     if (state.changeRequestId && _changeTargetGone(e)) {
+      const friendName = state.changeForFriend;
       state.changeRequestId = null;
       state.changeEditToken = null;
       state.changeSongLabel = "";
+      state.changeForFriend = "";
+      state.changeFallback = true;
       state.additional = [];
+      if (friendName) state.friend = { name: friendName, phone: "" };
       try {
         await submitSelection();
-        if (state.justSent) state.justSent.changedAsNew = true;
-        render();
         return;
       } catch (e2) {
         e = e2;
+        // The Change banner is gone now: repaint, then show the error there.
+        render();
+        card = root.querySelector(".sing-card");
+        buttons = card ? [...card.querySelectorAll(".btn-primary-cta, .sing-version-pick")] : [];
+        status = _sendStatusEl(card);
       }
     }
     for (const b of buttons) b.disabled = false;
@@ -3824,6 +3844,16 @@ async function sendPicked() {
   } finally {
     _sendingPick = false;
   }
+}
+
+function _sendStatusEl(card) {
+  let status = card && card.querySelector('[data-testid="send-status"]');
+  if (card && !status) {
+    status = el("p", { class: "hint sing-send-status", role: "status", "data-testid": "send-status" });
+    const results = card.querySelector(".results");
+    if (results) results.before(status); else card.appendChild(status);
+  }
+  return status;
 }
 
 // Errors from /requests/<id>/change that mean the ORIGINAL request can't be
@@ -4164,6 +4194,10 @@ function _renderSongCard(item, ctx = {}) {
         state.changeRequestId = req.id;
         state.changeEditToken = editToken;
         state.changeSongLabel = song;
+        // A friend's song: if Change falls back to a new request, it goes in
+        // under the friend's name, not the phone owner's.
+        state.changeForFriend = readFriendName(TOKEN, req.id) ? (req.singer_name || "") : "";
+        state.changeFallback = false;
         state.selected = null;
         state.query = "";
         state.step = "search";

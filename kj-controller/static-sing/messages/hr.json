@@ -17,10 +17,7 @@
     "offline": "Nema interneta — ostavi ovu stranicu otvorenom i ažurirat ćemo je kad se veza vrati.",
     "untitledSong": "(pjesma)",
     "tooManyChanges": "Trenutačno je velika gužva — pričekaj minutu pa pokušaj ponovno.",
-    "tryAgainIn": {
-      "one": "Trenutačno je velika gužva — pokušaj ponovno za {count} sekundu.",
-      "other": "Trenutačno je velika gužva — pokušaj ponovno za {count} sekundi."
-    }
+    "tryAgainWhen": "Trenutno je velika gužva — pokušaj ponovno {when}."
   },
   "lang": {
     "button": "🌐 {name}",

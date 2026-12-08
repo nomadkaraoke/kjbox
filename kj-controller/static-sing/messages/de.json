@@ -17,10 +17,7 @@
     "offline": "Kein Internet — lass diese Seite offen, wir aktualisieren sie, sobald wir wieder da sind.",
     "untitledSong": "(Song)",
     "tooManyChanges": "Gerade ist viel los – warte kurz und versuche es gleich noch einmal.",
-    "tryAgainIn": {
-      "one": "Gerade ist viel los – versuche es in {count} Sekunde noch einmal.",
-      "other": "Gerade ist viel los – versuche es in {count} Sekunden noch einmal."
-    }
+    "tryAgainWhen": "Gerade ist viel los – versuche es {when} noch einmal."
   },
   "lang": {
     "button": "🌐 {name}",

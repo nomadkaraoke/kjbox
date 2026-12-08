@@ -17,10 +17,7 @@
     "offline": "Mất mạng rồi — cứ mở trang này, chúng tôi sẽ cập nhật khi có mạng lại.",
     "untitledSong": "(bài hát)",
     "tooManyChanges": "Hệ thống đang bận quá — bạn đợi một lát rồi thử lại nhé.",
-    "tryAgainIn": {
-      "one": "Hệ thống đang bận quá — bạn thử lại sau {count} giây nhé.",
-      "other": "Hệ thống đang bận quá — bạn thử lại sau {count} giây nhé."
-    }
+    "tryAgainWhen": "Hiện đang có rất nhiều yêu cầu — bạn hãy thử lại {when} nhé."
   },
   "lang": {
     "button": "🌐 {name}",

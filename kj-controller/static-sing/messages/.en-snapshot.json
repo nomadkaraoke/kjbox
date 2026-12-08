@@ -17,10 +17,7 @@
     "offline": "No internet — keep this page open and we'll update when we're back.",
     "untitledSong": "(song)",
     "tooManyChanges": "Lots going on right now — wait a minute and try again.",
-    "tryAgainIn": {
-      "one": "Lots going on right now — try again in {count} second.",
-      "other": "Lots going on right now — try again in {count} seconds."
-    }
+    "tryAgainWhen": "Lots going on right now — try again {when}."
   },
   "lang": {
     "button": "🌐 {name}",

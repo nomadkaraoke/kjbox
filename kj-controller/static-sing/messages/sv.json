@@ -17,10 +17,7 @@
     "offline": "Inget internet — håll den här sidan öppen så uppdaterar vi när vi är tillbaka.",
     "untitledSong": "(låt)",
     "tooManyChanges": "Mycket på gång just nu – vänta en minut och försök igen.",
-    "tryAgainIn": {
-      "one": "Mycket på gång just nu – försök igen om {count} sekund.",
-      "other": "Mycket på gång just nu – försök igen om {count} sekunder."
-    }
+    "tryAgainWhen": "Full fart just nu – prova igen {when}."
   },
   "lang": {
     "button": "🌐 {name}",

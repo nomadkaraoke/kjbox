@@ -17,10 +17,7 @@
     "offline": "Ikke nett — hold denne siden åpen, så oppdaterer vi når vi er tilbake.",
     "untitledSong": "(sang)",
     "tooManyChanges": "Mye som skjer akkurat nå – vent et minutt og prøv igjen.",
-    "tryAgainIn": {
-      "one": "Mye som skjer akkurat nå – prøv igjen om {count} sekund.",
-      "other": "Mye som skjer akkurat nå – prøv igjen om {count} sekunder."
-    }
+    "tryAgainWhen": "Mye som skjer akkurat nå – prøv igjen {when}."
   },
   "lang": {
     "button": "🌐 {name}",

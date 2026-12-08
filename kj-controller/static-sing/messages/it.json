@@ -17,10 +17,7 @@
     "offline": "Nessuna connessione — tieni aperta questa pagina e l'aggiorneremo appena torna.",
     "untitledSong": "(canzone)",
     "tooManyChanges": "C'è parecchia fila in questo momento: aspetta un minuto e riprova.",
-    "tryAgainIn": {
-      "one": "C'è parecchia fila in questo momento: riprova tra {count} secondo.",
-      "other": "C'è parecchia fila in questo momento: riprova tra {count} secondi."
-    }
+    "tryAgainWhen": "C'è parecchio movimento in questo momento — riprova {when}."
   },
   "lang": {
     "button": "🌐 {name}",

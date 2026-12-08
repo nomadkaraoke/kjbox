@@ -17,10 +17,7 @@
     "offline": "İnternet yok — bu sayfayı açık tut, bağlandığımızda güncelleyeceğiz.",
     "untitledSong": "(şarkı)",
     "tooManyChanges": "Şu an yoğunluk var — bir dakika bekleyip tekrar dene.",
-    "tryAgainIn": {
-      "one": "Şu an yoğunluk var — {count} saniye sonra tekrar dene.",
-      "other": "Şu an yoğunluk var — {count} saniye sonra tekrar dene."
-    }
+    "tryAgainWhen": "Şu an buralar biraz yoğun — {when} tekrar dene."
   },
   "lang": {
     "button": "🌐 {name}",

@@ -17,10 +17,7 @@
     "offline": "没网了 — 别关页面，网络一恢复我们就会自动更新。",
     "untitledSong": "(歌曲)",
     "tooManyChanges": "现在点播有点忙，请稍等一分钟再试。",
-    "tryAgainIn": {
-      "one": "现在点播有点忙，请在 {count} 秒后重试。",
-      "other": "现在点播有点忙，请在 {count} 秒后重试。"
-    }
+    "tryAgainWhen": "现在现场有点忙，请{when}再试一次。"
   },
   "lang": {
     "button": "🌐 {name}",

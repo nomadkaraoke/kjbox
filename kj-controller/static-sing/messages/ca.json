@@ -17,10 +17,7 @@
     "offline": "Sense internet — mantén aquesta pàgina oberta i l'actualitzarem quan tornem.",
     "untitledSong": "(cançó)",
     "tooManyChanges": "Hi ha molt moviment ara mateix; espera un minut i torna-ho a provar.",
-    "tryAgainIn": {
-      "one": "Hi ha molt moviment ara mateix; torna-ho a provar d'aquí a {count} segon.",
-      "other": "Hi ha molt moviment ara mateix; torna-ho a provar d'aquí a {count} segons."
-    }
+    "tryAgainWhen": "Hi ha molt de moviment ara mateix; torna-ho a provar {when}."
   },
   "lang": {
     "button": "🌐 {name}",

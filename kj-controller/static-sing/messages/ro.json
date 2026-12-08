@@ -17,10 +17,7 @@
     "offline": "Fără internet — ține această pagină deschisă și o vom actualiza când revine conexiunea.",
     "untitledSong": "(piesă)",
     "tooManyChanges": "Se întâmplă multe acum — așteaptă un minut și încearcă din nou.",
-    "tryAgainIn": {
-      "one": "Se întâmplă multe acum — încearcă din nou în {count} secundă.",
-      "other": "Se întâmplă multe acum — încearcă din nou în {count} de secunde."
-    }
+    "tryAgainWhen": "E multă agitație acum — încearcă din nou {when}."
   },
   "lang": {
     "button": "🌐 {name}",

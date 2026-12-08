@@ -17,10 +17,7 @@
     "offline": "Pas d'internet — garde cette page ouverte et nous la mettrons à jour dès le retour de la connexion.",
     "untitledSong": "(chanson)",
     "tooManyChanges": "Ça bouge beaucoup par ici en ce moment — attends une minute et réessaie.",
-    "tryAgainIn": {
-      "one": "Ça bouge beaucoup par ici en ce moment — réessaie dans {count} seconde.",
-      "other": "Ça bouge beaucoup par ici en ce moment — réessaie dans {count} secondes."
-    }
+    "tryAgainWhen": "C'est un peu la folie en ce moment — réessaie {when}."
   },
   "lang": {
     "button": "🌐 {name}",

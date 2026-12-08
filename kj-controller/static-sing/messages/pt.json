@@ -17,10 +17,7 @@
     "offline": "Sem internet — mantenha esta página aberta e atualizaremos quando voltarmos.",
     "untitledSong": "(música)",
     "tooManyChanges": "Muita coisa acontecendo agora — espere um minuto e tente novamente.",
-    "tryAgainIn": {
-      "one": "Muita coisa acontecendo agora — tente novamente em {count} segundo.",
-      "other": "Muita coisa acontecendo agora — tente novamente em {count} segundos."
-    }
+    "tryAgainWhen": "Muita coisa acontecendo agora — tente novamente {when}."
   },
   "lang": {
     "button": "🌐 {name}",

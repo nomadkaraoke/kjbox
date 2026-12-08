@@ -17,10 +17,7 @@
     "offline": "Nincs internet — hagyd nyitva ezt az oldalt, és frissítünk, amint újra lesz kapcsolat.",
     "untitledSong": "(dal)",
     "tooManyChanges": "Most nagyon sok kérés fut — várj egy percet, és próbáld újra.",
-    "tryAgainIn": {
-      "one": "Most nagyon sok kérés fut — próbáld újra {count} másodperc múlva.",
-      "other": "Most nagyon sok kérés fut — próbáld újra {count} másodperc múlva."
-    }
+    "tryAgainWhen": "Most nagy a pörgés — próbáld újra {when}."
   },
   "lang": {
     "button": "🌐 {name}",

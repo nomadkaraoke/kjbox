@@ -17,10 +17,7 @@
     "offline": "Ei nettiyhteyttä — pidä tämä sivu auki, päivitämme sen kun yhteys palaa.",
     "untitledSong": "(laulu)",
     "tooManyChanges": "Nyt on vähän ruuhkaa — odota hetki ja yritä uudelleen.",
-    "tryAgainIn": {
-      "one": "Nyt on vähän ruuhkaa — yritä uudelleen {count} sekunnin kuluttua.",
-      "other": "Nyt on vähän ruuhkaa — yritä uudelleen {count} sekunnin kuluttua."
-    }
+    "tryAgainWhen": "Nyt on vähän vilkasta — yritä uudelleen {when}."
   },
   "lang": {
     "button": "🌐 {name}",

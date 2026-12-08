@@ -17,10 +17,7 @@
     "offline": "Tidak ada internet — biarkan halaman ini terbuka dan kami akan memperbaruinya saat kembali online.",
     "untitledSong": "(lagu)",
     "tooManyChanges": "Lagi ramai banget saat ini — tunggu sebentar dan coba lagi, ya.",
-    "tryAgainIn": {
-      "one": "Lagi ramai banget saat ini — coba lagi dalam {count} detik, ya.",
-      "other": "Lagi ramai banget saat ini — coba lagi dalam {count} detik, ya."
-    }
+    "tryAgainWhen": "Sedang ramai sekali saat ini — coba lagi {when}."
   },
   "lang": {
     "button": "🌐 {name}",

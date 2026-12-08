@@ -17,10 +17,7 @@
     "offline": "인터넷 연결이 없습니다. 이 페이지를 열어두시면 연결이 복구될 때 업데이트됩니다.",
     "untitledSong": "(노래)",
     "tooManyChanges": "요청이 몰리고 있어요. 잠시 후 다시 시도해 주세요.",
-    "tryAgainIn": {
-      "one": "요청이 몰리고 있어요. {count}초 후에 다시 시도해 주세요.",
-      "other": "요청이 몰리고 있어요. {count}초 후에 다시 시도해 주세요."
-    }
+    "tryAgainWhen": "지금은 신청이 몰리고 있어요. {when} 다시 시도해 주세요."
   },
   "lang": {
     "button": "🌐 {name}",

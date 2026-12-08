@@ -367,6 +367,47 @@ class TestRequestSendsDirectly:
         assert len(changes) == 1 and len(submits) == 1
         assert page.evaluate("window.__sing_state.changeRequestId") is None
 
+    def test_refused_change_fallback_survives_a_rate_limited_retry(self, page, live_server, live_token):
+        """CodeRabbit #340: if the fallback submit 429s, the next tap must still
+        send a NEW song and still explain why."""
+        page.route("**/sing/requests/*/change*", lambda r: r.fulfill(
+            status=404, content_type="application/json", body=json.dumps({"error": "not_found"})))
+        calls = []
+
+        def submit(route):
+            calls.append(1)
+            if len(calls) == 1:
+                route.fulfill(status=429, content_type="application/json",
+                              body=json.dumps({"error": "rate_limited", "retry_after": 3}))
+            else:
+                route.continue_()
+        page.route("**/sing/submit*", submit)
+        self._search(page, live_server, live_token)
+        page.evaluate("window.__sing_state.changeRequestId = 999;"
+                      "window.__sing_state.changeEditToken = 'tok';")
+        page.locator('[data-testid="request-song"]').click()
+        expect(page.locator('[data-testid="send-status"]')).to_have_text(
+            "Lots going on right now — try again in 3 seconds.")
+        page.locator('[data-testid="request-song"]').click()
+        expect(page.locator('[data-testid="sent-banner"]')).to_contain_text(
+            "couldn't be swapped", timeout=5000)
+        assert len(calls) == 2
+
+    def test_refused_change_of_a_friends_song_goes_in_under_the_friend(
+            self, page, live_server, live_token):
+        page.route("**/sing/requests/*/change*", lambda r: r.fulfill(
+            status=409, content_type="application/json", body=json.dumps({"error": "already_sung"})))
+        bodies = []
+        page.route("**/sing/submit*", lambda r: (bodies.append(r.request.post_data_json), r.continue_()))
+        self._search(page, live_server, live_token)
+        page.evaluate("window.__sing_state.changeRequestId = 999;"
+                      "window.__sing_state.changeEditToken = 'tok';"
+                      "window.__sing_state.changeForFriend = 'Bob';")
+        page.locator('[data-testid="request-song"]').click()
+        expect(page.locator('[data-testid="sent-banner"]')).to_contain_text(
+            "couldn't be swapped", timeout=5000)
+        assert bodies[0]["singer_name"] == "Bob" and bodies[0]["for_friend"] is True
+
     def test_old_confirm_hash_falls_back_to_search(self, page, live_server, live_token):
         _login(page, live_server, live_token)
         page.goto(f"{live_server}/sing/?t={live_token}#confirm")
