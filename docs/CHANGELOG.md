@@ -2,6 +2,19 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-04 - SSD hang: UAS disabled for the SanDisk + drive monitor reads past the cache (v0.153.2)
+
+**Device change (applied by hand 2026-12-04 ~15:45, no show running):** `/etc/modprobe.d/sandisk-extreme-pro-no-uas.conf`
+= `options usb-storage quirks=0781:55af:u` (initramfs updated). The 4TB SanDisk Extreme Pro now binds to
+`usb-storage` instead of `uas` (`lsusb -t` shows `Driver=usb-storage`). Upstream Linux added the same quirk for this
+exact device in July 2025 ("poor compatibility with UAS drivers"); NomadPC's 6.8 kernel predates it. Raw reads still
+~810 MB/s. Goal: stop the bridge wedging (third hang: Aug 27, Sep 24, Dec 4 00:36 mid-show).
+
+**Code (auto-deploy restarts kj-controller; playback continues):** `ExternalMediaMonitor._probe` now also reads 4 KiB of
+`<mount>/.kjbox-health-probe` with `O_DIRECT`. On Dec 4 the old `os.listdir()` of the mount root kept succeeding from
+the kernel cache for minutes while every real read failed with EIO, so the KJ got no "SSD disconnected" banner and
+`/play` returned the generic 400 instead of the 503 "replug the SSD" toast. Probe file creation/O_DIRECT problems that
+aren't EIO (read-only mount, no O_DIRECT support) fall back to the listdir-only check.
 ## 2026-12-07 - Singers no longer locked out by "You've submitted a lot" after refused changes (v0.153.1)
 
 Live 2026-12-03 Alanna couldn't submit mid-show. A name+phone claim (`/identity/claim`) had handed her phone

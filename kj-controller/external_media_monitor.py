@@ -5,11 +5,14 @@ instead of silently hitting 400 "Invalid or inaccessible file path" on /play.
 Deliberately does NOT use smartctl or any NVMe admin passthrough — that is
 what hung the SanDisk Extreme Pro's internal ASMedia bridge firmware in the
 first place (see docs/TROUBLESHOOTING.md, "4TB USB SSD Drops Offline"). This
-only does a plain os.listdir() on the mount root, which fails fast with an
-immediate OSError when the bridge is wedged rather than blocking, so it's
-safe to poll frequently.
+only does a plain os.listdir() on the mount root plus one uncached 4 KiB
+O_DIRECT read of a small probe file, which fail fast with an immediate
+OSError when the bridge is wedged rather than blocking, so it's safe to poll
+frequently.
 """
 
+import errno
+import mmap
 import os
 import threading
 import time
@@ -25,6 +28,14 @@ FAILURE_THRESHOLD = 2
 # erroring — run the probe on its own thread with this deadline so a stuck
 # syscall can't stall the poll loop and silently stop producing alerts.
 PROBE_TIMEOUT_SECONDS = 3
+# Small file at the mount root that every probe reads with O_DIRECT. A
+# listdir() of the mount root is served from the kernel's dentry/page cache,
+# so it kept "succeeding" for minutes during the 2026-12-04 hang while every
+# real read failed with EIO — the KJ got no banner and /play still returned
+# the generic 400. O_DIRECT bypasses the page cache, so this read must
+# actually reach the device.
+PROBE_FILENAME = '.kjbox-health-probe'
+PROBE_BLOCK_SIZE = 4096
 
 
 class ExternalMediaMonitor:
@@ -173,6 +184,55 @@ class ExternalMediaMonitor:
             if not os.path.ismount(mount):
                 return False
             os.listdir(mount)
-            return True
         except OSError:
             return False
+        return ExternalMediaMonitor._direct_read_ok(mount)
+
+    @staticmethod
+    def _direct_read_ok(mount):
+        """Uncached read of PROBE_FILENAME; False only if the device fails it.
+
+        Anything that stops the probe *file* from being usable without saying
+        anything about the device (no O_DIRECT on this platform, a filesystem
+        that refuses O_DIRECT with EINVAL, a read-only or unwritable mount
+        where the file can't be created) degrades to the listdir()-only check
+        rather than raising a false "SSD disconnected" alarm.
+        """
+        o_direct = getattr(os, 'O_DIRECT', 0)
+        if not o_direct:
+            return True
+        path = os.path.join(mount, PROBE_FILENAME)
+        try:
+            ExternalMediaMonitor._ensure_probe_file(path)
+            fd = os.open(path, os.O_RDONLY | o_direct)
+        except OSError as e:
+            # EIO = the device itself failed; anything else (EROFS, EACCES,
+            # EINVAL from a filesystem without O_DIRECT) is about the probe
+            # file, not the drive.
+            return e.errno != errno.EIO
+        try:
+            buf = mmap.mmap(-1, PROBE_BLOCK_SIZE)  # page-aligned, as O_DIRECT needs
+            try:
+                os.preadv(fd, [buf], 0)
+            finally:
+                buf.close()
+            return True
+        except OSError as e:
+            # Only EIO means the device failed; EINVAL (no O_DIRECT here), ENOMEM
+            # (direct-I/O allocation) etc. say nothing about the drive.
+            return e.errno != errno.EIO
+        finally:
+            os.close(fd)
+
+    @staticmethod
+    def _ensure_probe_file(path):
+        """Create PROBE_FILENAME (one zeroed block) if it's missing or short."""
+        try:
+            if os.path.getsize(path) >= PROBE_BLOCK_SIZE:
+                return
+        except FileNotFoundError:
+            pass
+        with open(path, 'wb') as f:
+            f.write(b'\0' * PROBE_BLOCK_SIZE)
+            f.flush()
+            os.fsync(f.fileno())
