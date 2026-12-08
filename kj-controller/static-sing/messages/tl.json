@@ -16,7 +16,11 @@
     "tryAgain": "↻ Subukan ulit",
     "offline": "Walang internet — panatilihing bukas ang page na ito at mag-u-update kami kapag bumalik na.",
     "untitledSong": "(kanta)",
-    "tooManyChanges": "Masyadong maraming pagbabago mula sa phone na ito ngayon — maghintay ng isang minuto at subukan ulit."
+    "tooManyChanges": "Medyo marami lang ginagawa ngayon — maghintay muna nang sandali at subukang muli.",
+    "tryAgainIn": {
+      "one": "Medyo marami lang ginagawa ngayon — subukang muli pagkalipas ng {count} segundo.",
+      "other": "Medyo marami lang ginagawa ngayon — subukang muli pagkalipas ng {count} segundo."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Nasa listahan ngayong gabi",
     "maxSingers": "Maximum na 'yan — {count} na kakanta lahat.",
     "partnerPhoneInvalid": "Kakanta {n}: parang mali ang phone number na iyon.",
-    "tooMany": "Masyado ka nang maraming naipadala — maghintay ng ilang minuto.",
+    "tooMany": "Medyo marami lang ginagawa ngayon — maghintay muna nang sandali at subukang muli.",
     "restricted": "Limitado ang mga song request ngayon. Paki-refresh ang page na ito para sa mga updated na option.",
     "failed": "Hindi maipadala — tanungin ang host kung naka-pause ang mga request.",
     "makeLimit": "Nakapagpagawa ka na ng ilang kanta ngayong gabi — pumili na lang mula sa catalogue, o magtanong sa host.",
@@ -505,7 +509,8 @@
     "stepSent": "Naipadala na",
     "stepMaking": "Ginagawa na",
     "stepReady": "Handa nang kantahin",
-    "phoneCode": "Phone code: {code} · May nawawalang kanta? Ipakita ang code na ito sa host at iuugnay nila ang phone na ito sa iyo."
+    "phoneCode": "Phone code: {code} · May nawawalang kanta? Ipakita ang code na ito sa host at iuugnay nila ang phone na ito sa iyo.",
+    "sentNoteChangedAsNew": "Hindi na mapalitan ang nauna mong kanta, kaya naidagdag ang “{song}” bilang bagong kanta."
   },
   "notify": {
     "heading": "🔔 Kapag turn mo na",

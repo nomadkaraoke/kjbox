@@ -491,21 +491,7 @@ def map_web_error(body, status, device_id=None, overrides=None):
 
 def _web_rate_retry_after(device_id):
     """Seconds until the web limiter's device or IP budget frees a slot."""
-    cfg = current_app.kj_config or {}
-    window = sing._safe_int(cfg.get("sing_rate_limit_window_s"), 300)
-    budgets = [(f"ip:{sing._client_ip(request)}",
-                sing._safe_int(cfg.get("sing_rate_limit_per_ip"), sing._IP_RATE_DEFAULT))]
-    if device_id:
-        budgets.append((f"dev:{device_id}", sing._safe_int(
-            cfg.get("sing_rate_limit_per_device"), sing._DEVICE_RATE_DEFAULT)))
-    now = time.monotonic()
-    waits = []
-    with sing._rate_limit_lock:
-        for key, limit in budgets:
-            live = [ts for ts in sing._rate_limit_state.get(key, ()) if ts >= now - window]
-            if limit > 0 and len(live) >= limit:
-                waits.append(live[len(live) - limit] + window - now)
-    return max(1, math.ceil(max(waits))) if waits else window
+    return sing._singer_retry_after(request, {"device_id": device_id})
 
 
 # --- Ownership -------------------------------------------------------------

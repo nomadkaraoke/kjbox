@@ -16,7 +16,11 @@
     "tryAgain": "↻ Coba lagi",
     "offline": "Tidak ada internet — biarkan halaman ini terbuka dan kami akan memperbaruinya saat kembali online.",
     "untitledSong": "(lagu)",
-    "tooManyChanges": "Terlalu banyak perubahan dari HP ini sekarang — tunggu sebentar dan coba lagi."
+    "tooManyChanges": "Lagi ramai banget saat ini — tunggu sebentar dan coba lagi, ya.",
+    "tryAgainIn": {
+      "one": "Lagi ramai banget saat ini — coba lagi dalam {count} detik, ya.",
+      "other": "Lagi ramai banget saat ini — coba lagi dalam {count} detik, ya."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Di daftar malam ini",
     "maxSingers": "Itu batas maksimalnya — total {count} penyanyi.",
     "partnerPhoneInvalid": "Penyanyi {n}: nomor HP itu sepertinya salah.",
-    "tooMany": "Kamu sudah mengirim terlalu banyak — silakan tunggu beberapa menit.",
+    "tooMany": "Lagi ramai banget saat ini — tunggu sebentar dan coba lagi, ya.",
     "restricted": "Permintaan lagu saat ini dibatasi. Silakan muat ulang halaman ini untuk opsi terbaru.",
     "failed": "Tidak bisa mengirim — tanya host apakah permintaan lagu sedang dijeda.",
     "makeLimit": "Kamu sudah meminta kami membuatkan beberapa lagu malam ini — silakan pilih dari katalog, atau tanya ke host.",
@@ -505,7 +509,8 @@
     "stepSent": "Terkirim",
     "stepMaking": "Sedang dibuat",
     "stepReady": "Siap dinyanyikan",
-    "phoneCode": "Kode ponsel: {code} · Lagu tidak muncul? Tunjukkan kode ini ke host agar ponsel ini bisa dihubungkan ke akun Anda."
+    "phoneCode": "Kode ponsel: {code} · Lagu tidak muncul? Tunjukkan kode ini ke host agar ponsel ini bisa dihubungkan ke akun Anda.",
+    "sentNoteChangedAsNew": "Lagu kamu sebelumnya tidak bisa ditukar, jadi “{song}” ditambahkan sebagai lagu baru."
   },
   "notify": {
     "heading": "🔔 Saat giliranmu tiba",

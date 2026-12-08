@@ -16,7 +16,11 @@
     "tryAgain": "↻ Inténtalo de nuevo",
     "offline": "Sin internet — mantén esta página abierta y la actualizaremos cuando vuelva la conexión.",
     "untitledSong": "(canción)",
-    "tooManyChanges": "Demasiados cambios desde este teléfono ahora mismo — espera un minuto e inténtalo de nuevo."
+    "tooManyChanges": "Hay mucho movimiento ahora mismo; espera un minuto y vuelve a intentarlo.",
+    "tryAgainIn": {
+      "one": "Hay mucho movimiento ahora mismo; vuelve a intentarlo en {count} segundo.",
+      "other": "Hay mucho movimiento ahora mismo; vuelve a intentarlo en {count} segundos."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "En la lista de esta noche",
     "maxSingers": "Ese es el máximo — {count} cantantes en total.",
     "partnerPhoneInvalid": "Cantante {n}: ese número de teléfono parece incorrecto.",
-    "tooMany": "Has enviado muchas peticiones — por favor, espera unos minutos.",
+    "tooMany": "Hay mucho movimiento ahora mismo; espera un minuto y vuelve a intentarlo.",
     "restricted": "Las peticiones de canciones están restringidas actualmente. Por favor, actualiza esta página para ver las opciones actualizadas.",
     "failed": "No se pudo enviar — pregunta al anfitrión si las peticiones están pausadas.",
     "makeLimit": "Ya nos has pedido crear algunas canciones esta noche — elige una del catálogo o pregúntale al anfitrión.",
@@ -505,7 +509,8 @@
     "stepSent": "Enviada",
     "stepMaking": "Creándose",
     "stepReady": "Lista para cantar",
-    "phoneCode": "Código de teléfono: {code} · ¿Faltan canciones? Muéstrale este código al presentador para que vincule este teléfono contigo."
+    "phoneCode": "Código de teléfono: {code} · ¿Faltan canciones? Muéstrale este código al presentador para que vincule este teléfono contigo.",
+    "sentNoteChangedAsNew": "No se pudo cambiar tu canción anterior, así que se añadió “{song}” como una nueva canción."
   },
   "notify": {
     "heading": "🔔 Cuando sea tu turno",

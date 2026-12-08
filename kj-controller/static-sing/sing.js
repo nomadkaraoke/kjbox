@@ -340,6 +340,14 @@ async function fetchJson(url, opts = {}) {
   return data;
 }
 
+// A 429 from a singer mutation carries retry_after (seconds): say exactly how
+// long to wait rather than a vague "too many" that reads as the singer's fault
+// (Alanna, 2026-12-03). Older/other limiters send no number → ``fallbackKey``.
+function rateLimitText(e, fallbackKey = "common.tooManyChanges") {
+  const secs = Number(e && e.data && e.data.retry_after);
+  return secs > 0 ? tn("common.tryAgainIn", Math.ceil(secs)) : t(fallbackKey);
+}
+
 // sid ties a search to its identification and to what the singer then chose,
 // in the server's persistent search log (search_log.py).
 async function search(query, sid = "") {
@@ -1495,7 +1503,7 @@ function renderIdentity() {
         await renameMe(newName);
       } catch (err) {
         draft.err = err && err.status === 429
-          ? t("common.tooManyChanges")
+          ? rateLimitText(err)
           : t("identity.renameFailed");
         rerender(); return;
       }
@@ -3714,7 +3722,8 @@ function sentBanner() {
   ) : null;
   return el("div", { class: "sent-note", "data-testid": "sent-banner", role: "status" },
     el("span", { class: "sent-note-text" },
-      t(j.make ? "mySongs.sentNoteMake" : "mySongs.sentNote", { song: j.song })),
+      t(j.changedAsNew ? "mySongs.sentNoteChangedAsNew"
+        : j.make ? "mySongs.sentNoteMake" : "mySongs.sentNote", { song: j.song })),
     actions,
     el("button", { class: "sent-note-close", "aria-label": t("common.close"), onclick: close }, "×"));
 }
@@ -3730,7 +3739,10 @@ async function cancelOwnRequest(id, editToken) {
       body: JSON.stringify({ t: TOKEN, edit_token: editToken, device_id: DEVICE_ID }),
     });
     if (!resp.ok) {
-      return { ok: false, message: resp.status === 429 ? t("common.tooManyChanges") : t("mySongs.cancelFailed") };
+      let data = null;
+      try { data = await resp.json(); } catch { data = null; }
+      return { ok: false, message: resp.status === 429
+        ? rateLimitText({ data }) : t("mySongs.cancelFailed") };
     }
   } catch { return { ok: false, message: t("mySongs.cancelOffline") }; }
   return { ok: true, message: "" };
@@ -3790,11 +3802,37 @@ async function sendPicked() {
       await submitSelection();
     }
   } catch (e) {
+    // The song being changed can't be changed any more (sung, gone, not this
+    // phone's, or not a song at all): send the new pick as a new song rather
+    // than failing on every tap (Alanna, 2026-12-03: six refused Changes).
+    if (state.changeRequestId && _changeTargetGone(e)) {
+      state.changeRequestId = null;
+      state.changeEditToken = null;
+      state.changeSongLabel = "";
+      state.additional = [];
+      try {
+        await submitSelection();
+        if (state.justSent) state.justSent.changedAsNew = true;
+        render();
+        return;
+      } catch (e2) {
+        e = e2;
+      }
+    }
     for (const b of buttons) b.disabled = false;
     if (status) { status.classList.add("error"); status.textContent = submitErrorText(e); }
   } finally {
     _sendingPick = false;
   }
+}
+
+// Errors from /requests/<id>/change that mean the ORIGINAL request can't be
+// changed — as opposed to the new pick being invalid, or a 429.
+function _changeTargetGone(e) {
+  if (!e || ![400, 403, 404, 409].includes(e.status)) return false;
+  const err = String((e.data && e.data.error) || "");
+  return err === "not a song request" || err === "not_found" || err === "forbidden"
+    || err === "already_sung" || err.startsWith("cannot change a ");
 }
 
 function submitErrorText(e) {
@@ -3808,7 +3846,7 @@ function submitErrorText(e) {
   return makeErr
     ? t(makeErr)
     : e.status === 429
-    ? t("confirm.tooMany")
+    ? rateLimitText(e, "confirm.tooMany")
     : e.data?.error === "simple_mode_disabled_source"
       ? t("confirm.restricted")
       : e.data?.error === "make_requests_disabled"
@@ -4189,7 +4227,7 @@ function openEditSingers(req, editToken, song, draft = null) {
         if (typeof window.__sing_render === "function") window.__sing_render();
       } catch (e) {
         save.disabled = false;
-        errEl.textContent = e.status === 429 ? t("common.tooManyChanges") : t("mySongs.singersFailed");
+        errEl.textContent = e.status === 429 ? rateLimitText(e) : t("mySongs.singersFailed");
       }
     },
   }, t("mySongs.singersSave"));
@@ -4346,7 +4384,7 @@ function renderReorderView() {
     } catch (e) {
       saveBtn.disabled = false;
       saveBtn.textContent = t("mySongs.reorderSave");
-      err.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("mySongs.reorderFailed");
+      err.textContent = e && e.status === 429 ? rateLimitText(e) : t("mySongs.reorderFailed");
     }
   };
   return el("div", { class: "reorder-mode" },
@@ -5259,7 +5297,7 @@ function _phoneEditor(onSaved) {
     } catch (e) {
       saveBtn.disabled = false;
       saveBtn.textContent = t("notify.saveNumber");
-      err.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("notify.saveFailed");
+      err.textContent = e && e.status === 429 ? rateLimitText(e) : t("notify.saveFailed");
     }
   };
   return el("div", { class: "notify-phone-editor" }, input, saveBtn, err);
@@ -5373,7 +5411,7 @@ function maybeShowPushPrompt() {
       } catch (e) {
         setPhotoConsentLocal(prev);
         _refreshSongConsentButtons();
-        status.textContent = e && e.status === 429 ? t("common.tooManyChanges") : t("photoConsent.saveFailed");
+        status.textContent = e && e.status === 429 ? rateLimitText(e) : t("photoConsent.saveFailed");
       }
     }, status, { bare: true, hint: _ownRequestItems().length ? t("photoConsent.defaultHint") : null,
       onHandle: async () => {
@@ -5575,7 +5613,7 @@ function _songConsentPanel(item) {
         _closeConsentPanel(req.id);
       } catch (err) {
         for (const b of panel.querySelectorAll("button")) b.disabled = false;
-        status.textContent = err && err.status === 429 ? t("common.tooManyChanges")
+        status.textContent = err && err.status === 429 ? rateLimitText(err)
           : t("photoConsent.saveFailed");
       }
     },

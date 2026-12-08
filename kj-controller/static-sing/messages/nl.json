@@ -16,7 +16,11 @@
     "tryAgain": "↻ Probeer opnieuw",
     "offline": "Geen internet — houd deze pagina open en we updaten zodra we terug zijn.",
     "untitledSong": "(nummer)",
-    "tooManyChanges": "Te veel wijzigingen vanaf deze telefoon op dit moment — wacht een minuutje en probeer het opnieuw."
+    "tooManyChanges": "Het is even erg druk — wacht een minuutje en probeer het opnieuw.",
+    "tryAgainIn": {
+      "one": "Het is even erg druk — probeer het over {count} seconde opnieuw.",
+      "other": "Het is even erg druk — probeer het over {count} seconden opnieuw."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Op de lijst van vanavond",
     "maxSingers": "Dat is het maximum — {count} zangers in totaal.",
     "partnerPhoneInvalid": "Zanger {n}: dat telefoonnummer lijkt niet te kloppen.",
-    "tooMany": "Je hebt veel ingestuurd — wacht een paar minuten.",
+    "tooMany": "Het is even erg druk — wacht een minuutje en probeer het opnieuw.",
     "restricted": "Verzoekjes zijn momenteel beperkt. Vernieuw deze pagina voor de bijgewerkte opties.",
     "failed": "Kon niet verzenden — vraag de host of verzoekjes gepauzeerd zijn.",
     "makeLimit": "Je hebt ons vanavond al gevraagd om een paar nummers te maken — kies er een uit de catalogus, of vraag het aan de host.",
@@ -505,7 +509,8 @@
     "stepSent": "Verstuurd",
     "stepMaking": "Wordt gemaakt",
     "stepReady": "Klaar om te zingen",
-    "phoneCode": "Telefooncode: {code} · Nummers kwijt? Laat deze code aan de host zien, dan koppelt die deze telefoon aan jou."
+    "phoneCode": "Telefooncode: {code} · Nummers kwijt? Laat deze code aan de host zien, dan koppelt die deze telefoon aan jou.",
+    "sentNoteChangedAsNew": "Je eerdere nummer kon niet worden omgewisseld, dus is “{song}” toegevoegd als een nieuw nummer."
   },
   "notify": {
     "heading": "🔔 Als je aan de beurt bent",

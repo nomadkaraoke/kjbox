@@ -16,7 +16,11 @@
     "tryAgain": "↻ Încearcă din nou",
     "offline": "Fără internet — ține această pagină deschisă și o vom actualiza când revine conexiunea.",
     "untitledSong": "(piesă)",
-    "tooManyChanges": "Prea multe modificări de pe acest telefon acum — așteaptă un minut și încearcă din nou."
+    "tooManyChanges": "Se întâmplă multe acum — așteaptă un minut și încearcă din nou.",
+    "tryAgainIn": {
+      "one": "Se întâmplă multe acum — încearcă din nou în {count} secundă.",
+      "other": "Se întâmplă multe acum — încearcă din nou în {count} de secunde."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Pe lista din seara asta",
     "maxSingers": "Acesta este maximul — {count} cântăreți în total.",
     "partnerPhoneInvalid": "Cântăreț {n}: acel număr de telefon pare greșit.",
-    "tooMany": "Ai trimis prea multe — așteaptă câteva minute.",
+    "tooMany": "Se întâmplă multe acum — așteaptă un minut și încearcă din nou.",
     "restricted": "Cererile de piese sunt momentan restricționate. Reîncarcă pagina pentru opțiunile actualizate.",
     "failed": "Nu s-a putut trimite — întreabă gazda dacă cererile sunt pe pauză.",
     "makeLimit": "Ne-ai cerut deja să creăm câteva piese în seara asta — alege una din catalog sau întreabă gazda.",
@@ -505,7 +509,8 @@
     "stepSent": "Trimis",
     "stepMaking": "În lucru",
     "stepReady": "Gata de cântat",
-    "phoneCode": "Cod telefon: {code} · Lipsesc melodii? Arată-i codul gazdei și îți va conecta telefonul."
+    "phoneCode": "Cod telefon: {code} · Lipsesc melodii? Arată-i codul gazdei și îți va conecta telefonul.",
+    "sentNoteChangedAsNew": "Piesa ta anterioară nu a putut fi înlocuită, așa că „{song}” a fost adăugată ca piesă nouă."
   },
   "notify": {
     "heading": "🔔 Când îți vine rândul",

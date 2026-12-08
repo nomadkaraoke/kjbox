@@ -16,7 +16,11 @@
     "tryAgain": "↻ Tentar novamente",
     "offline": "Sem internet — mantenha esta página aberta e atualizaremos quando voltarmos.",
     "untitledSong": "(música)",
-    "tooManyChanges": "Muitas alterações deste telefone no momento — espere um minuto e tente novamente."
+    "tooManyChanges": "Muita coisa acontecendo agora — espere um minuto e tente novamente.",
+    "tryAgainIn": {
+      "one": "Muita coisa acontecendo agora — tente novamente em {count} segundo.",
+      "other": "Muita coisa acontecendo agora — tente novamente em {count} segundos."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Na lista de hoje",
     "maxSingers": "Esse é o máximo — {count} cantores no total.",
     "partnerPhoneInvalid": "Cantor {n}: esse número de telefone parece estranho.",
-    "tooMany": "Você enviou muitos pedidos — espere alguns minutos.",
+    "tooMany": "Muita coisa acontecendo agora — espere um minuto e tente novamente.",
     "restricted": "Os pedidos de música estão restritos no momento. Atualize esta página para ver as opções.",
     "failed": "Não foi possível enviar — pergunte ao anfitrião se os pedidos estão pausados.",
     "makeLimit": "Você já nos pediu para criar algumas músicas esta noite — escolha uma do catálogo ou fale com o anfitrião.",
@@ -505,7 +509,8 @@
     "stepSent": "Enviado",
     "stepMaking": "Em produção",
     "stepReady": "Pronto para cantar",
-    "phoneCode": "Código do celular: {code} · Músicas sumiram? Mostre este código ao KJ e ele vai vincular este celular a você."
+    "phoneCode": "Código do celular: {code} · Músicas sumiram? Mostre este código ao KJ e ele vai vincular este celular a você.",
+    "sentNoteChangedAsNew": "Não foi possível trocar sua música anterior, então “{song}” foi adicionada como uma nova música."
   },
   "notify": {
     "heading": "🔔 Quando for a sua vez",

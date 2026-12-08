@@ -16,7 +16,11 @@
     "tryAgain": "↻ Torna-ho a provar",
     "offline": "Sense internet — mantén aquesta pàgina oberta i l'actualitzarem quan tornem.",
     "untitledSong": "(cançó)",
-    "tooManyChanges": "Massa canvis des d'aquest telèfon ara mateix — espera un minut i torna-ho a provar."
+    "tooManyChanges": "Hi ha molt moviment ara mateix; espera un minut i torna-ho a provar.",
+    "tryAgainIn": {
+      "one": "Hi ha molt moviment ara mateix; torna-ho a provar d'aquí a {count} segon.",
+      "other": "Hi ha molt moviment ara mateix; torna-ho a provar d'aquí a {count} segons."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "A la llista d'aquesta nit",
     "maxSingers": "Aquest és el màxim — {count} cantants en total.",
     "partnerPhoneInvalid": "Cantant {n}: aquest número de telèfon sembla incorrecte.",
-    "tooMany": "Has enviat moltes peticions — si us plau, espera uns minuts.",
+    "tooMany": "Hi ha molt moviment ara mateix; espera un minut i torna-ho a provar.",
     "restricted": "Les peticions de cançons estan restringides actualment. Si us plau, actualitza aquesta pàgina per veure les opcions.",
     "failed": "No s'ha pogut enviar — pregunta a l'amfitrió si les peticions estan pausades.",
     "makeLimit": "Ja ens has demanat que creem unes quantes cançons aquesta nit — tria'n una del catàleg, o pregunta a l'amfitrió.",
@@ -505,7 +509,8 @@
     "stepSent": "Enviat",
     "stepMaking": "S'està creant",
     "stepReady": "A punt per cantar",
-    "phoneCode": "Codi del telèfon: {code} · Et falten cançons? Ensenya aquest codi a l'amfitrió i t'enllaçarà aquest telèfon."
+    "phoneCode": "Codi del telèfon: {code} · Et falten cançons? Ensenya aquest codi a l'amfitrió i t'enllaçarà aquest telèfon.",
+    "sentNoteChangedAsNew": "No s'ha pogut canviar la teva cançó anterior, així que s'ha afegit «{song}» com a cançó nova."
   },
   "notify": {
     "heading": "🔔 Quan et toqui",

@@ -16,7 +16,11 @@
     "tryAgain": "↻ Riprova",
     "offline": "Nessuna connessione — tieni aperta questa pagina e l'aggiorneremo appena torna.",
     "untitledSong": "(canzone)",
-    "tooManyChanges": "Troppe modifiche da questo telefono in questo momento — aspetta un minuto e riprova."
+    "tooManyChanges": "C'è parecchia fila in questo momento: aspetta un minuto e riprova.",
+    "tryAgainIn": {
+      "one": "C'è parecchia fila in questo momento: riprova tra {count} secondo.",
+      "other": "C'è parecchia fila in questo momento: riprova tra {count} secondi."
+    }
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +406,7 @@
     "partnerOnList": "Nella lista di stasera",
     "maxSingers": "Limite massimo raggiunto — {count} cantanti in totale.",
     "partnerPhoneInvalid": "Cantante {n}: quel numero di telefono sembra errato.",
-    "tooMany": "Hai inviato troppe richieste — aspetta qualche minuto.",
+    "tooMany": "C'è parecchia fila in questo momento: aspetta un minuto e riprova.",
     "restricted": "Le richieste di canzoni sono attualmente limitate. Aggiorna questa pagina per le opzioni più recenti.",
     "failed": "Impossibile inviare — chiedi all'host se le richieste sono in pausa.",
     "makeLimit": "Ci hai già chiesto di creare alcune canzoni stasera — scegline una dal catalogo, o chiedi al KJ.",
@@ -505,7 +509,8 @@
     "stepSent": "Inviata",
     "stepMaking": "In fase di creazione",
     "stepReady": "Pronta da cantare",
-    "phoneCode": "Codice telefono: {code} · Mancano dei brani? Mostra questo codice al KJ per collegare questo telefono al tuo profilo."
+    "phoneCode": "Codice telefono: {code} · Mancano dei brani? Mostra questo codice al KJ per collegare questo telefono al tuo profilo.",
+    "sentNoteChangedAsNew": "Non è stato possibile sostituire la canzone precedente, quindi “{song}” è stata aggiunta come nuovo brano."
   },
   "notify": {
     "heading": "🔔 Quando tocca a te",
