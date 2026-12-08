@@ -234,7 +234,7 @@ the KJ gets a "Library drive is offline — replug the SSD" toast (503 `library_
 instead of "ZIP file does not contain a playable .mp3" / "Invalid or inaccessible file path",
 so don't go trying other versions: replug the drive.
 
-**Recurrence (2026-12-04, 00:36 mid-show):** same signature. Two gaps found and closed in v0.153.1:
+**Recurrence (2026-12-04, 00:36 mid-show):** same signature. Two gaps found and closed in v0.153.2:
 - **No banner:** the monitor's `os.listdir()` of the mount root was answered from the kernel cache, so it stayed
   "healthy" for minutes while every song read failed with EIO. It now also does an uncached `O_DIRECT` read of
   `<mount>/.kjbox-health-probe`.

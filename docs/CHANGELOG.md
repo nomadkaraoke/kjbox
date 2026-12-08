@@ -2,7 +2,7 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
-## 2026-12-04 - SSD hang: UAS disabled for the SanDisk + drive monitor reads past the cache (v0.153.1)
+## 2026-12-04 - SSD hang: UAS disabled for the SanDisk + drive monitor reads past the cache (v0.153.2)
 
 **Device change (applied by hand 2026-12-04 ~15:45, no show running):** `/etc/modprobe.d/sandisk-extreme-pro-no-uas.conf`
 = `options usb-storage quirks=0781:55af:u` (initramfs updated). The 4TB SanDisk Extreme Pro now binds to
