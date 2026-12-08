@@ -853,6 +853,30 @@
         </div>
     </div>
 
+    <!-- Remove from library (archive) Modal -->
+    <div id="archive-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeArchiveModal()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+            <div class="modal-header">
+                <h3 id="archive-modal-title">Remove from library</h3>
+                <button class="modal-close" onclick="closeArchiveModal()" title="Close">&times;</button>
+            </div>
+            <div class="overlay-form">
+                <p id="archive-song-name" class="archive-song-name"></p>
+                <p id="archive-song-path" class="archive-song-path"></p>
+                <p class="overlay-form-hint">It won't show up in search again. The file is kept in the archive folder on the drive, with your reason.</p>
+                <div class="overlay-form-row">
+                    <label for="archive-reason">Why remove it?</label>
+                    <textarea id="archive-reason" rows="3" onkeydown="if(event.key==='Escape') closeArchiveModal()" maxlength="2000" placeholder="e.g. backing track goes quiet at 3:05"></textarea>
+                </div>
+                <div id="archive-status" class="archive-status"></div>
+                <div class="overlay-form-actions">
+                    <button type="button" id="archive-confirm-btn" class="archive-confirm-btn" onclick="confirmArchiveSong()">Remove from library</button>
+                    <button type="button" onclick="closeArchiveModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Wallpaper Modal -->
     <div id="wallpaper-modal" class="modal-backdrop hidden" onclick="if(event.target===this) hideWallpaperModal()">
         <div class="modal-content">

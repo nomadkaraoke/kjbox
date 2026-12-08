@@ -427,6 +427,21 @@ ssh nomadpi 'journalctl -u bluetooth -f'
 
 ## Common Tasks
 
+### Remove a Bad Song From the Master Library (or Restore One)
+
+Use the KJ UI: search the Library, click 🗑 on the 4TB-drive row, type why. The file moves to
+`/media/nomad/Nomad4TBOne/Nomad Library Archive/` (same relative path, plus a `.removed.json` sidecar)
+and the reason goes in `~/kjdata/library-archive.jsonl`. Nothing is deleted.
+
+```bash
+ssh nomadpc 'cat ~/kjdata/library-archive.jsonl'   # every removal, with reasons
+```
+
+To **restore** a song: move the file back to its `original_path`, delete its line from
+`library-archive.jsonl` (otherwise rebuilds keep skipping it), then rebuild the catalog
+(`curl -sk -X POST https://localhost/catalog/build` on the box). Ask Andrew first: these are state changes
+on the live device.
+
 ### Change VNC Password
 
 ```bash

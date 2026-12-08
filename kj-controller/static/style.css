@@ -5501,3 +5501,10 @@ body.simple-mode .night-log-launcher { display: none; }
     body.ao-printing .ao-h { color: #6d28d9; }
     body.ao-printing .ao-checks li.ok { color: #15803d; }
 }
+
+/* Remove from library (archive) dialog */
+.archive-song-name { margin: 0 0 2px; color: #e5e5e5; font-weight: 600; }
+.archive-song-path { margin: 0 0 8px; font-size: 0.75em; color: #888; word-break: break-all; }
+.archive-status { min-height: 1.2em; margin-top: 4px; font-size: 0.85em; color: #f87171; }
+.overlay-form-actions .archive-confirm-btn { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+.overlay-form-actions .archive-confirm-btn:hover { background: rgba(239, 68, 68, 0.3); color: #fecaca; }

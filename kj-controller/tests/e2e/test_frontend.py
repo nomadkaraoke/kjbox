@@ -537,8 +537,9 @@ class TestLibraryRow:
 
 class TestCatalogRowUnified:
     """A catalog search result renders with the shared Library row: clickable
-    name (copies), format pill (→ tech details), Preview + Play. No Edit/Delete
-    (catalog entries have no media_id/is_download) and no standalone Copy button."""
+    name (copies), format pill (→ tech details), Preview + Play, and a
+    Remove-from-library button (archive with a reason). No Edit (catalog
+    entries have no media_id) and no standalone Copy button."""
 
     _RENDER = (
         "() => {"
@@ -558,10 +559,44 @@ class TestCatalogRowUnified:
         expect(row.locator(".media-btn-preview")).to_be_visible()
         expect(row.locator(".media-btn-play")).to_be_visible()
 
-    def test_catalog_row_has_no_edit_or_delete(self, app_page):
+    def test_catalog_row_has_no_edit_but_has_remove(self, app_page):
         row = self._row(app_page)
         expect(row.locator(".media-btn-edit")).to_have_count(0)
-        expect(row.locator(".media-btn-delete")).to_have_count(0)
+        expect(row.locator(".media-btn-delete")).to_have_count(1)
+
+    def test_remove_opens_dialog_and_requires_reason(self, app_page):
+        posts = []
+        app_page.route("**/library/archive", lambda route: (
+            posts.append(route.request.post_data_json),
+            route.fulfill(status=200, content_type="application/json",
+                          body='{"success": true, "record": {}}'))[-1])
+        row = self._row(app_page)
+        row.locator(".media-btn-delete").click()
+        modal = app_page.locator("#archive-modal")
+        expect(modal).to_be_visible()
+        expect(modal.locator("#archive-song-name")).to_have_text(
+            "KCD-1 - Maximo Park - Books From Boxes")
+        # No reason: refused client-side, nothing posted.
+        modal.locator("#archive-confirm-btn").click()
+        expect(modal.locator("#archive-status")).to_contain_text("why")
+        assert posts == []
+        modal.locator("#archive-reason").fill("backing track goes quiet")
+        modal.locator("#archive-confirm-btn").click()
+        expect(modal).to_be_hidden()
+        assert posts == [{"file_path": "/media/nomad/SSD/disc/KCD-1.zip",
+                          "reason": "backing track goes quiet"}]
+
+    def test_remove_shows_server_error_and_stays_open(self, app_page):
+        app_page.route("**/library/archive", lambda route: route.fulfill(
+            status=404, content_type="application/json",
+            body='{"error": "File not found"}'))
+        row = self._row(app_page)
+        row.locator(".media-btn-delete").click()
+        app_page.locator("#archive-reason").fill("dup")
+        app_page.locator("#archive-confirm-btn").click()
+        expect(app_page.locator("#archive-status")).to_have_text("File not found")
+        expect(app_page.locator("#archive-modal")).to_be_visible()
+        expect(app_page.locator("#archive-confirm-btn")).to_be_enabled()
 
     def test_catalog_row_name_is_click_to_copy_not_button(self, app_page):
         row = self._row(app_page)
