@@ -2,6 +2,26 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-07 - KJ Library: remove a master-drive song, with a reason (v0.154.0)
+
+**Deploy:** `.py` changes (incl. `catalog.py`), so auto-deploy restarts kj-controller (playback continues)
+and then rebuilds the external catalog from the manifest. That rebuild now skips archived songs.
+- Follow-up to the 12-03 quiet-outro track (DCK384-04), which needed a manual SSH session to remove.
+- 4TB-drive (catalog) rows in Library search now have a 🗑 button. It opens "Remove from library" with
+  the song, its path and a required "Why remove it?" box.
+- Nothing is deleted. The file moves to `/media/nomad/Nomad4TBOne/Nomad Library Archive/<same relative
+  path>` (same drive, so it's a rename; outside `HyperMule/`, so it's never indexed). A
+  `<file>.removed.json` sidecar beside it holds the reason and original path.
+- Every removal is appended to the ledger `~/kjdata/library-archive.jsonl` (one JSON object per line:
+  `archived_at`, `original_path`, `archive_path`, `reason`, artist/title/disc id, size). Config keys
+  `library_archive_dir` / `library_archive_log` override the defaults.
+- The catalog row is removed with the normalized FTS delete (`ExternalCatalog.remove_path`), so no
+  orphan search postings.
+- **Fixed a latent bug:** `/catalog/build` rebuilds from the static manifest
+  (`all-karaoke-files-2025.02.28.txt`), which still lists removed songs, so any `catalog.py` deploy
+  would have brought the 12-03 track back as a dead row. Builds now skip every path in the ledger.
+  The 12-03 removal predates the ledger, so a ledger line for it was added by hand (see below).
+
 ## 2026-12-04 - SSD hang: UAS disabled for the SanDisk + drive monitor reads past the cache (v0.153.2)
 
 **Device change (applied by hand 2026-12-04 ~15:45, no show running):** `/etc/modprobe.d/sandisk-extreme-pro-no-uas.conf`

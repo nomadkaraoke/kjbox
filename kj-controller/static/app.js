@@ -1420,6 +1420,23 @@ function createMediaItemLi(item) {
         actions.appendChild(deleteBtn);
     }
 
+    if (item.is_catalog && item.file_path) {
+        // Master-drive song: "remove from library" moves it to the archive
+        // folder with a typed reason (nothing is deleted). Opens a dialog, so
+        // no two-click arming here.
+        const archiveBtn = document.createElement('button');
+        archiveBtn.type = 'button';
+        archiveBtn.textContent = '🗑';
+        archiveBtn.className = 'media-btn-delete media-btn-icon';
+        archiveBtn.title = 'Remove from library (the file is kept in the archive)';
+        archiveBtn.onclick = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            openArchiveModal(item);
+        };
+        actions.appendChild(archiveBtn);
+    }
+
     if (item.file_path && !item.cdg_no_audio) {
         // Play (green, labelled) — plays on the main screen. Right-most on purpose.
         const playBtn = document.createElement('button');
@@ -2786,7 +2803,73 @@ function catalogItemToMediaItem(item) {
         // formats (mp4, mp3, …) pass through unchanged.
         media_kind: fmt === 'cdg+mp3' ? 'cdg-zip' : fmt,
         ext: ext,
+        is_catalog: true,
     };
+}
+
+// --- Remove from library (archive a master-drive song with a reason) ---
+
+let archiveTarget = null;
+
+function openArchiveModal(item) {
+    if (item.file_path === currentPlayingPath) {
+        log('Cannot remove the currently playing song. Stop it first.', 'error');
+        return;
+    }
+    archiveTarget = item;
+    document.getElementById('archive-song-name').textContent = item.display_name || '';
+    document.getElementById('archive-song-path').textContent = item.file_path || '';
+    document.getElementById('archive-reason').value = '';
+    document.getElementById('archive-status').textContent = '';
+    const btn = document.getElementById('archive-confirm-btn');
+    btn.disabled = false;
+    btn.textContent = 'Remove from library';
+    document.getElementById('archive-modal').classList.remove('hidden');
+    document.getElementById('archive-reason').focus();
+}
+
+function closeArchiveModal() {
+    archiveTarget = null;
+    document.getElementById('archive-modal').classList.add('hidden');
+}
+
+async function confirmArchiveSong() {
+    const item = archiveTarget;
+    if (!item) return;
+    const reasonEl = document.getElementById('archive-reason');
+    const status = document.getElementById('archive-status');
+    const reason = reasonEl.value.trim();
+    if (!reason) {
+        status.textContent = 'Please say why it is being removed.';
+        reasonEl.focus();
+        return;
+    }
+    const btn = document.getElementById('archive-confirm-btn');
+    btn.disabled = true;
+    btn.textContent = 'Removing...';
+    status.textContent = '';
+    try {
+        const resp = await fetch('/library/archive', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ file_path: item.file_path, reason }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.success) {
+            status.textContent = data.error || `Could not remove it (HTTP ${resp.status}).`;
+            btn.disabled = false;
+            btn.textContent = 'Remove from library';
+            return;
+        }
+        closeArchiveModal();
+        log(`Removed "${item.display_name}" from the library (kept in the archive).`, 'success');
+        const query = document.getElementById('catalog-search').value.trim();
+        if (searchActive && query) catalogSearch(query);
+    } catch (err) {
+        status.textContent = `Could not remove it: ${err}`;
+        btn.disabled = false;
+        btn.textContent = 'Remove from library';
+    }
 }
 
 async function catalogSearch(query) {

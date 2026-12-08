@@ -186,7 +186,8 @@ utils.py → (stdlib only)
 | GET | `/search` | FTS5 full-text search over external catalog |
 | GET | `/library/search` | Local-only unified search (media index + external catalog) via `unified_search(local_only=True)` — same typo tolerance as rotation search; backs the Library panel filter (`?q=query&limit=`, min 2 chars) |
 | GET | `/catalog/stats` | Catalog availability, total count, format breakdown |
-| POST | `/catalog/build` | Build/rebuild catalog from file list |
+| POST | `/catalog/build` | Build/rebuild catalog from file list (skips songs in the library-archive ledger) |
+| POST | `/library/archive` | Remove a master-drive song from the library (`{file_path, reason}`): moves it to the un-indexed archive folder, drops its catalog row, records the reason. See `library_archive.py` |
 | GET | `/overlays` | List all configured overlays |
 | POST | `/overlays` | Create a new overlay |
 | GET | `/overlays/<id>` | Get a single overlay by ID |

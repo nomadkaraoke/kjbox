@@ -175,7 +175,8 @@ class ExternalCatalog:
             END;
         """)
 
-    def build_from_file_list(self, path, mount_replace=None, callback=None):
+    def build_from_file_list(self, path, mount_replace=None, callback=None,
+                             skip_paths=None):
         """Parse a text file of paths and batch-insert into the catalog.
 
         Args:
@@ -183,6 +184,10 @@ class ExternalCatalog:
             mount_replace: Tuple of (old_prefix, new_prefix) for path rewriting.
                           e.g. ('/Volumes/Nomad4TBOne/', '/mnt/Nomad4TBOne/')
             callback: Optional function called with (count,) after each batch.
+            skip_paths: Optional set of (rewritten) file paths to leave out:
+                        songs the KJ archived out of the library. The file list
+                        is a static manifest, so without this a rebuild would
+                        bring an archived song back. Compared in NFC.
 
         Returns:
             Number of entries inserted.
@@ -200,15 +205,17 @@ class ExternalCatalog:
             conn = self._get_conn()
             self.init_schema()
             try:
-                total = self._build_all(conn, path, mount_replace, callback)
+                total = self._build_all(conn, path, mount_replace, callback,
+                                        skip_paths)
                 conn.commit()
             except BaseException:
                 conn.rollback()
                 raise
             return total
 
-    def _build_all(self, conn, path, mount_replace, callback):
+    def _build_all(self, conn, path, mount_replace, callback, skip_paths=None):
         """All mutating build steps; the caller owns the transaction."""
+        skip = {unicodedata.normalize("NFC", p) for p in (skip_paths or ())}
         # Drop ALL sync triggers during build. We populate media_fts manually
         # with NORMALIZED text, but the triggers feed RAW text. For an
         # external-content FTS5 table the 'delete' command requires the text it
@@ -243,6 +250,9 @@ class ExternalCatalog:
                     old_prefix, new_prefix = mount_replace
                     if file_path.startswith(old_prefix):
                         file_path = new_prefix + file_path[len(old_prefix):]
+
+                if skip and unicodedata.normalize("NFC", file_path) in skip:
+                    continue  # archived out of the library by the KJ
 
                 filename = os.path.basename(file_path)
                 if not os.path.splitext(filename)[1]:
@@ -353,6 +363,63 @@ class ExternalCatalog:
             if row:
                 return dict(row)
         return None
+
+    def remove_path(self, path):
+        """Remove one file's row from the catalog and both search indexes.
+
+        Returns the removed row as a dict, or None when the path isn't indexed.
+
+        A plain ``DELETE FROM media`` is NOT safe here: the ``media_ad`` trigger
+        feeds RAW artist/title to the FTS 'delete' command, but the index holds
+        NORMALIZED tokens, so it would leave orphan postings. Instead, in one
+        transaction: drop the trigger, issue the 'delete' with the same
+        normalized text the build indexed, delete the trigram row and the media
+        row, then recreate the trigger from its saved SQL.
+        """
+        if not path:
+            return None
+        with self._write_lock:
+            conn = self._get_conn()
+            variants = [path]
+            for form in ("NFC", "NFD"):
+                v = unicodedata.normalize(form, path)
+                if v not in variants:
+                    variants.append(v)
+            row = None
+            for v in variants:
+                row = conn.execute(
+                    "SELECT id, path, filename, folder, disc_id, artist, title, format "
+                    "FROM media WHERE path = ?", (v,)).fetchone()
+                if row:
+                    break
+            if not row:
+                return None
+            trig = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='media_ad'"
+            ).fetchone()
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                # Explicit BEGIN: with Python's default isolation a leading DDL
+                # statement autocommits, so a failure later would leave the
+                # trigger dropped. Inside BEGIN the whole thing rolls back.
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute("DROP TRIGGER IF EXISTS media_ad")
+                conn.execute(
+                    "INSERT INTO media_fts(media_fts, rowid, artist, title, disc_id) "
+                    "VALUES ('delete', ?, ?, ?, ?)",
+                    (row["id"], _index_text(row["artist"] or ''),
+                     _index_text(row["title"] or ''),
+                     _normalize_for_search(row["disc_id"] or '')))
+                conn.execute("DELETE FROM media_trigram WHERE rowid = ?", (row["id"],))
+                conn.execute("DELETE FROM media WHERE id = ?", (row["id"],))
+                if trig and trig[0]:
+                    conn.execute(trig[0])
+                conn.commit()
+            except BaseException:
+                conn.rollback()
+                raise
+            return dict(row)
 
     def search(self, query, limit=50, offset=0):
         """Full-text search using FTS5 MATCH with LIKE fallback.

@@ -21,6 +21,7 @@ import divebar
 import filler_library
 import fuzzy_match
 import karaoke_nerds
+import library_archive
 import library_media
 import mediainfo
 import local_grouping
@@ -1469,6 +1470,30 @@ def delete_media():
     return jsonify({"success": True, "message": f"Deleted {os.path.basename(validated)}"})
 
 
+@routes_bp.route('/library/archive', methods=['POST'])
+def library_archive_song():
+    """Remove a master-drive song from the library, keeping the file.
+
+    Body: {file_path, reason}. Moves the file into the un-indexed archive
+    folder, removes its catalog row and appends {reason, paths, ...} to the
+    archive ledger. See library_archive.py.
+    """
+    data = request.get_json(silent=True) or {}
+    file_path = (data.get('file_path') or '').strip()
+    reason = data.get('reason') or ''
+    cfg = current_app.kj_config
+    try:
+        record = library_archive.archive_song(
+            file_path, reason, cfg, catalog=getattr(current_app, 'catalog', None))
+    except library_archive.ArchiveError as e:
+        return jsonify({"error": str(e)}), e.status
+    log_message(f"Archived from library: {record['filename']} -> {record['archive_path']}"
+                f" (reason: {record['reason']})", cfg)
+    for w in record.get('warnings', []):
+        log_message(f"Library archive warning for {record['filename']}: {w}", cfg)
+    return jsonify({"success": True, "record": record})
+
+
 @routes_bp.route('/catalog-mirror/reload', methods=['POST'])
 def catalog_mirror_reload():
     """Reopen the catalog-mirror DB after the sync script's atomic swap."""
@@ -1980,8 +2005,13 @@ def catalog_build():
             pi_prefix = mount + '/'
             mount_replace = (mac_prefix, pi_prefix)
 
-    log_message(f"Building external catalog from {file_list_path}...", cfg)
-    count = catalog.build_from_file_list(file_list_path, mount_replace=mount_replace)
+    # Songs the KJ archived out of the library are still in the static
+    # manifest; skip them or every rebuild would bring them back.
+    skip = library_archive.archived_paths(cfg)
+    log_message(f"Building external catalog from {file_list_path}"
+                f" (skipping {len(skip)} archived)...", cfg)
+    count = catalog.build_from_file_list(file_list_path, mount_replace=mount_replace,
+                                         skip_paths=skip)
     log_message(f"External catalog built: {count} entries.", cfg)
     return jsonify({"success": True, "count": count})
 
