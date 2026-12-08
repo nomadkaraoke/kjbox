@@ -16,7 +16,8 @@
     "tryAgain": "↻ Cuba lagi",
     "offline": "Tiada internet — biarkan halaman ini terbuka dan kami akan kemas kini apabila sambungan kembali.",
     "untitledSong": "(lagu)",
-    "tooManyChanges": "Terlalu banyak perubahan dari telefon ini buat masa ini — tunggu sebentar dan cuba lagi."
+    "tooManyChanges": "Keadaan agak sibuk sekarang — tunggu sebentar dan cuba lagi.",
+    "tryAgainWhen": "Keadaan agak sibuk sekarang — cuba lagi {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Dalam senarai malam ini",
     "maxSingers": "Itu had maksimum — jumlah {count} penyanyi.",
     "partnerPhoneInvalid": "Penyanyi {n}: nombor telefon itu nampak tidak sah.",
-    "tooMany": "Anda telah menghantar terlalu banyak — sila tunggu beberapa minit.",
+    "tooMany": "Keadaan agak sibuk sekarang — tunggu sebentar dan cuba lagi.",
     "restricted": "Permintaan lagu sedang dihadkan. Sila muat semula halaman ini untuk pilihan terkini.",
     "failed": "Tidak dapat menghantar — tanya hos jika permintaan dihentikan sementara.",
     "makeLimit": "Anda sudah meminta kami membuat beberapa lagu malam ini — pilih satu dari katalog, atau tanya hos.",
@@ -505,7 +506,8 @@
     "stepSent": "Dihantar",
     "stepMaking": "Sedang dihasilkan",
     "stepReady": "Sedia untuk dinyanyikan",
-    "phoneCode": "Kod telefon: {code} · Lagu hilang? Tunjukkan kod ini kepada hos dan mereka akan pautkan telefon ini kepada anda."
+    "phoneCode": "Kod telefon: {code} · Lagu hilang? Tunjukkan kod ini kepada hos dan mereka akan pautkan telefon ini kepada anda.",
+    "sentNoteChangedAsNew": "Lagu anda sebelum ini tidak dapat ditukar, jadi “{song}” telah ditambah sebagai lagu baharu."
   },
   "notify": {
     "heading": "🔔 Apabila tiba giliran anda",

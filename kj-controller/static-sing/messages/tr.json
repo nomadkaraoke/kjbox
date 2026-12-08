@@ -16,7 +16,8 @@
     "tryAgain": "↻ Tekrar dene",
     "offline": "İnternet yok — bu sayfayı açık tut, bağlandığımızda güncelleyeceğiz.",
     "untitledSong": "(şarkı)",
-    "tooManyChanges": "Şu an bu telefondan çok fazla değişiklik yapıldı — bir dakika bekle ve tekrar dene."
+    "tooManyChanges": "Şu an yoğunluk var — bir dakika bekleyip tekrar dene.",
+    "tryAgainWhen": "Şu an buralar biraz yoğun — {when} tekrar dene."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Bu gecenin listesinde",
     "maxSingers": "Maksimuma ulaşıldı — toplam {count} şarkıcı.",
     "partnerPhoneInvalid": "Şarkıcı {n}: bu telefon numarası hatalı görünüyor.",
-    "tooMany": "Çok fazla gönderim yaptın — lütfen birkaç dakika bekle.",
+    "tooMany": "Şu an yoğunluk var — bir dakika bekleyip tekrar dene.",
     "restricted": "Şarkı istekleri şu an kısıtlı. Güncel seçenekler için lütfen bu sayfayı yenile.",
     "failed": "Gönderilemedi — isteklerin duraklatılıp duraklatılmadığını sunucuya sor.",
     "makeLimit": "Bu gece zaten birkaç şarkı hazırlamamızı istedin — katalogdan birini seç veya KJ'ye sor.",
@@ -505,7 +506,8 @@
     "stepSent": "Gönderildi",
     "stepMaking": "Yapılıyor",
     "stepReady": "Söylemeye hazır",
-    "phoneCode": "Telefon kodu: {code} · Şarkıların görünmüyor mu? Bu kodu karaoke sunucusuna göster, bu telefonu seninle eşleştirsin."
+    "phoneCode": "Telefon kodu: {code} · Şarkıların görünmüyor mu? Bu kodu karaoke sunucusuna göster, bu telefonu seninle eşleştirsin.",
+    "sentNoteChangedAsNew": "Önceki şarkın değiştirilemedi, bu yüzden “{song}” yeni bir şarkı olarak eklendi."
   },
   "notify": {
     "heading": "🔔 Sıran geldiğinde",

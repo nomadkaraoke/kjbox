@@ -16,7 +16,8 @@
     "tryAgain": "↻ Spróbuj ponownie",
     "offline": "Brak internetu — zostaw tę stronę otwartą, zaktualizujemy ją, gdy wrócimy online.",
     "untitledSong": "(piosenka)",
-    "tooManyChanges": "Zbyt wiele zmian z tego telefonu — poczekaj chwilę i spróbuj ponownie."
+    "tooManyChanges": "Dużo się teraz dzieje — poczekaj chwilę i spróbuj ponownie.",
+    "tryAgainWhen": "Dużo się teraz dzieje — spróbuj ponownie {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Na dzisiejszej liście",
     "maxSingers": "To już maksimum — łącznie {count} wykonawców.",
     "partnerPhoneInvalid": "Wykonawca {n}: ten numer telefonu wygląda na nieprawidłowy.",
-    "tooMany": "Wysłałeś już dużo — poczekaj kilka minut.",
+    "tooMany": "Dużo się teraz dzieje — poczekaj chwilę i spróbuj ponownie.",
     "restricted": "Zamawianie piosenek jest obecnie ograniczone. Odśwież stronę, aby zobaczyć aktualne opcje.",
     "failed": "Nie udało się wysłać — zapytaj prowadzącego, czy zamówienia są wstrzymane.",
     "makeLimit": "Masz już dziś na koncie kilka próśb o stworzenie piosenki — wybierz coś z katalogu lub zapytaj KJ-a.",
@@ -505,7 +506,8 @@
     "stepSent": "Wysłano",
     "stepMaking": "W trakcie tworzenia",
     "stepReady": "Gotowe do zaśpiewania",
-    "phoneCode": "Kod telefonu: {code} · Brakuje Twoich piosenek? Pokaż ten kod prowadzącemu, a połączy ten telefon z Tobą."
+    "phoneCode": "Kod telefonu: {code} · Brakuje Twoich piosenek? Pokaż ten kod prowadzącemu, a połączy ten telefon z Tobą.",
+    "sentNoteChangedAsNew": "Nie udało się podmienić Twojej poprzedniej piosenki, więc utwór „{song}” został dodany jako nowy."
   },
   "notify": {
     "heading": "🔔 Kiedy nadejdzie twoja kolej",

@@ -278,10 +278,15 @@ find a playable version."
   reachable. Persistent transient errors (timeouts/429) exhaust the bounded retries and then surface
   as terminal ❌. `journalctl -u kj-controller` shows `Sing fallback:` lines tracing each decision.
 
-## Singer Says "Couldn't send" / "You've submitted a lot" (nothing in KJ UI)
+## Singer Says "Couldn't send" / "Lots going on right now" (nothing in KJ UI)
 
-The singer UI shows one generic error for every 400, and a 429 once retries use up the
-per-device budget (8 per 5 min). A 400 never creates a request, so the KJ sees nothing.
+The singer UI shows one generic error for every 400. "Lots going on right now — try again in N
+seconds" is a 429: the phone (60 per 5 min) or the venue IP (150 per 5 min) is over the singer
+mutation budget (v0.154.1). Refused 4xx calls give back the phone's slot but still count against the
+venue IP, so a flood of invalid calls from any phone can 429 the whole venue. Both limits were sized
+far above real nights, so check the action log for a phone stuck in a retry loop (or a flood) first. A 400 never creates a
+request, so the KJ sees nothing. (Before v0.154.1 the copy was "You've submitted a lot" and the budget
+was 8, later 12, per phone.)
 
 ```bash
 # 1. Status codes + what they searched just before

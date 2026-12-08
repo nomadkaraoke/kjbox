@@ -16,7 +16,8 @@
     "tryAgain": "↻ Próbáld újra",
     "offline": "Nincs internet — hagyd nyitva ezt az oldalt, és frissítünk, amint újra lesz kapcsolat.",
     "untitledSong": "(dal)",
-    "tooManyChanges": "Túl sok módosítás erről a telefonról — várj egy percet, és próbáld újra."
+    "tooManyChanges": "Most nagyon sok kérés fut — várj egy percet, és próbáld újra.",
+    "tryAgainWhen": "Most nagy a pörgés — próbáld újra {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "A ma esti listán",
     "maxSingers": "Ez a maximum — összesen {count} énekes.",
     "partnerPhoneInvalid": "{n}. énekes: ez a telefonszám nem tűnik jónak.",
-    "tooMany": "Sokat küldtél be — kérlek, várj néhány percet.",
+    "tooMany": "Most nagyon sok kérés fut — várj egy percet, és próbáld újra.",
     "restricted": "A dalkérések jelenleg korlátozva vannak. Kérlek, frissítsd az oldalt az aktuális lehetőségekért.",
     "failed": "Nem sikerült elküldeni — kérdezd meg a házigazdát, hogy szünetelnek-e a kérések.",
     "makeLimit": "Ma este már kérted tőlünk pár dal elkészítését — válassz egyet a katalógusból, vagy kérdezd a KJ-t.",
@@ -505,7 +506,8 @@
     "stepSent": "Elküldve",
     "stepMaking": "Készül",
     "stepReady": "Éneklésre kész",
-    "phoneCode": "Telefonkód: {code} · Hiányoznak a dalaid? Mutasd meg ezt a kódot a műsorvezetőnek, és hozzád kapcsolja ezt a telefont."
+    "phoneCode": "Telefonkód: {code} · Hiányoznak a dalaid? Mutasd meg ezt a kódot a műsorvezetőnek, és hozzád kapcsolja ezt a telefont.",
+    "sentNoteChangedAsNew": "A korábbi dalodat nem sikerült kicserélni, ezért a(z) „{song}” új dalként került be."
   },
   "notify": {
     "heading": "🔔 Amikor te jössz",

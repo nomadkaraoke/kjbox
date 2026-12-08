@@ -16,7 +16,8 @@
     "tryAgain": "↻ 重试",
     "offline": "没网了 — 别关页面，网络一恢复我们就会自动更新。",
     "untitledSong": "(歌曲)",
-    "tooManyChanges": "这部手机修改太频繁啦 — 请等一分钟后再试。"
+    "tooManyChanges": "现在点播有点忙，请稍等一分钟再试。",
+    "tryAgainWhen": "现在现场有点忙，请{when}再试一次。"
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "在今晚的列表中",
     "maxSingers": "人满啦 — 最多 {count} 个人一起唱。",
     "partnerPhoneInvalid": "歌手 {n}：电话号码好像不对哦。",
-    "tooMany": "您点得有点多啦 — 请稍等几分钟。",
+    "tooMany": "现在点播有点忙，请稍等一分钟再试。",
     "restricted": "目前点歌有限制。请刷新页面看看最新选项。",
     "failed": "发送失败 — 问问主持人是不是暂停点歌了。",
     "makeLimit": "今晚您已经点了几首需要制作的歌 —— 请从曲库中选一首，或者去问问主持人吧。",
@@ -505,7 +506,8 @@
     "stepSent": "已提交",
     "stepMaking": "制作中",
     "stepReady": "可以开唱了",
-    "phoneCode": "手机识别码：{code} · 没看到你点的歌？向主持人出示此码，主持人会帮你关联这部手机。"
+    "phoneCode": "手机识别码：{code} · 没看到你点的歌？向主持人出示此码，主持人会帮你关联这部手机。",
+    "sentNoteChangedAsNew": "之前点的歌无法更换，已把《{song}》作为新歌添加进来了。"
   },
   "notify": {
     "heading": "🔔 快到您的时候",

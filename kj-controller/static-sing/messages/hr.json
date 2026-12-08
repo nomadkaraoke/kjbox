@@ -16,7 +16,8 @@
     "tryAgain": "↻ Pokušaj ponovno",
     "offline": "Nema interneta — ostavi ovu stranicu otvorenom i ažurirat ćemo je kad se veza vrati.",
     "untitledSong": "(pjesma)",
-    "tooManyChanges": "Previše promjena s ovog mobitela trenutno — pričekaj minutu i pokušaj ponovno."
+    "tooManyChanges": "Trenutačno je velika gužva — pričekaj minutu pa pokušaj ponovno.",
+    "tryAgainWhen": "Trenutno je velika gužva — pokušaj ponovno {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Na večerašnjem popisu",
     "maxSingers": "To je maksimum — ukupno {count} pjevača.",
     "partnerPhoneInvalid": "Pjevač {n}: taj broj mobitela izgleda neispravno.",
-    "tooMany": "Poslao/la si puno prijava — molim te pričekaj nekoliko minuta.",
+    "tooMany": "Trenutačno je velika gužva — pričekaj minutu pa pokušaj ponovno.",
     "restricted": "Prijave pjesama su trenutno ograničene. Molim te osvježi ovu stranicu za ažurirane opcije.",
     "failed": "Ne mogu poslati — pitaj voditelja jesu li prijave pauzirane.",
     "makeLimit": "Već si zatražio/la izradu nekoliko pjesama večeras — odaberi jednu iz kataloga ili pitaj KJ-a.",
@@ -505,7 +506,8 @@
     "stepSent": "Poslano",
     "stepMaking": "U izradi",
     "stepReady": "Spremno za pjevanje",
-    "phoneCode": "Kod mobitela: {code} · Nedostaju ti pjesme? Pokaži ovaj kod voditelju i povezat će ovaj mobitel s tobom."
+    "phoneCode": "Kod mobitela: {code} · Nedostaju ti pjesme? Pokaži ovaj kod voditelju i povezat će ovaj mobitel s tobom.",
+    "sentNoteChangedAsNew": "Tvoja se prethodna pjesma nije mogla zamijeniti, pa je „{song}” dodana kao nova pjesma."
   },
   "notify": {
     "heading": "🔔 Kad si na redu",

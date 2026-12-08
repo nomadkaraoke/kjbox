@@ -16,7 +16,8 @@
     "tryAgain": "↻ Yritä uudelleen",
     "offline": "Ei nettiyhteyttä — pidä tämä sivu auki, päivitämme sen kun yhteys palaa.",
     "untitledSong": "(laulu)",
-    "tooManyChanges": "Liian monta muutosta tältä puhelimelta juuri nyt — odota hetki ja yritä uudelleen."
+    "tooManyChanges": "Nyt on vähän ruuhkaa — odota hetki ja yritä uudelleen.",
+    "tryAgainWhen": "Nyt on vähän vilkasta — yritä uudelleen {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Tämän illan listalla",
     "maxSingers": "Siinä on maksimi — yhteensä {count} laulajaa.",
     "partnerPhoneInvalid": "Laulaja {n}: tuo puhelinnumero näyttää virheelliseltä.",
-    "tooMany": "Olet lähettänyt paljon pyyntöjä — odota muutama minuutti.",
+    "tooMany": "Nyt on vähän ruuhkaa — odota hetki ja yritä uudelleen.",
     "restricted": "Laulupyynnöt on tällä hetkellä rajoitettu. Päivitä tämä sivu nähdäksesi päivitetyt vaihtoehdot.",
     "failed": "Lähetys epäonnistui — kysy vetäjältä, onko pyynnöt tauolla.",
     "makeLimit": "Olet jo pyytänyt meitä tekemään muutaman kappaleen tänä iltana — valitse kappale valikoimasta tai kysy vetäjältä.",
@@ -505,7 +506,8 @@
     "stepSent": "Lähetetty",
     "stepMaking": "Työn alla",
     "stepReady": "Valmis laulettavaksi",
-    "phoneCode": "Puhelinkoodi: {code} · Puuttuuko kappaleita? Näytä tämä koodi juontajalle, niin hän yhdistää tämän puhelimen sinuun."
+    "phoneCode": "Puhelinkoodi: {code} · Puuttuuko kappaleita? Näytä tämä koodi juontajalle, niin hän yhdistää tämän puhelimen sinuun.",
+    "sentNoteChangedAsNew": "Aiempaa toivettasi ei voitu vaihtaa, joten ”{song}” lisättiin uutena kappaleena."
   },
   "notify": {
     "heading": "🔔 Kun on vuorosi",

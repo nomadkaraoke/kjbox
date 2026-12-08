@@ -16,7 +16,8 @@
     "tryAgain": "↻ Try again",
     "offline": "No internet — keep this page open and we'll update when we're back.",
     "untitledSong": "(song)",
-    "tooManyChanges": "Too many changes from this phone right now — wait a minute and try again."
+    "tooManyChanges": "Lots going on right now — wait a minute and try again.",
+    "tryAgainWhen": "Lots going on right now — try again {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "On tonight's list",
     "maxSingers": "That's the max — {count} singers total.",
     "partnerPhoneInvalid": "Singer {n}: that phone number looks off.",
-    "tooMany": "You've submitted a lot — please wait a few minutes.",
+    "tooMany": "Lots going on right now — wait a minute and try again.",
     "restricted": "Song requests are currently restricted. Please refresh this page for the updated options.",
     "failed": "Couldn't send — ask the host if requests are paused.",
     "makeLimit": "You've already asked us to make a few songs tonight — pick one from the catalogue, or ask the host.",
@@ -505,7 +506,8 @@
     "stepSent": "Sent",
     "stepMaking": "Being made",
     "stepReady": "Ready to sing",
-    "phoneCode": "Phone code: {code} · Songs missing? Show this code to the host and they'll link this phone to you."
+    "phoneCode": "Phone code: {code} · Songs missing? Show this code to the host and they'll link this phone to you.",
+    "sentNoteChangedAsNew": "Your earlier song couldn't be swapped, so “{song}” was added as a new song."
   },
   "notify": {
     "heading": "🔔 When you're up",

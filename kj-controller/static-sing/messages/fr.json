@@ -16,7 +16,8 @@
     "tryAgain": "↻ Réessayer",
     "offline": "Pas d'internet — garde cette page ouverte et nous la mettrons à jour dès le retour de la connexion.",
     "untitledSong": "(chanson)",
-    "tooManyChanges": "Trop de modifications depuis ce téléphone pour le moment — attends une minute et réessaie."
+    "tooManyChanges": "Ça bouge beaucoup par ici en ce moment — attends une minute et réessaie.",
+    "tryAgainWhen": "C'est un peu la folie en ce moment — réessaie {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Sur la liste de ce soir",
     "maxSingers": "C'est le maximum — {count} chanteurs au total.",
     "partnerPhoneInvalid": "Chanteur {n} : ce numéro de téléphone semble incorrect.",
-    "tooMany": "Tu as fait beaucoup de demandes — attends quelques minutes.",
+    "tooMany": "Ça bouge beaucoup par ici en ce moment — attends une minute et réessaie.",
     "restricted": "Les demandes de chansons sont actuellement restreintes. Actualise cette page pour voir les options.",
     "failed": "Envoi impossible — demande au KJ si les demandes sont en pause.",
     "makeLimit": "Tu nous as déjà demandé de créer quelques chansons ce soir — choisis-en une dans le catalogue, ou demande au KJ.",
@@ -505,7 +506,8 @@
     "stepSent": "Envoyée",
     "stepMaking": "En cours de création",
     "stepReady": "Prête à chanter",
-    "phoneCode": "Code téléphone : {code} · Morceaux manquants ? Montre ce code à l'animateur et il associera ce téléphone à tes morceaux."
+    "phoneCode": "Code téléphone : {code} · Morceaux manquants ? Montre ce code à l'animateur et il associera ce téléphone à tes morceaux.",
+    "sentNoteChangedAsNew": "Impossible de remplacer ton morceau précédent, « {song} » a donc été ajouté comme nouveau morceau."
   },
   "notify": {
     "heading": "🔔 Quand c'est ton tour",

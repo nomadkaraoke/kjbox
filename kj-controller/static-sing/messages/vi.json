@@ -16,7 +16,8 @@
     "tryAgain": "↻ Thử lại",
     "offline": "Mất mạng rồi — cứ mở trang này, chúng tôi sẽ cập nhật khi có mạng lại.",
     "untitledSong": "(bài hát)",
-    "tooManyChanges": "Điện thoại này thao tác hơi nhiều — bạn đợi một phút rồi thử lại nhé."
+    "tooManyChanges": "Hệ thống đang bận quá — bạn đợi một lát rồi thử lại nhé.",
+    "tryAgainWhen": "Hiện đang có rất nhiều yêu cầu — bạn hãy thử lại {when} nhé."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Trong danh sách tối nay",
     "maxSingers": "Đã đạt tối đa — tổng cộng {count} người hát.",
     "partnerPhoneInvalid": "Người hát {n}: số điện thoại có vẻ không đúng.",
-    "tooMany": "Bạn đã gửi hơi nhiều — đợi vài phút nhé.",
+    "tooMany": "Hệ thống đang bận quá — bạn đợi một lát rồi thử lại nhé.",
     "restricted": "Việc chọn bài hiện đang bị hạn chế. Bạn tải lại trang này để xem các tùy chọn mới nhất nhé.",
     "failed": "Không gửi được — bạn hỏi KJ xem có phải đang tạm dừng nhận bài không nhé.",
     "makeLimit": "Tối nay bạn đã yêu cầu chúng tôi tạo vài bài hát rồi — hãy chọn một bài từ danh sách, hoặc hỏi KJ nhé.",
@@ -505,7 +506,8 @@
     "stepSent": "Đã gửi",
     "stepMaking": "Đang tạo",
     "stepReady": "Sẵn sàng lên mic",
-    "phoneCode": "Mã điện thoại: {code} · Bị thiếu bài hát? Hãy đưa mã này cho host để được liên kết điện thoại này với bạn."
+    "phoneCode": "Mã điện thoại: {code} · Bị thiếu bài hát? Hãy đưa mã này cho host để được liên kết điện thoại này với bạn.",
+    "sentNoteChangedAsNew": "Không thể đổi bài hát trước đó của bạn, nên bài “{song}” đã được thêm vào như một bài mới."
   },
   "notify": {
     "heading": "🔔 Khi đến lượt bạn",

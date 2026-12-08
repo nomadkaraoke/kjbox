@@ -80,6 +80,14 @@ class TestSingerRateLimit:
             sing._refund_device_rate_slot()
             assert list(sing._rate_limit_state["dev:race"]) == [mine + 1.0]
 
+    def test_retry_after_is_one_second_once_the_budget_has_cleared(self, flask_app):
+        """CodeRabbit #340: a slot that ages out between the 429 and the
+        calculation must not tell the singer to wait the whole window."""
+        with flask_app.test_request_context():
+            flask_app.kj_config["sing_rate_limit_per_device"] = 5
+            body = {"device_id": "cleared"}
+            assert sing._singer_retry_after(_Req("10.0.0.11", body), body) == 1
+
     def test_reads_body_when_not_supplied(self, flask_app):
         with flask_app.app_context():
             flask_app.kj_config["sing_rate_limit_per_device"] = 1
@@ -145,7 +153,13 @@ class TestSingerRateLimit:
         cfg = load_config(str(tmp_path / "absent.json"))
         assert cfg["sing_rate_limit_per_ip"] == sing._IP_RATE_DEFAULT
         assert cfg["sing_rate_limit_per_device"] == sing._DEVICE_RATE_DEFAULT
-        assert cfg["sing_rate_limit_per_ip"] >= 5 * cfg["sing_rate_limit_per_device"]
+        # Busiest REAL usage across every recorded night (2026-09-24 → 12-07):
+        # 8 actions per phone and 21 per IP in 5 min. The limits are only a
+        # runaway-client backstop, so they must stay far above both — 8 per
+        # phone 429'd a real singer on 2026-12-03.
+        assert cfg["sing_rate_limit_per_device"] >= 5 * 8
+        assert cfg["sing_rate_limit_per_ip"] >= 5 * 21
+        assert cfg["sing_rate_limit_per_ip"] > cfg["sing_rate_limit_per_device"]
 
 # --- Duet display names ----------------------------------------------------------
 

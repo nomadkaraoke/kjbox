@@ -170,3 +170,33 @@ class TestReorderRequestIsNotASong:
         for _ in range(5):
             assert _claim(client, token, device_id="new-tab", name="Nobody").status_code == 200
         _submit(client, token, device_id="new-tab", singer_name="Alanna M")
+
+
+class TestRateLimitIsNeverADeadEnd:
+    """2026-12-08: limits sized far above real singers, and a 429 says how long."""
+
+    def test_busiest_real_bursts_never_hit_the_shipped_limits(self, client, auto_approve, token):
+        import sing
+        # The fixture pins tiny limits; use what ships (config.py == sing defaults).
+        auto_approve.kj_config["sing_rate_limit_per_device"] = sing._DEVICE_RATE_DEFAULT
+        auto_approve.kj_config["sing_rate_limit_per_ip"] = sing._IP_RATE_DEFAULT
+        # Busiest real phones: 7 songs queued in a burst; 6 cancels at once.
+        sent = [_submit(client, token, device_id="busy", singer_name="Busy Bee", title=f"Song {i}")
+                for i in range(7)]
+        for req in sent[:6]:
+            r = client.post(f"/sing/requests/{req['id']}/cancel?t={token}",
+                            json={"device_id": "busy", "edit_token": req["edit_token"]})
+            assert r.status_code == 200, r.get_json()
+
+    def test_429_carries_retry_after(self, client, auto_approve, token):
+        auto_approve.kj_config["sing_rate_limit_per_device"] = 1
+        auto_approve.kj_config["sing_rate_limit_per_ip"] = 100
+        _submit(client, token, device_id="quick", singer_name="Quick")
+        r = client.post(f"/sing/submit?t={token}", json={
+            "singer_name": "Quick", "device_id": "quick", "song_artist": "A",
+            "song_title": "B", "source_type": "local", "source_ref": "/tmp/b.mp4"})
+        assert r.status_code == 429
+        body = r.get_json()
+        assert body["error"] == "rate_limited"
+        assert 1 <= body["retry_after"] <= 300
+        assert r.headers["Retry-After"] == str(body["retry_after"])

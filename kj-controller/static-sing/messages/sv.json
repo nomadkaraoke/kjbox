@@ -16,7 +16,8 @@
     "tryAgain": "↻ Försök igen",
     "offline": "Inget internet — håll den här sidan öppen så uppdaterar vi när vi är tillbaka.",
     "untitledSong": "(låt)",
-    "tooManyChanges": "För många ändringar från den här telefonen just nu — vänta en minut och försök igen."
+    "tooManyChanges": "Mycket på gång just nu – vänta en minut och försök igen.",
+    "tryAgainWhen": "Full fart just nu – prova igen {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "På kvällens lista",
     "maxSingers": "Det är maxantalet — totalt {count} sångare.",
     "partnerPhoneInvalid": "Sångare {n}: det där telefonnumret ser fel ut.",
-    "tooMany": "Du har skickat in mycket — vänta några minuter.",
+    "tooMany": "Mycket på gång just nu – vänta en minut och försök igen.",
     "restricted": "Låtförfrågningar är för närvarande begränsade. Uppdatera den här sidan för aktuella alternativ.",
     "failed": "Kunde inte skicka — fråga värden om förfrågningar är pausade.",
     "makeLimit": "Du har redan bett oss skapa några låtar ikväll — välj en från katalogen, eller fråga värden.",
@@ -505,7 +506,8 @@
     "stepSent": "Skickad",
     "stepMaking": "Skapas",
     "stepReady": "Redo att sjungas",
-    "phoneCode": "Telefonkod: {code} · Saknas dina låtar? Visa den här koden för värden så kopplar hen ihop den här telefonen med dig."
+    "phoneCode": "Telefonkod: {code} · Saknas dina låtar? Visa den här koden för värden så kopplar hen ihop den här telefonen med dig.",
+    "sentNoteChangedAsNew": "Din tidigare låt kunde inte bytas ut, så ”{song}” lades till som en ny låt."
   },
   "notify": {
     "heading": "🔔 När det är din tur",

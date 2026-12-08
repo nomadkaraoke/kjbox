@@ -16,7 +16,8 @@
     "tryAgain": "↻ Zkus to znovu",
     "offline": "Bez internetu — nech tuhle stránku otevřenou, jakmile budeme zpět, aktualizujeme ji.",
     "untitledSong": "(píseň)",
-    "tooManyChanges": "Příliš mnoho změn z tohoto telefonu — počkej chvíli a zkus to znovu."
+    "tooManyChanges": "Teď se toho děje moc — chvilku počkej a zkus to znova.",
+    "tryAgainWhen": "Právě se toho děje hodně – zkus to znovu {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Na dnešním seznamu",
     "maxSingers": "To je maximum — celkem {count} zpěváků.",
     "partnerPhoneInvalid": "Zpěvák {n}: tohle telefonní číslo vypadá divně.",
-    "tooMany": "Odeslal jsi toho hodně — počkej prosím pár minut.",
+    "tooMany": "Teď se toho děje moc — chvilku počkej a zkus to znova.",
     "restricted": "Žádosti o písně jsou momentálně omezené. Obnov tuhle stránku pro aktuální možnosti.",
     "failed": "Nepodařilo se odeslat — zeptej se KJ, jestli nejsou žádosti pozastavené.",
     "makeLimit": "Dnes večer už jsi nás požádal o vytvoření několika písniček — vyber si nějakou z katalogu, nebo se zeptej KJ.",
@@ -505,7 +506,8 @@
     "stepSent": "Odesláno",
     "stepMaking": "Vytváří se",
     "stepReady": "Připraveno ke zpěvu",
-    "phoneCode": "Kód telefonu: {code} · Chybí ti písničky? Ukaž tento kód obsluze a ta ti tento telefon přiřadí."
+    "phoneCode": "Kód telefonu: {code} · Chybí ti písničky? Ukaž tento kód obsluze a ta ti tento telefon přiřadí.",
+    "sentNoteChangedAsNew": "Tvoji dřívější písničku se nepodařilo vyměnit, takže „{song}“ byla přidána jako nová písnička."
   },
   "notify": {
     "heading": "🔔 Až na tebe přijde řada",

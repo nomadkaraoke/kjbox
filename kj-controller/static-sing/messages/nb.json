@@ -16,7 +16,8 @@
     "tryAgain": "↻ Prøv igjen",
     "offline": "Ikke nett — hold denne siden åpen, så oppdaterer vi når vi er tilbake.",
     "untitledSong": "(sang)",
-    "tooManyChanges": "For mange endringer fra denne telefonen akkurat nå — vent et minutt og prøv igjen."
+    "tooManyChanges": "Mye som skjer akkurat nå – vent et minutt og prøv igjen.",
+    "tryAgainWhen": "Mye som skjer akkurat nå – prøv igjen {when}."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "På kveldens liste",
     "maxSingers": "Det er maks — {count} sangere totalt.",
     "partnerPhoneInvalid": "Sanger {n}: det telefonnummeret ser ikke riktig ut.",
-    "tooMany": "Du har sendt inn mye — vent noen minutter.",
+    "tooMany": "Mye som skjer akkurat nå – vent et minutt og prøv igjen.",
     "restricted": "Sangforespørsler er for øyeblikket begrenset. Oppdater denne siden for å se alternativene.",
     "failed": "Kunne ikke sende — spør verten om forespørsler er satt på pause.",
     "makeLimit": "Du har allerede bedt oss om å lage noen sanger i kveld — velg en fra katalogen, eller spør verten.",
@@ -505,7 +506,8 @@
     "stepSent": "Sendt",
     "stepMaking": "Lages nå",
     "stepReady": "Klar til å synges",
-    "phoneCode": "Telefonkode: {code} · Mangler det sanger? Vis denne koden til verten, så kobler de denne telefonen til deg."
+    "phoneCode": "Telefonkode: {code} · Mangler det sanger? Vis denne koden til verten, så kobler de denne telefonen til deg.",
+    "sentNoteChangedAsNew": "Den forrige sangen din kunne ikke byttes ut, så «{song}» ble lagt til som en ny sang."
   },
   "notify": {
     "heading": "🔔 Når det er din tur",

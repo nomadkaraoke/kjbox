@@ -16,7 +16,8 @@
     "tryAgain": "↻ Noch mal versuchen",
     "offline": "Kein Internet — lass diese Seite offen, wir aktualisieren sie, sobald wir wieder da sind.",
     "untitledSong": "(Song)",
-    "tooManyChanges": "Gerade zu viele Änderungen von diesem Handy — warte eine Minute und versuche es noch mal."
+    "tooManyChanges": "Gerade ist viel los – warte kurz und versuche es gleich noch einmal.",
+    "tryAgainWhen": "Gerade ist viel los – versuche es {when} noch einmal."
   },
   "lang": {
     "button": "🌐 {name}",
@@ -402,7 +403,7 @@
     "partnerOnList": "Auf der heutigen Liste",
     "maxSingers": "Das ist das Maximum — insgesamt {count} Sänger.",
     "partnerPhoneInvalid": "Sänger {n}: Diese Handynummer sieht falsch aus.",
-    "tooMany": "Du hast viel eingereicht — bitte warte ein paar Minuten.",
+    "tooMany": "Gerade ist viel los – warte kurz und versuche es gleich noch einmal.",
     "restricted": "Songanfragen sind derzeit eingeschränkt. Bitte aktualisiere diese Seite für die neuesten Optionen.",
     "failed": "Konnte nicht gesendet werden — frag den KJ, ob Anfragen pausiert sind.",
     "makeLimit": "Du hast dir heute Abend schon ein paar Songs erstellen lassen — such dir einen aus dem Katalog aus oder frag den KJ.",
@@ -505,7 +506,8 @@
     "stepSent": "Gesendet",
     "stepMaking": "Wird erstellt",
     "stepReady": "Bereit zum Singen",
-    "phoneCode": "Handy-Code: {code} · Fehlen Songs? Zeige diesen Code dem Host, damit dein Handy mit dir verknüpft wird."
+    "phoneCode": "Handy-Code: {code} · Fehlen Songs? Zeige diesen Code dem Host, damit dein Handy mit dir verknüpft wird.",
+    "sentNoteChangedAsNew": "Dein vorheriger Song konnte nicht getauscht werden, deshalb wurde „{song}“ als neuer Song hinzugefügt."
   },
   "notify": {
     "heading": "🔔 Wenn du dran bist",

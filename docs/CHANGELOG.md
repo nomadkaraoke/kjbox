@@ -2,6 +2,24 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-08 - Singer limits sized from real nights; a 429 says how long; refused Change sends a new song (v0.154.1)
+
+Follow-up to v0.153.1 (Alanna's "You've submitted a lot", 2026-12-03). Andrew: "reconsider whether the
+per-phone limit of 12 actions per 5 minutes is a good idea, that seems like it could still be annoying for
+some real users".
+- **Measured** every recorded night (action logs 2026-09-24 → 12-07, 76 nights, 207 phones): the busiest real
+  phone made 8 successful singer actions in 5 min (7 songs queued in a burst; 6 cancels at once), the busiest
+  IP 21. The old 8/phone limit sat exactly on real behaviour (22 real 429s over those nights).
+- Nothing limits how many songs a singer queues (the rotation is round-robin, so extra songs only lengthen
+  their own list), so the limiter is only a runaway-client/script backstop: **per phone 12 → 60, per IP
+  60 → 150** per 5 min (`sing_rate_limit_per_device` / `sing_rate_limit_per_ip`).
+- Every singer-mutation 429 now carries `retry_after` (JSON) + `Retry-After`; the phone says
+  "Lots going on right now — try again in N seconds." instead of "You've submitted a lot" (copy no longer
+  blames the singer; all 33 locales).
+- **Change song** refused because the original can't be changed (sung, gone, not this phone's, not a song)
+  now sends the pick as a new song, with the Sent note "Your earlier song couldn't be swapped, so “…” was
+  added as a new song."
+
 ## 2026-12-07 - KJ Library: remove a master-drive song, with a reason (v0.154.0)
 
 **Deploy:** `.py` changes (incl. `catalog.py`), so auto-deploy restarts kj-controller (playback continues)

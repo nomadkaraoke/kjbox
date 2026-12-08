@@ -11,6 +11,7 @@ import contextlib
 import hashlib
 import ipaddress
 import json
+import math
 import os
 import re
 import secrets
@@ -117,8 +118,16 @@ def _rate_limit_exceeded(ip, limit, window_s, state=_rate_limit_state):
 # per device first (the SPA's localStorage device_id rides on every mutation),
 # with a much looser per-IP ceiling as the backstop against a scripted flood
 # that mints a new device_id per call.
-_DEVICE_RATE_DEFAULT = 12
-_IP_RATE_DEFAULT = 60
+#
+# Sized from every recorded night (action logs 2026-09-24 → 2026-12-07, 207
+# phones): the busiest REAL phone did 8 successful actions in 5 minutes
+# (queueing 7 songs in a burst, cancelling 6 at once) and the busiest IP 21.
+# The old 8-per-device budget sat exactly on real behaviour and 429'd singers
+# (Alanna, 2026-12-03). Nothing here limits how many songs a singer queues —
+# the rotation is round-robin, so extra songs only lengthen their own list —
+# so these are only a runaway-client / script backstop, far above any human.
+_DEVICE_RATE_DEFAULT = 60
+_IP_RATE_DEFAULT = 150
 
 
 def _singer_rate_limited(req, data=None):
@@ -155,6 +164,40 @@ def _singer_rate_limited(req, data=None):
         # refund it without touching a concurrent request's timestamp.
         g.sing_rl_device_slot = (f"dev:{device_id}", now)
     return False
+
+
+def _singer_retry_after(req, data=None):
+    """Seconds until this phone (or its IP) may make a singer mutation again."""
+    cfg = current_app.kj_config or {}
+    window = _safe_int(cfg.get("sing_rate_limit_window_s"), 300)
+    if data is None:
+        data = req.get_json(force=True, silent=True) or {}
+    device_id = str(data.get("device_id") or "").strip()[:64] if isinstance(data, dict) else ""
+    budgets = [(f"ip:{_client_ip(req)}",
+                _safe_int(cfg.get("sing_rate_limit_per_ip"), _IP_RATE_DEFAULT))]
+    if device_id:
+        budgets.append((f"dev:{device_id}",
+                        _safe_int(cfg.get("sing_rate_limit_per_device"), _DEVICE_RATE_DEFAULT)))
+    now = time.monotonic()
+    waits = []
+    with _rate_limit_lock:
+        for key, limit in budgets:
+            live = [ts for ts in _rate_limit_state.get(key, ()) if ts >= now - window]
+            if limit > 0 and len(live) >= limit:
+                waits.append(live[len(live) - limit] + window - now)
+    # Nothing exhausted any more (a slot aged out since the 429): retry now-ish,
+    # never "wait the whole window".
+    return max(1, math.ceil(max(waits))) if waits else 1
+
+
+def _singer_rate_limited_response(req, data=None):
+    """The 429 for a singer mutation: how long to wait, so the phone can say
+    "try again in N seconds" instead of a dead end."""
+    retry_after = _singer_retry_after(req, data)
+    resp = jsonify({"error": "rate_limited", "retry_after": retry_after})
+    resp.status_code = 429
+    resp.headers["Retry-After"] = str(retry_after)
+    return resp
 
 
 def _refund_device_rate_slot():
@@ -1509,7 +1552,7 @@ def submit():
 
     data = request.get_json(force=True, silent=True) or {}
     if _singer_rate_limited(request, data):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request, data)
 
     def _reject(error):
         _refund_device_rate_slot()
@@ -2293,7 +2336,7 @@ def cancel_request(req_id):
         return jsonify({"error": "not_configured"}), 503
 
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
 
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
@@ -2347,7 +2390,7 @@ def change_request(req_id):
     if store is None:
         return jsonify({"error": "not_configured"}), 503
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
         return jsonify({"error": "not_open"}), 403
@@ -2454,7 +2497,7 @@ def edit_request_singers(req_id):
     if store is None:
         return jsonify({"error": "not_configured"}), 503
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
         return jsonify({"error": "not_open"}), 403
@@ -2518,7 +2561,7 @@ def reorder_requests():
     if store is None:
         return jsonify({"error": "not_configured"}), 503
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
         return jsonify({"error": "not_open"}), 403
@@ -2636,7 +2679,7 @@ def update_phone():
         return jsonify({"error": "not_configured"}), 503
 
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
 
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
@@ -2684,7 +2727,7 @@ def photo_consent():
         return jsonify({"error": "not_configured"}), 503
 
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
 
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
@@ -2742,7 +2785,7 @@ def song_consent():
     if store is None:
         return jsonify({"error": "not_configured"}), 503
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
         return jsonify({"error": "not_open"}), 403
@@ -2784,7 +2827,7 @@ def rename_me():
         return jsonify({"error": "not_configured"}), 503
 
     if _singer_rate_limited(request):
-        return jsonify({"error": "rate_limited"}), 429
+        return _singer_rate_limited_response(request)
 
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
