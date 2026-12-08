@@ -117,7 +117,7 @@ def _rate_limit_exceeded(ip, limit, window_s, state=_rate_limit_state):
 # per device first (the SPA's localStorage device_id rides on every mutation),
 # with a much looser per-IP ceiling as the backstop against a scripted flood
 # that mints a new device_id per call.
-_DEVICE_RATE_DEFAULT = 8
+_DEVICE_RATE_DEFAULT = 12
 _IP_RATE_DEFAULT = 60
 
 
@@ -176,6 +176,19 @@ def _refund_device_rate_slot():
                 q.remove(ts)
             except ValueError:
                 pass  # already aged out of the window
+
+
+@sing_bp.after_request
+def _refund_device_slot_on_client_error(response):
+    """A singer mutation the server refused (400/403/404/409…) gives its
+    per-device slot back. Live 2026-12-03 a phone offered "Change" on a request
+    the server then refused six times ("not a song request"); each refusal
+    spent a slot, so her next real submit got "You've submitted a lot". Only
+    successful mutations should count toward a phone's budget; the per-IP slot
+    is kept so a scripted flood still hits the venue ceiling."""
+    if 400 <= response.status_code < 500 and response.status_code != 429:
+        _refund_device_rate_slot()
+    return response
 
 
 def _safe_call(fn, default=None):
@@ -917,6 +930,10 @@ _IDENTIFY_RATE_PER_DEVICE = 120
 _IDENTIFY_RATE_PER_IP = 1500
 _EVENT_RATE_PER_DEVICE = 120
 _EVENT_RATE_PER_IP = 1500
+
+
+_CLAIM_RATE_PER_DEVICE = 20
+_CLAIM_RATE_PER_IP = 60   # claims can return edit tokens: keep the old venue ceiling
 
 
 def _resolve_rate_limited(device_id, bucket="resolve", per_device=None, per_ip=None):
@@ -2052,6 +2069,11 @@ def status(request_id):
 _MY_REQUESTS_MAX_IDS = 20
 
 
+# Requests that are not songs the singer can see, change or cancel. Tips live
+# on the Tip tab; a reorder is the KJ-facing record of a singer's reorder.
+_NOT_A_SONG_SOURCES = frozenset({"tip", "reorder"})
+
+
 def _my_request_items(store, ids, token, rotation_mgr, entries):
     """The /my-requests item for each of ``ids`` (in order) that exists, carries
     event code ``token`` and belongs to tonight. ``entries`` is the rotation as
@@ -2078,6 +2100,10 @@ def _my_request_items(store, ids, token, rotation_mgr, entries):
         if req is None or req.get("token") != token:
             continue
         if not _belongs_to_current_night(store, req):
+            continue
+        # A reorder meta-request is not a song: listing it gave the singer a
+        # card whose Change/Cancel the server refuses (2026-12-03).
+        if req.get("source_type") == "reorder":
             continue
         item = {"request": _public_request_view(req)}
         linked = req.get("linked_entry_id")
@@ -2923,15 +2949,19 @@ def claim_identity():
     store = getattr(current_app, "sing_store", None)
     if store is None:
         return jsonify({"error": "not_configured"}), 503
-    if _singer_rate_limited(request):
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "body must be a JSON object"}), 400
+    # Own bucket, not the singer-mutation budget: the phone calls this on every
+    # load and name save, so sharing the budget locked singers out of submitting
+    # (2026-12-03). Still per device + IP to keep phone-number guessing bounded.
+    if _resolve_rate_limited(str(data.get("device_id") or "").strip()[:64], "claim",
+                             per_device=_CLAIM_RATE_PER_DEVICE, per_ip=_CLAIM_RATE_PER_IP):
         return jsonify({"error": "rate_limited"}), 429
     token = _extract_token()
     if not token or not _is_token_valid(store, token):
         return jsonify({"error": "not_open"}), 403
 
-    data = request.get_json(silent=True) or {}
-    if not isinstance(data, dict):
-        return jsonify({"error": "body must be a JSON object"}), 400
     name = str(data.get("name") or "").strip()
     device_id = str(data.get("device_id") or "").strip()[:64]
     if not name or not device_id or len(name) > _MAX_SINGER_NAME_LEN:
@@ -2968,7 +2998,8 @@ def claim_identity():
         canonical = canonical or hit
         if (entry.get("status") or "").lower() not in ("done", "left", "cancelled"):
             songs += 1
-    songs += sum(1 for r in mine if (r.get("status") or "") == "pending")
+    songs += sum(1 for r in mine if (r.get("status") or "") == "pending"
+                 and r.get("source_type") != "reorder")
     if canonical is None and mine:
         canonical = (mine[0].get("singer_name") or "").strip()
     if not canonical:
@@ -2992,7 +3023,8 @@ def claim_identity():
     if phone_ok:
         items = [{"id": r["id"], "edit_token": r.get("edit_token") or ""}
                  for r in mine
-                 if r.get("edit_token") and (r.get("status") or "") not in ("cancelled", "rejected")]
+                 if r.get("source_type") != "reorder"
+                 and r.get("edit_token") and (r.get("status") or "") not in ("cancelled", "rejected")]
     return jsonify({"matched": True, "name": canonical, "items": items, "songs": songs})
 
 
@@ -3003,7 +3035,7 @@ def _own_request_items(store, token, name):
     if not folded:
         return items
     for req in store.list_requests(token=token):
-        if (req.get("source_type") != "tip"
+        if (req.get("source_type") not in _NOT_A_SONG_SOURCES
                 and _belongs_to_current_night(store, req)
                 and _fold_name(req.get("singer_name")) == folded
                 and req.get("edit_token")

@@ -125,3 +125,48 @@ class TestStrictClaim:
                       phone="+1 803 555 0100", strict=True).get_json()
         assert body["matched"] is True and len(body["items"]) == 1
         assert sing_app.sing_store.get_alias("new-tab") == "Mike S"
+
+
+class TestReorderRequestIsNotASong:
+    """Live 2026-12-03: a claim handed Alanna her earlier reorder meta-request
+    with an edit token, the phone showed it as a song, and six Change taps were
+    refused ("not a song request"). Each refusal spent a rate-limit slot, so her
+    real submit then got "You've submitted a lot"."""
+
+    def _reorder(self, sing_app, token, phone="8036772185"):
+        return sing_app.sing_store.create_request(
+            singer_name="Alanna M", phone=phone, song_artist="", song_title="Reorder",
+            source_type="reorder", source_ref=None, source_meta=None, token=token,
+            device_id="old-tab")
+
+    def test_claim_does_not_return_reorder_requests(self, client, auto_approve, token):
+        song = _submit(client, token, device_id="old-tab", singer_name="Alanna M",
+                       phone="8036772185")
+        reorder = self._reorder(auto_approve, token)
+        body = _claim(client, token, device_id="new-tab", name="Alanna M",
+                      phone="8036772185").get_json()
+        assert [i["id"] for i in body["items"]] == [song["id"]]
+        assert reorder["id"] not in [i["id"] for i in body["items"]]
+
+    def test_my_requests_skips_reorder_ids(self, client, auto_approve, token):
+        reorder = self._reorder(auto_approve, token)
+        assert _my_songs(client, token, "old-tab", ids=str(reorder["id"])) == []
+
+    def test_refused_changes_do_not_spend_the_submit_budget(self, client, auto_approve, token):
+        auto_approve.kj_config["sing_rate_limit_per_device"] = 2
+        auto_approve.kj_config["sing_rate_limit_per_ip"] = 100
+        reorder = self._reorder(auto_approve, token)
+        change = {"device_id": "new-tab", "edit_token": reorder["edit_token"],
+                  "source_type": "local", "source_ref": "/tmp/x.mp4",
+                  "song_artist": "Lana Del Rey", "song_title": "Brooklyn Baby"}
+        for _ in range(6):
+            r = client.post(f"/sing/requests/{reorder['id']}/change?t={token}", json=change)
+            assert r.status_code == 400
+        _submit(client, token, device_id="new-tab", singer_name="Alanna M")
+
+    def test_claims_on_page_load_do_not_spend_the_submit_budget(self, client, auto_approve, token):
+        auto_approve.kj_config["sing_rate_limit_per_device"] = 1
+        auto_approve.kj_config["sing_rate_limit_per_ip"] = 100
+        for _ in range(5):
+            assert _claim(client, token, device_id="new-tab", name="Nobody").status_code == 200
+        _submit(client, token, device_id="new-tab", singer_name="Alanna M")

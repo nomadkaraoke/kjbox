@@ -140,7 +140,7 @@ def load_config(config_file=None):
         # limiter — which let a 6th action per 5 min 429 the whole bar,
         # 2026-09-24.) Must match sing._IP_RATE_DEFAULT / _DEVICE_RATE_DEFAULT.
         "sing_rate_limit_per_ip": 60,
-        "sing_rate_limit_per_device": 8,
+        "sing_rate_limit_per_device": 12,
         "sing_rate_limit_window_s": 300,
         "sing_estimate_transition_s": 30,
         "sing_estimate_default_song_s": 240,
