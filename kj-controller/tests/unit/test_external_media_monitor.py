@@ -280,3 +280,10 @@ def test_probe_skips_direct_read_where_o_direct_unavailable(tmp_path, monkeypatc
     monkeypatch.delattr(os, "O_DIRECT", raising=False)
     assert ExternalMediaMonitor._probe(str(tmp_path)) is True
     assert not (tmp_path / emm.PROBE_FILENAME).exists()
+
+
+def test_probe_healthy_when_read_fails_with_other_non_eio_error(tmp_path, monkeypatch):
+    # ENOMEM from a direct-I/O allocation is not a dead drive — no false banner.
+    monkeypatch.setattr(os.path, "ismount", lambda p: True)
+    _force_direct_io(monkeypatch, read_error=errno.ENOMEM)
+    assert ExternalMediaMonitor._probe(str(tmp_path)) is True

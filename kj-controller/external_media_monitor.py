@@ -218,7 +218,9 @@ class ExternalMediaMonitor:
                 buf.close()
             return True
         except OSError as e:
-            return e.errno == errno.EINVAL  # O_DIRECT unsupported here, not a device fault
+            # Only EIO means the device failed; EINVAL (no O_DIRECT here), ENOMEM
+            # (direct-I/O allocation) etc. say nothing about the drive.
+            return e.errno != errno.EIO
         finally:
             os.close(fd)
 
