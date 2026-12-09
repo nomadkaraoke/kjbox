@@ -11,7 +11,7 @@ import pytest
 
 import variant_titles as vt
 
-_FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "variant_titles.jsonl")
+_FIXTURE = os.path.join(os.path.dirname(__file__), "..", "fixtures", "variant_titles.jsonl")
 
 
 def _rows():

@@ -90,6 +90,9 @@ class RotationStore:
         # restore must keep the live value (not revert to the snapshot) and
         # never drop it entirely.
         "playability_warning",
+        # Variant warning (YouTube title says parody/short/live…): also tied to
+        # the live linked file, same restore rule as playability_warning.
+        "version_warning",
     )
 
     # Columns copied from rotation_entries into rotation_archive (beyond the
@@ -108,6 +111,7 @@ class RotationStore:
         ("paid", "INTEGER NOT NULL DEFAULT 0"),
         ("priority_bias", "INTEGER NOT NULL DEFAULT 0"),
         ("playability_warning", "TEXT DEFAULT NULL"),
+        ("version_warning", "TEXT DEFAULT NULL"),
     )
 
     def __init__(self, db_path):
@@ -272,6 +276,7 @@ class RotationStore:
             ("singers_json", "TEXT DEFAULT NULL"),
             ("done_at", "TEXT DEFAULT NULL"),
             ("playability_warning", "TEXT DEFAULT NULL"),
+            ("version_warning", "TEXT DEFAULT NULL"),
         ]
         added_cols = []
         for col_name, col_type in migrations:
@@ -787,8 +792,11 @@ class RotationStore:
             "started": started,
         }
 
-    def link_file(self, entry_id, file_path, duration=None):
+    def link_file(self, entry_id, file_path, duration=None, version_warning=None):
         """Set file_path (and optionally duration) on an entry.
+
+        Always (re)writes ``version_warning`` — it describes the linked file, so a
+        new link replaces or clears the previous file's warning.
 
         Raises ValueError if entry_id not found.
         """
@@ -797,9 +805,10 @@ class RotationStore:
         conn = self._get_conn()
         conn.execute(
             "UPDATE rotation_entries "
-            "SET file_path = ?, duration = ?, updated_at = datetime('now', 'localtime') "
+            "SET file_path = ?, duration = ?, version_warning = ?, "
+            "updated_at = datetime('now', 'localtime') "
             "WHERE id = ?",
-            (file_path, duration, entry_id),
+            (file_path, duration, version_warning, entry_id),
         )
         conn.commit()
 
@@ -836,6 +845,7 @@ class RotationStore:
             "SET file_path = NULL, duration = NULL, "
             "    download_status = NULL, download_id = NULL, "
             "    download_source = NULL, url_fallback = NULL, "
+            "    version_warning = NULL, "
             "    updated_at = datetime('now', 'localtime') "
             "WHERE id = ?",
             (entry_id,),
@@ -1491,7 +1501,7 @@ class RotationStore:
                     "id", "singer", "song_artist", "status", "notes", "position",
                     "file_path", "duration", "download_source", "download_status",
                     "download_id", "url_fallback", "gen_job_id", "gen_status",
-                    "playability_warning", "singers_json", "paid",
+                    "playability_warning", "version_warning", "singers_json", "paid",
                     "priority_bias",
                 ]
                 status = e["status"]
@@ -1509,7 +1519,7 @@ class RotationStore:
                     track["download_source"], track["download_status"],
                     track["download_id"], track["url_fallback"],
                     track["gen_job_id"], track["gen_status"],
-                    track["playability_warning"],
+                    track["playability_warning"], track["version_warning"],
                     e.get("singers_json"), int(bool(e.get("paid", 0))),
                     self._coerce_bias(e.get("priority_bias", 0)),
                 ]
