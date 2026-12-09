@@ -1835,12 +1835,20 @@ function updateNowPlaying(data) {
         npTime.textContent = formatTime(data.time);
         npLength.textContent = formatTime(data.length);
 
+        // Two singers can queue the same file: prefer the one singing now
+        // (slot 1 of rotationData), not just the first path match.
+        const samePath = path ? (rotationData || []).filter(e => e.file_path === path) : [];
+        const npEntry = samePath.find(e => /singing/i.test(e.status || ''))
+            || (samePath.includes((rotationData || [])[0]) ? rotationData[0] : samePath[0]);
+        setNowPlayingVersionWarning(npTitle, npEntry || null);
+
         if (data.pitch_semitones !== undefined) {
             updatePitchDisplay(data.pitch_semitones);
         }
     } else {
         info.classList.remove('np-info--playing');
         npTitle.textContent = 'Nothing playing';
+        setNowPlayingVersionWarning(npTitle, null);
         npState.textContent = 'Stopped';
         npState.className = 'np-state state-stopped';
         npFiletype.classList.remove('np-filetype-clickable');
@@ -7203,6 +7211,11 @@ function renderRotation(entries) {
             info.appendChild(warn);
         }
 
+        // Variant flag: the linked YouTube video's own title says it's a
+        // parody / shortened / live… version the song text didn't ask for.
+        const versionWarning = parseVersionWarning(entry);
+        if (versionWarning) info.appendChild(buildVersionWarningChip(entry, versionWarning));
+
         if (entry.duration) {
             const dur = document.createElement('span');
             dur.className = 'rotation-duration';
@@ -9076,6 +9089,95 @@ function copyRotationText(el) {
 // (file won't play, so it was NOT added/uploaded) or a click on a tier-2 ⚠️
 // badge. The KJ needs to actually see WHY, not hunt the log panel. Click to
 // dismiss; auto-hides after 7s.
+// --- Variant warning (rotation entry version_warning) -----------------------
+// Set server-side when a linked YouTube video's own title says it's a variant
+// (KaraokeNerds can list a Simlish parody as the plain song). Warning only.
+const VERSION_WARNING_LABELS = {
+    parody: 'Parody?', short: 'Shortened?', long: 'Extended', live: 'Live',
+    acoustic: 'Acoustic', cover: 'Cover', remix: 'Remix', partial: 'Part only',
+    key: 'Key changed', lyrics: 'Lyrics unsure', superseded: 'Old upload',
+};
+
+function parseVersionWarning(entry) {
+    if (!entry || !entry.version_warning) return null;
+    try {
+        const w = JSON.parse(entry.version_warning);
+        return (w && VERSION_WARNING_LABELS[w.kind]) ? w : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function versionWarningLabel(kind) {
+    return VERSION_WARNING_LABELS[kind] || 'Variant?';
+}
+
+function buildVersionWarningChip(entry, w) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'rotation-version-warning';
+    chip.textContent = '⚠ ' + versionWarningLabel(w.kind);
+    chip.title = 'YouTube calls this video: "' + w.youtube_title + '"';
+    chip.onclick = (ev) => {
+        ev.stopPropagation();
+        showVersionWarning(entry, w);
+    };
+    return chip;
+}
+
+function setNowPlayingVersionWarning(npTitle, entry) {
+    let slot = document.getElementById('np-version-warning');
+    const w = parseVersionWarning(entry);
+    if (!w) {
+        if (slot) slot.remove();
+        return;
+    }
+    if (!slot) {
+        slot = document.createElement('span');
+        slot.id = 'np-version-warning';
+        npTitle.insertAdjacentElement('afterend', slot);
+    }
+    slot.replaceChildren(buildVersionWarningChip(entry, w));
+}
+
+function hideVersionWarning() {
+    const panel = document.getElementById('version-warning-panel');
+    if (panel) panel.classList.add('hidden');
+}
+
+function showVersionWarning(entry, w) {
+    let panel = document.getElementById('version-warning-panel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'version-warning-panel';
+        panel.className = 'version-warning-panel';
+        panel.setAttribute('role', 'dialog');
+        document.body.appendChild(panel);
+    }
+    const head = document.createElement('div');
+    head.className = 'version-warning-head';
+    const title = document.createElement('strong');
+    title.textContent = '⚠ ' + versionWarningLabel(w.kind) + ' — ' + (entry.singer || '');
+    const close = document.createElement('button');
+    close.className = 'version-warning-close';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '×';
+    close.onclick = hideVersionWarning;
+    head.append(title, close);
+    const body = document.createElement('p');
+    body.textContent = 'YouTube calls this video: "' + w.youtube_title + '"'
+        + (w.channel ? ' (' + w.channel + ')' : '');
+    const pick = document.createElement('button');
+    pick.className = 'version-warning-pick';
+    pick.textContent = 'Pick another version';
+    pick.onclick = () => {
+        hideVersionWarning();
+        openLinkSearch(entry.id, entry.song_artist || '');
+    };
+    panel.replaceChildren(head, body, pick);
+    panel.classList.remove('hidden');
+}
+
 function showPlayabilityToast(message) {
     let toast = document.getElementById('playability-toast');
     if (!toast) {

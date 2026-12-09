@@ -2,6 +2,26 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-08 - KJ ⚠ when a YouTube version's own title says it's a parody/short/live… (v0.155.0)
+
+Follow-up to 2026-11-19: Tim & Nate requested "Katy Perry – Last Friday Night", were auto-approved with a
+KaraokeNerds community upload (BLODGE, `nfQpjCO9dbY`) that KN listed as the plain song, and sang a **Simlish
+parody** on stage. The video's YouTube title said so ("… (VR Karaoke Simlish version from Sims 4)"); nothing
+compared it with the request, and the tidy-up rename dropped it. Andrew reported the row to KN (now "Last
+Friday Night (Simlish Version)").
+- New `variant_titles.py`: spots variant markers (parody, short/edited, extended, live, acoustic, cover,
+  remix, part-only, key change, unsure lyrics, old/superseded upload). Lexicon built from YouTube titles of
+  all 65k KN community videos: 0.49% contradict KN, sampled flags ~all real. Contract:
+  `tests/fixtures/variant_titles.jsonl`; re-tune with `scripts/variant_title_eval.py`.
+- Every link of a YouTube download to a rotation entry (fresh download, reused file, manual link) compares
+  the video's original YouTube title (`media_library.raw_original_name`) with the entry's song text and
+  stores `rotation_entries.version_warning` (JSON). Relink/unlink clears it; undo and archive keep it.
+- KJ: amber "⚠ Parody?" / "⚠ Shortened?" / … chip on the rotation row and Now Playing. Tap → what YouTube
+  calls the video + **Pick another version** (opens that entry's re-link search). Warning only; nothing is
+  blocked or swapped. Logged at INFO.
+- Design: `docs/superpowers/specs/2026-12-08-variant-versions-design.md` (PR 2 will label variants for
+  singers).
+
 ## 2026-12-08 - Singer limits sized from real nights; a 429 says how long; refused Change sends a new song (v0.154.1)
 
 Follow-up to v0.153.1 (Alanna's "You've submitted a lot", 2026-12-03). Andrew: "reconsider whether the

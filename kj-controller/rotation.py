@@ -12,6 +12,7 @@ import queue
 import threading
 import time
 
+import variant_titles
 from rotation_store import RotationStore, diff_entries
 
 # Local file cache for conky rotation display (avoids sheet polling delay)
@@ -106,6 +107,12 @@ class RotationManager:
             duration = self._lookup_duration(file_path)
         self._before_mutation(f"Add {singer}" if singer else "Add singer")
         result = self.store.add_entry(singer, song_artist, notes, file_path=file_path, duration=duration, singers=singers)
+        if file_path and result:
+            # A library pick of an already-downloaded YouTube file never goes
+            # through link_file — check it here too.
+            warning = self._version_warning_for(file_path, song_artist, result.get("id"))
+            if warning:
+                result = self.store.set_version_warning(result["id"], warning)
         self._after_mutation()
         return result
 
@@ -192,8 +199,11 @@ class RotationManager:
                 media_entry = self.media.index.get(file_path)
                 if media_entry is not None:
                     duration = media_entry.get("duration")
+        entry = self.store.get_entry(entry_id)
+        warning = self._version_warning_for(
+            file_path, (entry or {}).get("song_artist"), entry_id)
         self._before_mutation("Link file")
-        self.store.link_file(entry_id, file_path, duration)
+        self.store.link_file(entry_id, file_path, duration, version_warning=warning)
         self._after_mutation()
 
     def unlink_file(self, entry_id):
@@ -225,12 +235,53 @@ class RotationManager:
         entry = self.store.get_entry_by_download_id(download_id)
         if entry is None:
             return None
-        self.store.link_file(entry["id"], file_path, self._lookup_duration(file_path))
+        # Expected song = the entry's own text, read BEFORE the title backfill
+        # below (a backfilled YouTube title would always "agree" with itself).
+        warning = self._version_warning_for(file_path, entry.get("song_artist"), entry["id"])
+        self.store.link_file(entry["id"], file_path, self._lookup_duration(file_path),
+                             version_warning=warning)
         if title and not (entry.get("song_artist") or "").strip():
             self.store.update_entry(entry["id"], song_artist=title.strip())
         self.store.set_download_status(entry["id"], entry["download_source"], "complete")
         self._after_mutation()
         return self.store.get_entry(entry["id"])
+
+    def _version_warning_for(self, file_path, expected_text, entry_id=None):
+        """JSON ``version_warning`` for linking ``file_path`` to an entry whose
+        song text is ``expected_text``, or None.
+
+        Only YouTube downloads carry a second title to check: the original
+        YouTube title kept in media_library.raw_original_name (the tidy-up
+        rename can drop "(Simlish version)"). Warning only, never blocks; any
+        lookup trouble → None so a link can never fail because of it.
+        """
+        try:
+            if not file_path or not (expected_text or "").strip():
+                return None
+            lib = getattr(self.media, "media_library", None) if self.media is not None else None
+            if lib is None:
+                return None
+            row = lib.get_by_path(file_path)
+            if not row or row.get("source") != "youtube":
+                return None
+            parsed = variant_titles.parse_youtube_raw_name(row.get("raw_original_name"))
+            if not parsed:
+                return None
+            video_id, channel, yt_title = parsed
+            tags = variant_titles.contradiction(yt_title, expected_text, ignore_text=channel)
+            if not tags:
+                return None
+            kinds = [k for k in variant_titles.KINDS if any(t.kind == k for t in tags)]
+            logging.getLogger(__name__).info(
+                "Version warning: entry %s — YouTube calls it '%s' (%s)",
+                entry_id, yt_title, ", ".join(kinds))
+            return json.dumps({
+                "kind": kinds[0], "kinds": kinds,
+                "phrases": sorted({t.phrase for t in tags}),
+                "youtube_title": yt_title, "channel": channel, "video_id": video_id,
+            })
+        except Exception:  # noqa: BLE001 — a warning must never break a link
+            return None
 
     def _lookup_duration(self, file_path):
         """Look up duration from media index, if available."""
