@@ -574,7 +574,33 @@ def _group_search_results(local_results, kn_results, query=None,
         # Stable sort: equal-relevance groups keep catalog order, then the
         # relevance tuple (all "bigger is better") is applied descending.
         out.sort(key=lambda g: _group_relevance(g, query_key), reverse=True)
+        out = _variants_after_regular(out, query)
 
+    return out
+
+
+def _variants_after_regular(groups, query):
+    """Move each variant group ("X (Short Version)") to just after the regular
+    group of the same song (same artist + base title) unless the query names
+    that variant ("x short"). Variants with no regular sibling stay put.
+    Relative order is otherwise kept."""
+    regular_keys = {g.get("base_title_key") for g in groups if not g.get("variant")}
+    movable, kept = [], []
+    for g in groups:
+        if (g.get("variant") and g.get("base_title_key") in regular_keys
+                and not variant_titles.mentions_kind(query, g["variant"])):
+            movable.append(g)
+        else:
+            kept.append(g)
+    if not movable:
+        return groups
+    out, placed = [], set()
+    for g in kept:
+        out.append(g)
+        key = g.get("base_title_key")
+        if not g.get("variant") and key not in placed:
+            placed.add(key)
+            out.extend(m for m in movable if m.get("base_title_key") == key)
     return out
 
 # --- Debounced volume persistence ---

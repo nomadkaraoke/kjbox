@@ -183,6 +183,13 @@ _LOOSE_KEYWORDS = {
 _LOOSE_RES = {k: re.compile(r"(?<![\w])(?:" + v + r")(?![\w])") for k, v in _LOOSE_KEYWORDS.items()}
 
 
+def mentions_kind(text, kind):
+    """True when free text (a singer's query) names ``kind`` in any wording
+    ("short", "live", "cover", "parody"…)."""
+    rx = _LOOSE_RES.get(kind)
+    return bool(rx and rx.search(fold(text)))
+
+
 def _expected_kinds(exp):
     kinds = {t.kind for t in _tags_in(exp, duet=True)}
     kinds |= {k for k, rx in _LOOSE_RES.items() if rx.search(exp)}
