@@ -147,7 +147,8 @@
     "similarMore": "Ipakita ang {count} pa",
     "makeBarText": "Hindi makita ang kanta mo?",
     "makeBarCta": "I-generate ito",
-    "otherOptions": "Iba pang opsyon: YouTube link, o ilarawan ang kanta"
+    "otherOptions": "Iba pang opsyon: YouTube link, o ilarawan ang kanta",
+    "alsoVariants": "Iba pa:"
   },
   "versions": {
     "sectionLibrary": "Nasa library namin",
@@ -241,7 +242,20 @@
       "loadFailed": "Hindi ma-load ang file details."
     },
     "previewTitle": "Preview",
-    "previewFailed": "Hindi ma-load ang preview player — i-check ang connection mo at subukan ulit."
+    "previewFailed": "Hindi ma-load ang preview player — i-check ang connection mo at subukan ulit.",
+    "variant": {
+      "parody": "🎭 Parody",
+      "short": "✂️ Maikling bersyon",
+      "long": "⏱ Mas mahaba",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Acoustic",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Bahagi lang",
+      "key": "🎚 Nabago ang key",
+      "lyrics": "📝 Maaaring may mali sa lyrics",
+      "superseded": "♻️ Lumang upload"
+    }
   },
   "empty": {
     "simpleTitle": "Wala kami niyan.",

@@ -3084,6 +3084,31 @@
             "items": {
               "$ref": "#/components/schemas/SearchVersion"
             }
+          },
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "parody",
+              "short",
+              "long",
+              "live",
+              "acoustic",
+              "cover",
+              "remix",
+              "partial",
+              "key",
+              "lyrics",
+              "superseded",
+              null
+            ],
+            "description": "Variant kind (short version, parody, live, …) when this is not the regular version; null otherwise. Shown as a badge; the app may fold a variant under its regular song (same base_title_key)."
+          },
+          "base_title_key": {
+            "type": "string",
+            "description": "Normalized artist + title without variant qualifiers; equal for a song and its variants. Ordering/folding only, never an identity key."
           }
         },
         "additionalProperties": true
@@ -3727,7 +3752,48 @@
             "type": "string",
             "description": "community | commercial"
           },
-          "priority_brand": {}
+          "priority_brand": {},
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "parody",
+              "short",
+              "long",
+              "live",
+              "acoustic",
+              "cover",
+              "remix",
+              "partial",
+              "key",
+              "lyrics",
+              "superseded",
+              null
+            ],
+            "description": "Variant kind (short version, parody, live, …) when this is not the regular version; null otherwise. Shown as a badge; the app may fold a variant under its regular song (same base_title_key)."
+          },
+          "variant_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "parody",
+                "short",
+                "long",
+                "live",
+                "acoustic",
+                "cover",
+                "remix",
+                "partial",
+                "key",
+                "lyrics",
+                "superseded"
+              ]
+            },
+            "description": "Every variant kind found, primary first."
+          }
         },
         "additionalProperties": true
       },

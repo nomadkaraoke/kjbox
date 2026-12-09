@@ -147,7 +147,8 @@
     "similarMore": "Tunjukkan {count} lagi",
     "makeBarText": "Lagu anda tiada dalam senarai?",
     "makeBarCta": "Hasilkan lagu ini",
-    "otherOptions": "Pilihan lain: pautan YouTube, atau jelaskan tentang lagu tersebut"
+    "otherOptions": "Pilihan lain: pautan YouTube, atau jelaskan tentang lagu tersebut",
+    "alsoVariants": "Juga:"
   },
   "versions": {
     "sectionLibrary": "Dalam pustaka kami",
@@ -241,7 +242,20 @@
       "loadFailed": "Tidak dapat memuatkan butiran fail."
     },
     "previewTitle": "Pratonton",
-    "previewFailed": "Tidak dapat memuatkan pemain pratonton — semak sambungan anda dan cuba lagi."
+    "previewFailed": "Tidak dapat memuatkan pemain pratonton — semak sambungan anda dan cuba lagi.",
+    "variant": {
+      "parody": "🎭 Parodi",
+      "short": "✂️ Versi pendek",
+      "long": "⏱ Versi panjang",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustik",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Sebahagian lagu sahaja",
+      "key": "🎚 Nada ditukar",
+      "lyrics": "📝 Lirik mungkin kurang tepat",
+      "superseded": "♻️ Versi muat naik terdahulu"
+    }
   },
   "empty": {
     "simpleTitle": "Kami tiada lagu itu.",

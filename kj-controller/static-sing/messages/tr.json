@@ -147,7 +147,8 @@
     "similarMore": "{count} tane daha göster",
     "makeBarText": "Şarkını bulamadın mı?",
     "makeBarCta": "Oluştur",
-    "otherOptions": "Diğer seçenekler: bir YouTube bağlantısı veya şarkıyı tarif et"
+    "otherOptions": "Diğer seçenekler: bir YouTube bağlantısı veya şarkıyı tarif et",
+    "alsoVariants": "Ayrıca:"
   },
   "versions": {
     "sectionLibrary": "Kütüphanemizde",
@@ -241,7 +242,20 @@
       "loadFailed": "Dosya detayları yüklenemedi."
     },
     "previewTitle": "Önizleme",
-    "previewFailed": "Önizleme oynatıcısı yüklenemedi — bağlantını kontrol et ve tekrar dene."
+    "previewFailed": "Önizleme oynatıcısı yüklenemedi — bağlantını kontrol et ve tekrar dene.",
+    "variant": {
+      "parody": "🎭 Parodi",
+      "short": "✂️ Kısa versiyon",
+      "long": "⏱ Uzun versiyon",
+      "live": "🎤 Canlı",
+      "acoustic": "🪕 Akustik",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Yalnızca bir bölümü",
+      "key": "🎚 Ton değiştirilmiş",
+      "lyrics": "📝 Sözlerde hata olabilir",
+      "superseded": "♻️ Eski yükleme"
+    }
   },
   "empty": {
     "simpleTitle": "O şarkı bizde yok.",

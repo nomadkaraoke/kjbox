@@ -2081,6 +2081,29 @@ body:has(#sing-tabs:not([hidden])) .mk-submit-bar {
 .sing-song-count { color: var(--nk-text-dim); font-size: 0.75rem; }
 .sing-song-type-community { color: var(--nk-good); }
 .sing-song-type-commercial { color: #7ab8ff; }
+/* Variant versions (short version, parody, live…): labelled so a singer who
+   wants the regular song never picks one by accident. */
+.sing-song-variant { font-weight: 600; color: #fbbf24; }
+.sing-version-primary .sing-song-variant { margin-left: 0.4rem; font-size: 0.8rem; }
+.sing-also-variants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: -0.25rem 0 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--nk-text-dim);
+}
+.sing-also-variant {
+  min-height: 2rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.08);
+  color: #fde68a;
+  font: inherit;
+  cursor: pointer;
+}
 .sing-song-actions { flex: none; display: flex; flex-direction: column; gap: 0.35rem; width: 6.6rem; }
 .result-row.grouped .sing-song-actions .btn-primary-cta,
 .sing-song-choose,

@@ -4359,6 +4359,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sel) sel.value = knSortMode;
 });
 
+// Variant versions (short version, parody, live…), labelled the same way the
+// singer page labels them. Server fields: group/version .variant.
+const KJ_VARIANT_LABELS = {
+    parody: '🎭 Parody', short: '✂️ Short version', long: '⏱ Extended', live: '🎤 Live',
+    acoustic: '🪕 Acoustic', cover: '🎸 Cover', remix: '🔀 Remix', partial: '👥 Part only',
+    key: '🎚 Key changed', lyrics: '📝 Lyrics may be off', superseded: '♻️ Older upload',
+};
+
+function kjVariantBadge(kind) {
+    if (!kind || !KJ_VARIANT_LABELS[kind]) return null;
+    const badge = document.createElement('span');
+    badge.className = 'kj-variant-badge';
+    badge.textContent = KJ_VARIANT_LABELS[kind];
+    return badge;
+}
+
+function kjVariantBadgeHtml(kind) {
+    return KJ_VARIANT_LABELS[kind]
+        ? ` <span class="kj-variant-badge">${escapeHtml(KJ_VARIANT_LABELS[kind])}</span>` : '';
+}
+
 function knLocalCount(group) {
     return (group.versions || []).filter(v => v.source === 'local').length;
 }
@@ -4412,6 +4433,8 @@ function renderKNResults(groups) {
 
         header.appendChild(chevron);
         header.appendChild(titleText);
+        const groupVariant = kjVariantBadge(group.variant);
+        if (groupVariant) header.appendChild(groupVariant);
 
         const localCount = versions.filter(v => v.source === 'local').length;
         if (localCount > 0) {
@@ -4476,6 +4499,8 @@ function knVersionInfo(brandName, brandCode, v, isCommunity) {
         badge.title = 'Preferred brand';
         info.appendChild(badge);
     }
+    const variant = kjVariantBadge(v.variant);
+    if (variant) info.appendChild(variant);
     return info;
 }
 
@@ -11613,7 +11638,7 @@ const SingRequests = (() => {
         card.innerHTML = `
           <div class="pr-hero-header">
             <span class="pr-hero-star">⭐</span>
-            <span class="pr-hero-title">BEST: ${escapeHtml(meta.primary)}</span>
+            <span class="pr-hero-title">BEST: ${escapeHtml(meta.primary)}${kjVariantBadgeHtml(v.variant)}</span>
             <span class="pr-hero-class">${escapeHtml(meta.klass)}</span>
           </div>
           <div class="pr-hero-secondary">${escapeHtml(meta.secondary)}</div>
@@ -11637,7 +11662,7 @@ const SingRequests = (() => {
         card.innerHTML = `
           <div class="pr-v-icon">${meta.icon}</div>
           <div class="pr-v-main">
-            <div class="pr-v-primary">${escapeHtml(meta.primary)}</div>
+            <div class="pr-v-primary">${escapeHtml(meta.primary)}${kjVariantBadgeHtml(v.variant)}</div>
             <div class="pr-v-secondary">${escapeHtml(meta.secondary)}</div>
           </div>
           <button class="btn-approve-version" data-idx="${idx}">Approve →</button>

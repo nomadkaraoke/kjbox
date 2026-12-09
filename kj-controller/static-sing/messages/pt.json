@@ -147,7 +147,8 @@
     "similarMore": "Mostrar mais {count}",
     "makeBarText": "Não encontrou sua música?",
     "makeBarCta": "Gerar",
-    "otherOptions": "Outras opções: link do YouTube ou descreva a música"
+    "otherOptions": "Outras opções: link do YouTube ou descreva a música",
+    "alsoVariants": "Também:"
   },
   "versions": {
     "sectionLibrary": "Na nossa biblioteca",
@@ -241,7 +242,20 @@
       "loadFailed": "Não foi possível carregar os detalhes do arquivo."
     },
     "previewTitle": "Pré-visualização",
-    "previewFailed": "Não foi possível carregar o player de prévia — verifique sua conexão e tente novamente."
+    "previewFailed": "Não foi possível carregar o player de prévia — verifique sua conexão e tente novamente.",
+    "variant": {
+      "parody": "🎭 Paródia",
+      "short": "✂️ Versão curta",
+      "long": "⏱ Versão estendida",
+      "live": "🎤 Ao vivo",
+      "acoustic": "🪕 Acústico",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Apenas um trecho",
+      "key": "🎚 Tom alterado",
+      "lyrics": "📝 Letra pode conter erros",
+      "superseded": "♻️ Envio mais antigo"
+    }
   },
   "empty": {
     "simpleTitle": "Não temos essa.",

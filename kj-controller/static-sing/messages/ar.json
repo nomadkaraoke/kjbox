@@ -147,7 +147,8 @@
     "similarMore": "عرض {count} أخرى",
     "makeBarText": "ألم تجد أغنيتك؟",
     "makeBarCta": "إنشاء الأغنية",
-    "otherOptions": "خيارات أخرى: رابط YouTube، أو صف لنا الأغنية"
+    "otherOptions": "خيارات أخرى: رابط YouTube، أو صف لنا الأغنية",
+    "alsoVariants": "أيضاً:"
   },
   "versions": {
     "sectionLibrary": "في مكتبتنا",
@@ -241,7 +242,20 @@
       "loadFailed": "تعذر تحميل تفاصيل الملف."
     },
     "previewTitle": "معاينة",
-    "previewFailed": "تعذر تحميل مشغل المعاينة — تحقق من اتصالك وحاول مرة أخرى."
+    "previewFailed": "تعذر تحميل مشغل المعاينة — تحقق من اتصالك وحاول مرة أخرى.",
+    "variant": {
+      "parody": "🎭 نسخة ساخرة",
+      "short": "✂️ نسخة قصيرة",
+      "long": "⏱ نسخة مطوّلة",
+      "live": "🎤 مباشر (حفلة)",
+      "acoustic": "🪕 أكوستيك",
+      "cover": "🎸 كوفر",
+      "remix": "🔀 ريمكس",
+      "partial": "👥 جزء فقط",
+      "key": "🎚 تم تغيير الطبقة",
+      "lyrics": "📝 قد تختلف الكلمات",
+      "superseded": "♻️ إصدار أقدم"
+    }
   },
   "empty": {
     "simpleTitle": "لا نملك هذه الأغنية.",

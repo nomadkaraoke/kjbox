@@ -147,7 +147,8 @@
     "similarMore": "Näytä vielä {count}",
     "makeBarText": "Etkö löydä kappalettasi?",
     "makeBarCta": "Luo se",
-    "otherOptions": "Muut vaihtoehdot: YouTube-linkki tai kuvaile kappaletta"
+    "otherOptions": "Muut vaihtoehdot: YouTube-linkki tai kuvaile kappaletta",
+    "alsoVariants": "Myös:"
   },
   "versions": {
     "sectionLibrary": "Kirjastossamme",
@@ -241,7 +242,20 @@
       "loadFailed": "Tiedoston tietojen lataus epäonnistui."
     },
     "previewTitle": "Esikatselu",
-    "previewFailed": "Esikatselusoittimen lataus epäonnistui — tarkista yhteys ja yritä uudelleen."
+    "previewFailed": "Esikatselusoittimen lataus epäonnistui — tarkista yhteys ja yritä uudelleen.",
+    "variant": {
+      "parody": "🎭 Parodia",
+      "short": "✂️ Lyhyt versio",
+      "long": "⏱ Pidennetty versio",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustinen",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Vain osa kappaleesta",
+      "key": "🎚 Sävellajia muutettu",
+      "lyrics": "📝 Sanoituksissa voi olla virheitä",
+      "superseded": "♻️ Vanhempi versio"
+    }
   },
   "empty": {
     "simpleTitle": "Meillä ei ole tuota.",

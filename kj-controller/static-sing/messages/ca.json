@@ -147,7 +147,8 @@
     "similarMore": "Mostra'n {count} més",
     "makeBarText": "No trobes la teva cançó?",
     "makeBarCta": "Genera-la",
-    "otherOptions": "Altres opcions: un enllaç de YouTube o descriu la cançó"
+    "otherOptions": "Altres opcions: un enllaç de YouTube o descriu la cançó",
+    "alsoVariants": "També:"
   },
   "versions": {
     "sectionLibrary": "A la nostra biblioteca",
@@ -241,7 +242,20 @@
       "loadFailed": "No s'han pogut carregar els detalls del fitxer."
     },
     "previewTitle": "Previsualització",
-    "previewFailed": "No s'ha pogut carregar el reproductor de previsualització — comprova la teva connexió i torna-ho a provar."
+    "previewFailed": "No s'ha pogut carregar el reproductor de previsualització — comprova la teva connexió i torna-ho a provar.",
+    "variant": {
+      "parody": "🎭 Paròdia",
+      "short": "✂️ Versió curta",
+      "long": "⏱ Versió estesa",
+      "live": "🎤 En directe",
+      "acoustic": "🪕 Acústica",
+      "cover": "🎸 Versió",
+      "remix": "🔀 Remescla",
+      "partial": "👥 Només una part",
+      "key": "🎚 To canviat",
+      "lyrics": "📝 La lletra pot no ser exacta",
+      "superseded": "♻️ Pujada anterior"
+    }
   },
   "empty": {
     "simpleTitle": "No tenim aquesta.",
