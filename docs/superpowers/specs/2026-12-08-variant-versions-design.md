@@ -121,15 +121,15 @@ Behaviour
     song_title`, which come from the KN row); for a KJ-added entry, the entry's song text. If there's no expected
     song, skip.
   - `youtube_title`/`channel`: from `media.download_video`'s phase-1 `extract_info` for fresh downloads, and from
-    the stored `media_library` columns (below) for reused files. The backfill is therefore required, not optional.
+    the stored `media_library` columns (below) for reused files. 
 - If tags come back, stamp a new rotation-entry field **`version_warning`** (TEXT, JSON:
   `{kinds, phrases, youtube_title, channel, video_id}`). It must be a new column: `playability_warning` is
   overwritten by the tier-2 render check. Clear it whenever the entry's file changes (relink, Try Another, cross-
   source fallback) and recompute if the new file is also a YouTube download.
 - Log one INFO line per flag (not ERROR; this is KJ information, not an alert).
-- Store `youtube_title` and `youtube_channel` explicitly on the `media_library` row (new nullable columns,
-  written for new YouTube downloads; backfill from `raw_original_name` for existing rows), so the original title
-  survives the tidy-up rename for anything else that wants it.
+- The original YouTube title is already stored: `media_library.raw_original_name` is `<id>__<channel>__<title>.<ext>`
+  for every YouTube download (written before the tidy-up rename). Parse it rather than adding columns (decided at
+  planning time; no backfill needed).
 
 KJ UI (`static/app.js`, `templates/index.html`, `style.css`)
 - Rotation row: a ⚠ chip next to the existing playability ⚠, labelled by the first kind ("Parody?",
@@ -191,7 +191,7 @@ FTS/trigram indexes, `song_identify` scoring, `priority_rank`, `NORMALIZER_VERSI
 - PR 1: worker tests (flag stamped / not stamped / cleared on relink / KJ-added entry / no expected song),
   migration test for the new columns, rotation API returns `version_warning`, a Playwright/DOM check of the chip.
 - PR 1 also: the reuse paths (approve with an already-downloaded file, rotation download route, `link_file`)
-  stamp the warning from stored titles; the backfill migration fills `youtube_title` from `raw_original_name`.
+  stamp the warning from stored titles.
 - PR 2: `annotate_versions` fields; v1 OpenAPI contract + strict harness updated for the new fields; `_group_relevance` ordering cases (plain query → regular first; "short" query
   → variant first; no regular version → variant shown); a regression check that every existing search/grouping
   test and `scripts/song_id_eval.py` results are unchanged; i18n completeness.
