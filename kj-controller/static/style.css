@@ -2657,6 +2657,56 @@ body.col-resizing {
     cursor: pointer;
     font-size: 0.95em;
 }
+.rotation-version-warning {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid #f59e0b;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    font-size: 0.8em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#np-version-warning { margin-left: 4px; }
+.version-warning-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #f59e0b;
+    background: #1f1f2e;
+    color: #f3f4f6;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.version-warning-panel.hidden { display: none; }
+.version-warning-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #fbbf24;
+}
+.version-warning-panel p { margin: 8px 0 10px; line-height: 1.35; }
+.version-warning-close {
+    background: none;
+    border: none;
+    color: #d1d5db;
+    font-size: 1.3em;
+    cursor: pointer;
+}
+.version-warning-pick {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #f59e0b;
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+    cursor: pointer;
+}
 .playability-toast {
     position: fixed;
     left: 50%;
@@ -5229,6 +5279,7 @@ body.simple-mode .night-log-launcher { display: none; }
         overflow-wrap: anywhere;
     }
     .rotation-playability-warning { order: 11; }
+    .rotation-version-warning { order: 11; }
     .rotation-actions {
         flex-basis: 100%;
         min-width: 0;            /* else it can't shrink below its content */
