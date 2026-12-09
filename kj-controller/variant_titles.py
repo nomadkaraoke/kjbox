@@ -189,6 +189,23 @@ def _expected_kinds(exp):
     return kinds
 
 
+def base_title(title):
+    """``title`` with its variant qualifiers removed ("X (Short Version)" → "X",
+    "A Bar Song - Parody" → "A Bar Song"). Qualifiers that aren't variants
+    stay. For ordering/folding only — never a grouping or persisted key."""
+    if not title:
+        return title or ""
+    s = title.strip()
+    for m in reversed(list(_BRACKET_RE.finditer(s))):
+        if m.start() > 0 and _tags_in(fold(m.group(1)), duet=True):
+            s = s[:m.start()] + s[m.end():]
+    if " - " in s:
+        head, tail = s.rsplit(" - ", 1)
+        if "(" not in tail and "[" not in tail and _tags_in(fold(tail), duet=True):
+            s = head
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def contradiction(youtube_title, expected_text, *, ignore_text=""):
     """Tags the YouTube title has whose kind the expected song text lacks.
     Phrases that occur in ``ignore_text`` (brand, channel) never count."""

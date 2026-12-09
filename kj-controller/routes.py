@@ -28,6 +28,7 @@ import local_grouping
 import text_normalize
 from text_normalize import normalize as _normalize_text, tokens as _tokens, group_key as _group_key, \
     result_group_key as _result_group_key
+import variant_titles
 import version_priority
 import sing_resolve
 import youtube_breaker
@@ -549,7 +550,10 @@ def _group_search_results(local_results, kn_results, query=None,
             ]
             g["version_count"] = len(versions)
         # Playable versions first, then (KN panel only) disc-only info rows.
+        # Variants (a Simlish download filed under the plain song) never lead:
+        # they sort after the regular versions; priority_rank is unchanged.
         versions.sort(key=lambda v: (not _version_is_playable(v),
+                                     bool(v.get("variant")),
                                      v.get("priority_rank", 9999)))
         # Locals win display-name arbitration, but which local was inserted
         # first is just catalog order — so name the song after the BEST local
@@ -558,6 +562,11 @@ def _group_search_results(local_results, kn_results, query=None,
         if best_local and (best_local.get("artist") or best_local.get("title")):
             g["artist"] = best_local.get("artist") or g["artist"]
             g["title"] = best_local.get("title") or g["title"]
+        # Additive variant fields (ordering/badges only — never a group key).
+        kinds = {v.get("variant") for v in versions}
+        g["variant"] = kinds.pop() if len(kinds) == 1 else None
+        g["base_title_key"] = _normalize_song_key(
+            g.get("artist"), variant_titles.base_title(g.get("title")))
         out.append(g)
 
     if query:
@@ -5698,6 +5707,14 @@ def _fold_community_into_local(local_results, kn_results):
         kn_results[:] = kept_songs
 
 
+def _youtube_title_of(ml_row):
+    """Original YouTube title from a media_library row, or None."""
+    if not ml_row or ml_row.get("source") != "youtube":
+        return None
+    parsed = variant_titles.parse_youtube_raw_name(ml_row.get("raw_original_name"))
+    return parsed[2] if parsed else None
+
+
 def _build_local_media_row(app, path, entry):
     """Build a flat search-result row for a downloaded media-index file.
 
@@ -5740,6 +5757,9 @@ def _build_local_media_row(app, path, entry):
         "artist": artist,
         "title": title or strip_media_id_token(
             os.path.splitext(fname)[0]),
+        # Original YouTube title of a download (the tidy-up rename may have
+        # dropped "(Simlish version)"); read by the variant labels.
+        "youtube_title": _youtube_title_of(ml_row),
         "disc_id": disc_id,
         "format": os.path.splitext(fname)[1].lstrip('.'),
         "duration": entry.get("duration"),
