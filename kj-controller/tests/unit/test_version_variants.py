@@ -108,3 +108,24 @@ def test_variant_version_sorts_after_regular_in_same_group():
     assert g["versions"][0]["local"]["path"] == "/x/regular.mp4"
     assert g["versions"][-1]["variant"] == "parody"
     assert g["variant"] is None
+
+
+def test_kj_pick_auto_pick_never_prefers_a_variant():
+    """Final review C1: one-tap Request / auto-approve re-rank the snapshot.
+    A community-folded Simlish local (rank 1000) must not beat the regular KN
+    community track (rank 1006)."""
+    from routes import _ranked_version_indices
+    regular = _kn("Last Friday Night", brand="BLODGE2")
+    simlish = _local("Last Friday Night (T.G.I.F.)",
+                     youtube_title="Katy Perry - Last Friday Night (VR Karaoke Simlish version from Sims 4)")
+    simlish["local"]["is_community"] = True
+    order = _ranked_version_indices([regular, simlish], {})
+    assert order == [0, 1]
+
+
+def test_kj_pick_all_variants_keeps_rank_order():
+    from routes import _ranked_version_indices
+    a = _kn("Song (Short Version)", brand="ZZZ")
+    b = _kn("Song (Short Version)", brand="CC")
+    order = _ranked_version_indices([a, b], {})
+    assert order == [1, 0]   # CC (stated community) ranks first; both variants

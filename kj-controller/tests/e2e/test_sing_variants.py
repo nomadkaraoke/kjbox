@@ -22,7 +22,7 @@ def _song(title, variant=None, base="katy perry|||last friday night", n=1, vid="
                 for i in range(n)]
     return {"key": f"katy perry|||{title.lower()}", "artist": "Katy Perry", "title": title,
             "version_count": n, "in_library": False, "versions": versions,
-            "variant": variant, "base_title_key": base}
+            "variant": variant, "base_title_key": base, "foldable": bool(variant)}
 
 
 PLAIN = _song("Last Friday Night", n=2)
@@ -80,3 +80,12 @@ def test_version_card_shows_variant_badge(page, live_server, live_token):
     row = page.locator(".result-row")
     row.locator(".sing-versions-toggle").click()
     expect(row.locator('.sing-version-card [data-testid="version-variant"]')).to_have_text("🎭 Parody")
+
+
+def test_variant_not_marked_foldable_stays_a_row(page, live_server, live_token):
+    """The server leaves a variant the query names ("…short") unmoved and not
+    foldable: it must stay a visible, labelled row."""
+    short = dict(SHORT, foldable=False)
+    _search(page, live_server, live_token, [PLAIN, short], query="last friday night short")
+    expect(page.locator(".result-row")).to_have_count(2)
+    expect(page.locator('[data-testid="also-variants"]')).to_have_count(0)

@@ -594,6 +594,8 @@ def _variants_after_regular(groups, query):
             kept.append(g)
     if not movable:
         return groups
+    for m in movable:
+        m["foldable"] = True   # the singer page may fold it under its regular song
     out, placed = [], set()
     for g in kept:
         out.append(g)
@@ -6562,7 +6564,12 @@ def _ranked_version_indices(versions, cfg):
 
     def rank_of(i):
         r = versions[i].get("priority_rank")
-        return r if isinstance(r, (int, float)) else 9999
+        # A variant (short cut, parody, live…) is never the auto-pick while a
+        # regular version exists: a Simlish download filed under the plain
+        # song must not be what one-tap Request / auto-approve plays.
+        # priority_rank itself is unchanged.
+        return (bool(versions[i].get("variant")),
+                r if isinstance(r, (int, float)) else 9999)
 
     return sorted(range(len(versions)), key=rank_of)
 

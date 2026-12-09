@@ -4368,7 +4368,7 @@ const KJ_VARIANT_LABELS = {
 };
 
 function kjVariantBadge(kind) {
-    if (!kind || !KJ_VARIANT_LABELS[kind]) return null;
+    if (!kind || !Object.hasOwn(KJ_VARIANT_LABELS, kind)) return null;
     const badge = document.createElement('span');
     badge.className = 'kj-variant-badge';
     badge.textContent = KJ_VARIANT_LABELS[kind];
@@ -4376,7 +4376,7 @@ function kjVariantBadge(kind) {
 }
 
 function kjVariantBadgeHtml(kind) {
-    return KJ_VARIANT_LABELS[kind]
+    return (kind && Object.hasOwn(KJ_VARIANT_LABELS, kind))
         ? ` <span class="kj-variant-badge">${escapeHtml(KJ_VARIANT_LABELS[kind])}</span>` : '';
 }
 
@@ -11592,7 +11592,9 @@ const SingRequests = (() => {
                     ? (typeof v.priority_rank === 'number' ? v.priority_rank : 9999)
                     : versionBucketLegacy(v),
             }))
-            .sort((a, b) => a.rank - b.rank);
+            // A variant (parody, short cut…) is never ⭐ BEST while a regular
+            // version exists — same rule as the server's auto-pick.
+            .sort((a, b) => (Boolean(a.v.variant) - Boolean(b.v.variant)) || (a.rank - b.rank));
 
         const container = document.createElement('div');
         container.className = 'pr-picker';

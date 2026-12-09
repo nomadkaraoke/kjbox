@@ -3267,7 +3267,9 @@ function renderSearch() {
       let regular = null;
       for (const g of list) {
         if (!g.variant) { regular = g; visible.push(g); continue; }
-        if (regular && g.base_title_key && g.base_title_key === regular.base_title_key
+        // Only variants the server moved under their regular song (it never
+        // moves one the singer's query names, e.g. "creep live").
+        if (g.foldable && regular && g.base_title_key && g.base_title_key === regular.base_title_key
             && !unfoldedVariants.has(g.key)) {
           if (!folds.has(regular.key)) folds.set(regular.key, []);
           folds.get(regular.key).push(g);

@@ -93,3 +93,27 @@ def test_variant_inserted_once_when_two_regular_groups_share_base():
     out = [g["title"] for g in _variants_after_regular(groups, "a")]
     assert out.count("A (Short Version)") == 1
     assert out == ["A", "A (Short Version)", "A [HM]"]
+
+
+def _foldable_titles(groups):
+    return [g["title"] for g in groups if g.get("foldable")]
+
+
+def test_moved_variants_are_marked_foldable():
+    kn = [
+        _song(KP, "Last Friday Night (Short Version)", 5, "s"),
+        _song(KP, "Last Friday Night", 1, "p"),
+    ]
+    out = _group_search_results([], kn, query="last friday")
+    assert _foldable_titles(out) == ["Last Friday Night (Short Version)"]
+
+
+def test_variant_named_in_query_is_not_foldable_even_when_after_regular():
+    # Final review I2: realistic counts put the regular first anyway; the
+    # singer asked for "live", so it must stay a visible row.
+    kn = [
+        _song("Radiohead", "Creep", 6, "r"),
+        _song("Radiohead", "Creep (Live)", 1, "l"),
+    ]
+    out = _group_search_results([], kn, query="creep live")
+    assert _foldable_titles(out) == []
