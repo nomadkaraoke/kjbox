@@ -62,8 +62,9 @@ _RULES = {
                       r"outdated(?! lyrics)", r"unlisted"),
 }
 
-# A plain "(Duet)"/"(Duet Version)" labels a catalogue version, and cancels on
-# the expected side, but a YouTube title calling a duet a duet is not news.
+# A plain "(Duet)"/"(Duet Version)" is still the whole song for two singers,
+# not a variant: it never labels a version, but on the expected side it
+# cancels a YouTube "duet" mention.
 _DUET = _rx(r"duet(?: version)?")
 
 # "<X> cover": a style cover always counts; a named-artist cover only when the
@@ -159,9 +160,9 @@ def variant_tags(text, *, segment="all"):
     if segment == "qualifiers":
         tags = []
         for seg in _qualifier_segments(text):
-            tags += _tags_in(fold(seg), duet=True)
+            tags += _tags_in(fold(seg))
         return tags
-    return _tags_in(fold(text), duet=True)
+    return _tags_in(fold(text))
 
 
 # Expected-side cancellation is deliberately loose: the KJ may type free text
@@ -204,11 +205,11 @@ def base_title(title):
         return title or ""
     s = title.strip()
     for m in reversed(list(_BRACKET_RE.finditer(s))):
-        if m.start() > 0 and _tags_in(fold(m.group(1)), duet=True):
+        if m.start() > 0 and _tags_in(fold(m.group(1))):
             s = s[:m.start()] + s[m.end():]
     if " - " in s:
         head, tail = s.rsplit(" - ", 1)
-        if "(" not in tail and "[" not in tail and _tags_in(fold(tail), duet=True):
+        if "(" not in tail and "[" not in tail and _tags_in(fold(tail)):
             s = head
     return re.sub(r"\s+", " ", s).strip()
 
