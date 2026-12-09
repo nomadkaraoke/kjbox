@@ -117,3 +117,23 @@ def test_variant_named_in_query_is_not_foldable_even_when_after_regular():
     ]
     out = _group_search_results([], kn, query="creep live")
     assert _foldable_titles(out) == []
+
+
+def test_file_quality_tag_does_not_block_matching_regular():
+    """CodeRabbit: the regular local 'Creep [HM]' must still be the sibling."""
+    def loc(title, n):
+        return {"path": f"/m/{title}-{n}.mp4", "filename": f"Radiohead - {title}.mp4",
+                "artist": "Radiohead", "title": title, "format": "mp4"}
+    locals_ = [loc("Creep [HM]", 1), loc("Creep (Short Version)", 1), loc("Creep (Short Version)", 2)]
+    out = _group_search_results(locals_, [], query="cre")
+    assert [g["title"] for g in out][0].startswith("Creep [HM]")
+    assert out[1].get("foldable") is True
+
+
+def test_any_variant_tag_named_in_query_keeps_it_unfolded():
+    kn = [
+        _song("Acoustic Alchemy", "The Beautiful Game", 3, "g"),
+        _song("Acoustic Alchemy", "The Beautiful Game (Live Acoustic)", 1, "h"),
+    ]
+    out = _group_search_results([], kn, query="the beautiful game acoustic")
+    assert not any(g.get("foldable") for g in out)

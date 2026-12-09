@@ -4363,7 +4363,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // singer page labels them. Server fields: group/version .variant.
 const KJ_VARIANT_LABELS = {
     parody: '🎭 Parody', short: '✂️ Short version', long: '⏱ Extended', live: '🎤 Live',
-    acoustic: '🪕 Acoustic', cover: '🎸 Cover', remix: '🔀 Remix', partial: '👥 Part only',
+    acoustic: '🪕 Acoustic', cover: '🎸 Cover', remix: '🔀 Remix', partial: '👥 One vocal part',
     key: '🎚 Key changed', lyrics: '📝 Lyrics may be off', superseded: '♻️ Older upload',
 };
 

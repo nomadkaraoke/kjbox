@@ -3109,6 +3109,30 @@
           "base_title_key": {
             "type": "string",
             "description": "Normalized artist + title without variant qualifiers; equal for a song and its variants. Ordering/folding only, never an identity key."
+          },
+          "foldable": {
+            "type": "boolean",
+            "description": "Present (true) on a variant song the server placed right after its regular song (same base_title_key) for a query that does not name the variant. Clients may fold it under the regular song (web: \"Also: ✂️ Short version\"). Absent when the singer's query asks for the variant (\"creep live\"): show it as its own row."
+          },
+          "variant_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "parody",
+                "short",
+                "long",
+                "live",
+                "acoustic",
+                "cover",
+                "remix",
+                "partial",
+                "key",
+                "lyrics",
+                "superseded"
+              ]
+            },
+            "description": "Every variant kind found on this song's versions."
           }
         },
         "additionalProperties": true

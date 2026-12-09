@@ -565,8 +565,12 @@ def _group_search_results(local_results, kn_results, query=None,
         # Additive variant fields (ordering/badges only — never a group key).
         kinds = {v.get("variant") for v in versions}
         g["variant"] = kinds.pop() if len(kinds) == 1 else None
-        g["base_title_key"] = _normalize_song_key(
+        # Same key space as grouping (file-quality tags like [HM] dropped), on
+        # the variant-stripped title — so "Creep [HM]" and "Creep (Short
+        # Version)" share a base. Ordering/folding only, never a group key.
+        g["base_title_key"] = _result_group_key(
             g.get("artist"), variant_titles.base_title(g.get("title")))
+        g["variant_kinds"] = sorted({k for v in versions for k in (v.get("variant_tags") or [])})
         out.append(g)
 
     if query:
@@ -587,8 +591,9 @@ def _variants_after_regular(groups, query):
     regular_keys = {g.get("base_title_key") for g in groups if not g.get("variant")}
     movable, kept = [], []
     for g in groups:
+        kinds = set(g.get("variant_kinds") or ()) | {g["variant"]} if g.get("variant") else set()
         if (g.get("variant") and g.get("base_title_key") in regular_keys
-                and not variant_titles.mentions_kind(query, g["variant"])):
+                and not any(variant_titles.mentions_kind(query, k) for k in kinds)):
             movable.append(g)
         else:
             kept.append(g)
