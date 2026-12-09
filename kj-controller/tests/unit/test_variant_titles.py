@@ -97,3 +97,46 @@ def test_primary_kind_order():
 def test_kinds_are_the_spec_list():
     assert vt.KINDS == ("parody", "short", "long", "live", "acoustic", "cover",
                         "remix", "partial", "key", "lyrics", "superseded")
+
+
+# --- Final-review fixes (2026-12-08) -----------------------------------------
+# Production reads the download name, where utils.sanitize_filename_part turned
+# | : / * ? " < > into "_" — the classifier must still see those separators.
+
+@pytest.mark.parametrize("stored, kind", [
+    ("SIMLISH_ Last Friday Night - Katy Perry karaoke", "parody"),
+    ("Last Friday Night (Karaoke) _ Live", "live"),
+    ("Last Friday Night (Karaoke) _Shortened_", "short"),
+    ("Last Friday Night Short_Edit", "short"),
+])
+def test_sanitized_titles_still_classified(stored, kind):
+    tags = vt.contradiction(stored, "Katy Perry - Last Friday Night")
+    assert kind in {t.kind for t in tags}
+
+
+def test_in_the_style_of_same_artist_is_not_a_cover():
+    yt = "Toxic in the Style of Britney Spears karaoke video with lyrics (no lead vocal)"
+    assert vt.contradiction(yt, "Britney Spears - Toxic") == []
+
+
+def test_in_the_style_of_other_artist_is_a_cover():
+    yt = "Anthony Vincent - Get Low (In the Style of Slipknot) (Custom Karaoke Video)"
+    assert [t.kind for t in vt.contradiction(yt, "Anthony Vincent - Get Low")] == ["cover"]
+
+
+@pytest.mark.parametrize("yt", [
+    "Some Song (Lead Vocal Removed)",
+    "Some Song - Karaoke (no lead vocals)",
+    "Some Song (without lead vocal)",
+])
+def test_lead_vocal_boilerplate_is_not_partial(yt):
+    assert vt.contradiction(yt, "Some Band - Some Song") == []
+
+
+@pytest.mark.parametrize("yt, typed", [
+    ("Oasis - Live Forever (Karaoke Version)", "Oasis Live Forever"),
+    ("Wings - Live and Let Die (Karaoke)", "Paul McCartney Live and Let Die"),
+    ("Randy Newman - Short People (Karaoke)", "short people randy newman"),
+])
+def test_free_text_expected_cancels(yt, typed):
+    assert vt.contradiction(yt, typed) == []

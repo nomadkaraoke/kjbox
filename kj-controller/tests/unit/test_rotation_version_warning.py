@@ -166,3 +166,15 @@ def test_migration_adds_column(tmp_path):
     cols = {r[1] for r in sqlite3.connect(db).execute("PRAGMA table_info(rotation_entries)")}
     assert "version_warning" in cols
     assert m.get_rotation() == []
+
+
+def test_add_entry_with_file_path_sets_warning(mgr):
+    """Library pick of an already-downloaded YouTube file (/rotation/add with
+    file_path, approving a source_type=local request) never calls link_file."""
+    e = mgr.add_entry("Ana", "Last Friday Night - Katy Perry", file_path=SIMLISH_PATH)
+    assert _warning(mgr, e["id"])["kind"] == "parody"
+
+
+def test_add_entry_without_file_path_no_warning(mgr):
+    e = mgr.add_entry("Ana", "Last Friday Night - Katy Perry")
+    assert _warning(mgr, e["id"]) is None

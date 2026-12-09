@@ -904,6 +904,14 @@ class RotationStore:
         conn.commit()
         return self.get_entry(entry_id)
 
+    def set_version_warning(self, entry_id, warning):
+        """Stamp (or clear) ``version_warning`` without bumping ``updated_at``."""
+        conn = self._get_conn()
+        conn.execute("UPDATE rotation_entries SET version_warning = ? WHERE id = ?",
+                     (warning, entry_id))
+        conn.commit()
+        return self.get_entry(entry_id)
+
     def get_entry_by_download_id(self, download_id):
         """Find a rotation entry by its download queue correlation ID."""
         conn = self._get_conn()

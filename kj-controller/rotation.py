@@ -107,6 +107,12 @@ class RotationManager:
             duration = self._lookup_duration(file_path)
         self._before_mutation(f"Add {singer}" if singer else "Add singer")
         result = self.store.add_entry(singer, song_artist, notes, file_path=file_path, duration=duration, singers=singers)
+        if file_path and result:
+            # A library pick of an already-downloaded YouTube file never goes
+            # through link_file — check it here too.
+            warning = self._version_warning_for(file_path, song_artist, result.get("id"))
+            if warning:
+                result = self.store.set_version_warning(result["id"], warning)
         self._after_mutation()
         return result
 

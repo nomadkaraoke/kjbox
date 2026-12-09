@@ -49,7 +49,8 @@ _RULES = {
     "remix": _rx(r"remix", r"mix", r"mash-?up", r"medley", r"megamix", r"nightcore",
                  r"sped up", r"slowed(?: \+ reverb)?", r"8[- ]?bit"),
     "partial": _rx(r"for (?:males|females|men|women|male|female)",
-                   r"(?:male|female|fem|lead) (?:part|parts|lead|solo|vocal)s?(?: only)?",
+                   r"(?:male|female|fem) (?:part|parts|lead|solo|vocal)s?(?: only)?",
+                   r"lead (?:part|parts|vocals?) only",
                    r"solo (?:male|female)", r"solo version", r"part only",
                    r"sing (?:as|all parts|fem lead|male lead|female lead)",
                    r"(?:some )?vocals left(?: on)?", r"duet-ish"),
@@ -68,7 +69,10 @@ _DUET = _rx(r"duet(?: version)?")
 # "<X> cover": a style cover always counts; a named-artist cover only when the
 # expected song credits that artist (otherwise KN already credits the coverer).
 _COVER_RE = re.compile(r"((?:[\w'.&]+ ){0,3}[\w'.&]+) cover(?![\w])")
-_STYLE_OF_RE = re.compile(r"(?<![\w])in the style of(?![\w])|(?<![\w])style cover(?![\w])")
+_STYLE_OF_RE = re.compile(r"(?<![\w])in the style of((?: [\w'.&]+){1,4})|(?<![\w])style cover(?![\w])")
+# Words after "in the style of" that are boilerplate, not the artist.
+_STYLE_OF_STOP = {"karaoke", "video", "with", "lyrics", "lyric", "instrumental", "version",
+                  "custom", "no", "lead", "vocal", "vocals", "hd", "and", "by"}
 _STYLE_VERSION_RE = re.compile(
     r"(?<![\w])(?:rock|metal|punk|reggae|bluegrass|jazz|country|norteno|banda|mariachi|"
     r"cumbia|ska|swing|orchestral|lofi|lo-fi|funk|synthwave) (?:version|arrangement)(?![\w])")
@@ -91,6 +95,9 @@ def fold(text):
     s = s.lower().replace("’", "'").replace("‘", "'")
     s = re.sub(r"([+-])\s+(\d)", r"\1\2", s)
     s = re.sub(r"(?<![\w])(?:karaoke|instrumental) cover(?![\w])", "karaoke", s)
+    # Download names went through utils.sanitize_filename_part, which turns
+    # | : / * ? " < > into "_" — read it back as a separator.
+    s = s.replace("_", " | ")
     return s
 
 
@@ -99,6 +106,13 @@ def _cover_tags(text, expected_folded=None):
     mode (any cover label counts)."""
     out = []
     for m in _STYLE_OF_RE.finditer(text):
+        named = [w for w in (m.group(1) or "").split() if w not in _STYLE_OF_STOP]
+        # "Toxic in the Style of Britney Spears" is ordinary karaoke wording
+        # for the regular song; only a different artist makes it a cover.
+        if named and expected_folded is not None:
+            exp_words = set(re.findall(r"[\w'.&]+", expected_folded))
+            if all(w in exp_words for w in named):
+                continue
         out.append(m.group(0))
     for m in _STYLE_VERSION_RE.finditer(text):
         out.append(m.group(0))
@@ -150,6 +164,31 @@ def variant_tags(text, *, segment="all"):
     return _tags_in(fold(text), duet=True)
 
 
+# Expected-side cancellation is deliberately loose: the KJ may type free text
+# ("Oasis Live Forever"), so any whole-word mention of a kind's keyword means
+# the request already "asked for" that word. Costs only rare false negatives.
+_LOOSE_KEYWORDS = {
+    "parody": r"parody|simlish|misheard",
+    "short": r"short|shortened|edit|edited|trimmed",
+    "long": r"extended|long|full",
+    "live": r"live|unplugged|vivo",
+    "acoustic": r"acoustic|acustico|piano|stripped",
+    "cover": r"cover|style",
+    "remix": r"remix|mix|mashup|medley",
+    "partial": r"duet|solo|part|male|female",
+    "key": r"key|pitch",
+    "lyrics": r"lyrics",
+    "superseded": r"old|outdated|update",
+}
+_LOOSE_RES = {k: re.compile(r"(?<![\w])(?:" + v + r")(?![\w])") for k, v in _LOOSE_KEYWORDS.items()}
+
+
+def _expected_kinds(exp):
+    kinds = {t.kind for t in _tags_in(exp, duet=True)}
+    kinds |= {k for k, rx in _LOOSE_RES.items() if rx.search(exp)}
+    return kinds
+
+
 def contradiction(youtube_title, expected_text, *, ignore_text=""):
     """Tags the YouTube title has whose kind the expected song text lacks.
     Phrases that occur in ``ignore_text`` (brand, channel) never count."""
@@ -158,7 +197,7 @@ def contradiction(youtube_title, expected_text, *, ignore_text=""):
         return []
     exp = fold(expected_text)
     ign = fold(ignore_text)
-    expected_kinds = {t.kind for t in _tags_in(exp, duet=True)}
+    expected_kinds = _expected_kinds(exp)
     out = []
     for t in _tags_in(yt, expected_folded=exp):
         if t.kind in expected_kinds:
