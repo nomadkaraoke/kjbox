@@ -147,7 +147,8 @@
     "similarMore": "Prikaži još {count}",
     "makeBarText": "Ne vidiš svoju pjesmu?",
     "makeBarCta": "Generiraj je",
-    "otherOptions": "Ostale mogućnosti: YouTube poveznica ili opis pjesme"
+    "otherOptions": "Ostale mogućnosti: YouTube poveznica ili opis pjesme",
+    "alsoVariants": "Također:"
   },
   "versions": {
     "sectionLibrary": "U našoj biblioteci",
@@ -241,7 +242,20 @@
       "loadFailed": "Ne mogu učitati detalje datoteke."
     },
     "previewTitle": "Pregled",
-    "previewFailed": "Ne mogu učitati player za pregled — provjeri vezu i pokušaj ponovno."
+    "previewFailed": "Ne mogu učitati player za pregled — provjeri vezu i pokušaj ponovno.",
+    "variant": {
+      "parody": "🎭 Parodija",
+      "short": "✂️ Kraća verzija",
+      "long": "⏱ Produžena verzija",
+      "live": "🎤 Uživo",
+      "acoustic": "🪕 Akustično",
+      "cover": "🎸 Obrada",
+      "remix": "🔀 Remiks",
+      "partial": "👥 Jedna vokalna dionica",
+      "key": "🎚 Promijenjen tonalitet",
+      "lyrics": "📝 Tekst možda nije točan",
+      "superseded": "♻️ Starija verzija"
+    }
   },
   "empty": {
     "simpleTitle": "Nemamo tu pjesmu.",

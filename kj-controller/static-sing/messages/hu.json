@@ -147,7 +147,8 @@
     "similarMore": "Még {count} megjelenítése",
     "makeBarText": "Nem találod a dalodat?",
     "makeBarCta": "Generáld le",
-    "otherOptions": "Egyéb lehetőségek: YouTube-link, vagy írd le a dalt"
+    "otherOptions": "Egyéb lehetőségek: YouTube-link, vagy írd le a dalt",
+    "alsoVariants": "További változatok:"
   },
   "versions": {
     "sectionLibrary": "A könyvtárunkban",
@@ -241,7 +242,20 @@
       "loadFailed": "Nem sikerült betölteni a fájl adatait."
     },
     "previewTitle": "Előnézet",
-    "previewFailed": "Nem sikerült betölteni az előnézeti lejátszót — ellenőrizd a kapcsolatot, és próbáld újra."
+    "previewFailed": "Nem sikerült betölteni az előnézeti lejátszót — ellenőrizd a kapcsolatot, és próbáld újra.",
+    "variant": {
+      "parody": "🎭 Paródia",
+      "short": "✂️ Rövidített verzió",
+      "long": "⏱ Hosszított",
+      "live": "🎤 Élő",
+      "acoustic": "🪕 Akusztikus",
+      "cover": "🎸 Feldolgozás",
+      "remix": "🔀 Remix",
+      "partial": "👥 Egy éneksáv",
+      "key": "🎚 Más hangnem",
+      "lyrics": "📝 A szöveg pontatlan lehet",
+      "superseded": "♻️ Régebbi feltöltés"
+    }
   },
   "empty": {
     "simpleTitle": "Ez a dal nincs meg nekünk.",

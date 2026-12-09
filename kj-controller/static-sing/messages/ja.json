@@ -147,7 +147,8 @@
     "similarMore": "他{count}件を表示",
     "makeBarText": "歌いたい曲が見つかりませんか？",
     "makeBarCta": "曲を作成する",
-    "otherOptions": "その他の方法：YouTubeリンク、または曲の情報を入力"
+    "otherOptions": "その他の方法：YouTubeリンク、または曲の情報を入力",
+    "alsoVariants": "別バージョン："
   },
   "versions": {
     "sectionLibrary": "ライブラリ内",
@@ -241,7 +242,20 @@
       "loadFailed": "ファイルの詳細を読み込めませんでした。"
     },
     "previewTitle": "プレビュー",
-    "previewFailed": "プレビュープレーヤーを読み込めませんでした — 接続を確認してもう一度お試しください。"
+    "previewFailed": "プレビュープレーヤーを読み込めませんでした — 接続を確認してもう一度お試しください。",
+    "variant": {
+      "parody": "🎭 パロディ",
+      "short": "✂️ ショートバージョン",
+      "long": "⏱ ロングバージョン",
+      "live": "🎤 ライブ",
+      "acoustic": "🪕 アコースティック",
+      "cover": "🎸 カバー",
+      "remix": "🔀 リミックス",
+      "partial": "👥 ボーカルパート片方のみ",
+      "key": "🎚 キー変更あり",
+      "lyrics": "📝 歌詞にズレがあるかも",
+      "superseded": "♻️ 旧バージョン"
+    }
   },
   "empty": {
     "simpleTitle": "その曲はありません。",

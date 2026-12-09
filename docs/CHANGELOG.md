@@ -2,6 +2,25 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-08 - Variant versions labelled for singers; regular version first (v0.156.0)
+
+PR 2 of the variant design (`docs/superpowers/specs/2026-12-08-variant-versions-design.md`), after the
+Simlish-parody night. Andrew: variants (short versions, parodies, covers, live…) must stay choosable but be
+"clearly labeled and hard to accidentally choose for singers who don't know any better".
+- Every search version gets additive `variant` / `variant_tags` (from its own title's bracket/" - " qualifier;
+  a local YouTube download also from its stored original YouTube title). Groups get `variant` and
+  `base_title_key` (title without variant qualifiers). No change to normalisation, grouping keys, indexes,
+  song identification or `priority_rank`. 4.4% of the 233k catalogue titles get a label; a plain "(Duet)"
+  does not (it's the whole song for two singers).
+- Plain searches: a variant song sits right after its regular song (`_variants_after_regular`); a query that
+  names the variant ("last friday night short") keeps today's order. Inside a group, variant versions sort
+  after regular ones, so a Simlish download filed under the plain song is never the default.
+- Singer page: badge on variant rows/version cards ("✂️ Short version", "🎭 Parody", "🎤 Live", …); a variant
+  right after its regular song folds into an "Also: ✂️ Short version · 🎭 Parody" line, one tap shows its row.
+  33 locales.
+- KJ: same badges in the Karaoke Nerds panel and on request-approval version cards.
+- App v1 contract documents the new fields (additive; the app's own badge UI is a nomad-mobile follow-up).
+
 ## 2026-12-08 - KJ ⚠ when a YouTube version's own title says it's a parody/short/live… (v0.155.0)
 
 Follow-up to 2026-11-19: Tim & Nate requested "Katy Perry – Last Friday Night", were auto-approved with a

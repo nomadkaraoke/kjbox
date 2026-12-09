@@ -147,7 +147,8 @@
     "similarMore": "Arată încă {count}",
     "makeBarText": "Nu-ți găsești piesa?",
     "makeBarCta": "Genereaz-o",
-    "otherOptions": "Alte opțiuni: un link de YouTube sau descrie piesa"
+    "otherOptions": "Alte opțiuni: un link de YouTube sau descrie piesa",
+    "alsoVariants": "Alte variante:"
   },
   "versions": {
     "sectionLibrary": "În biblioteca noastră",
@@ -241,7 +242,20 @@
       "loadFailed": "Nu s-au putut încărca detaliile fișierului."
     },
     "previewTitle": "Previzualizare",
-    "previewFailed": "Nu s-a putut încărca player-ul de previzualizare — verifică-ți conexiunea și încearcă din nou."
+    "previewFailed": "Nu s-a putut încărca player-ul de previzualizare — verifică-ți conexiunea și încearcă din nou.",
+    "variant": {
+      "parody": "🎭 Parodie",
+      "short": "✂️ Versiune scurtă",
+      "long": "⏱ Versiune lungă",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Acustic",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 O singură linie vocală",
+      "key": "🎚 Tonalitate schimbată",
+      "lyrics": "📝 Versurile pot avea greșeli",
+      "superseded": "♻️ Versiune mai veche"
+    }
   },
   "empty": {
     "simpleTitle": "Nu o avem pe asta.",

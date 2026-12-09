@@ -147,7 +147,8 @@
     "similarMore": "Visa {count} till",
     "makeBarText": "Hittar du inte din låt?",
     "makeBarCta": "Skapa den",
-    "otherOptions": "Andra alternativ: en YouTube-länk eller beskriv låten"
+    "otherOptions": "Andra alternativ: en YouTube-länk eller beskriv låten",
+    "alsoVariants": "Även:"
   },
   "versions": {
     "sectionLibrary": "I vårt bibliotek",
@@ -241,7 +242,20 @@
       "loadFailed": "Kunde inte ladda filinformation."
     },
     "previewTitle": "Förhandsgranska",
-    "previewFailed": "Kunde inte ladda förhandsgranskningen — kolla din uppkoppling och försök igen."
+    "previewFailed": "Kunde inte ladda förhandsgranskningen — kolla din uppkoppling och försök igen.",
+    "variant": {
+      "parody": "🎭 Parodi",
+      "short": "✂️ Kort version",
+      "long": "⏱ Förlängd",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustisk",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 En sångstämma",
+      "key": "🎚 Ändrad tonart",
+      "lyrics": "📝 Texten kan skilja sig",
+      "superseded": "♻️ Äldre uppladdning"
+    }
   },
   "empty": {
     "simpleTitle": "Vi har inte den.",

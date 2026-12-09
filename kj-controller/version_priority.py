@@ -8,6 +8,8 @@ Design spec: docs/archive/2026-05-22-choose-best-version-design.md
 """
 
 import re
+
+import variant_titles
 from typing import Optional, Tuple
 
 # (canonical_code, aliases_including_canonical, display_name)
@@ -424,4 +426,40 @@ def annotate_versions(versions, cfg, *, shape="kj_pick"):
             or (inputs.get("brand_name") or "")
             or display_name_for(inputs.get("brand_code"))
         )
+        _annotate_variant(v, shape)
     return versions
+
+
+def _variant_inputs(version, shape):
+    """(title, artist, youtube_title) a version's variant label is read from.
+    Raw KN tracks (rotation_search_kn) carry no title: their label comes from
+    the song row instead."""
+    if shape == "rotation_search_local":
+        return version.get("title"), version.get("artist"), version.get("youtube_title")
+    if shape in ("rotation_search_kn",):
+        return None, None, None
+    if shape == "rotation_search_divebar":
+        return version.get("title"), version.get("artist"), None
+    src = version.get("source")
+    if src == "local":
+        local = version.get("local") or {}
+        return local.get("title"), local.get("artist"), local.get("youtube_title")
+    if src == "kn":
+        kn = version.get("kn") or {}
+        return kn.get("song_title"), kn.get("song_artist"), None
+    return version.get("title"), version.get("artist"), None
+
+
+def _annotate_variant(version, shape):
+    """Additive ``variant_tags`` (kinds, priority order) and ``variant`` (the
+    primary kind or None). A catalogue title's own qualifier ("(Short
+    Version)") counts; a local YouTube download also counts its original
+    YouTube title, which the tidy-up rename may have dropped. Never feeds
+    ranking or grouping."""
+    title, artist, youtube_title = _variant_inputs(version, shape)
+    kinds = {t.kind for t in variant_titles.variant_tags(title, segment="qualifiers")}
+    if youtube_title:
+        expected = f"{artist or ''} - {title or ''}"
+        kinds |= {t.kind for t in variant_titles.contradiction(youtube_title, expected)}
+    version["variant_tags"] = [k for k in variant_titles.KINDS if k in kinds]
+    version["variant"] = version["variant_tags"][0] if version["variant_tags"] else None

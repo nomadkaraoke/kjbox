@@ -262,7 +262,7 @@
 {"qualifier_title": "Blue Dawn (Short Version)", "want": ["short"]}
 {"qualifier_title": "A Bar Song - Parody", "want": ["parody"]}
 {"qualifier_title": "Butterflies & Hurricanes (With Backing Vocals) (Vonagam Edit)", "want": ["short"]}
-{"qualifier_title": "Torn (Duet)", "want": ["partial"]}
+{"qualifier_title": "Torn (Duet)", "want": []}
 {"youtube_title": "Katy Perry - Last Friday Night (VR Karaoke Simlish version from Sims 4)", "expected": "Katy Perry - Last Friday Night", "ignore": "BLODGE Black Lodge Karaoke", "want": ["parody"]}
 {"youtube_title": "Katy Perry - Last Friday Night (VR Karaoke Simlish version from Sims 4)", "expected": "Katy Perry - Last Friday Night (Simlish Version)", "ignore": "BLODGE Black Lodge Karaoke", "want": []}
 {"youtube_title": "Oasis - Live Forever (Karaoke)", "expected": "Oasis - Live Forever", "ignore": "", "want": []}
@@ -276,3 +276,6 @@
 {"youtube_title": "Placebo - Running Up That Hill [Karaoke] [Kate Bush Cover]", "expected": "Kate Bush - Running Up That Hill", "ignore": "", "want": ["cover"]}
 {"youtube_title": "Some Band - Some Song - Punk Media Karaoke", "expected": "Some Band - Some Song", "ignore": "PMK Punk Media Karaoke", "want": []}
 {"youtube_title": "TWRP - Ladyworld - Lone Wolf Karaoke", "expected": "TWRP - Ladyworld", "ignore": "LONE Lone Wolf Karaoke", "want": []}
+{"qualifier_title": "That's What Friends Are For (Duet)", "want": []}
+{"qualifier_title": "Carnival (Duet Version) (clean)", "want": []}
+{"qualifier_title": "Hey Ma (Male Solo)", "want": ["partial"]}

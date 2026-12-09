@@ -147,7 +147,8 @@
     "similarMore": "Pokaż jeszcze {count}",
     "makeBarText": "Nie widzisz swojej piosenki?",
     "makeBarCta": "Wygeneruj",
-    "otherOptions": "Inne opcje: link z YouTube lub opis piosenki"
+    "otherOptions": "Inne opcje: link z YouTube lub opis piosenki",
+    "alsoVariants": "Również:"
   },
   "versions": {
     "sectionLibrary": "W naszej bibliotece",
@@ -241,7 +242,20 @@
       "loadFailed": "Nie udało się załadować szczegółów pliku."
     },
     "previewTitle": "Podgląd",
-    "previewFailed": "Nie udało się załadować odtwarzacza podglądu — sprawdź połączenie i spróbuj ponownie."
+    "previewFailed": "Nie udało się załadować odtwarzacza podglądu — sprawdź połączenie i spróbuj ponownie.",
+    "variant": {
+      "parody": "🎭 Parodia",
+      "short": "✂️ Wersja krótka",
+      "long": "⏱ Wersja długa",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustyczna",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remiks",
+      "partial": "👥 Jedna partia wokalna",
+      "key": "🎚 Zmieniona tonacja",
+      "lyrics": "📝 Tekst może się różnić",
+      "superseded": "♻️ Starsza wersja"
+    }
   },
   "empty": {
     "simpleTitle": "Nie mamy tej piosenki.",

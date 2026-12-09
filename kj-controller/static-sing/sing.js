@@ -1694,6 +1694,11 @@ function _searchedArtist(songs, query) {
   return { key: best.key, name, count: best.count };
 }
 
+// A variant kind ("short", "parody", …) as the singer-facing badge text.
+function variantLabel(kind) {
+  return t(`versions.variant.${kind}`);
+}
+
 function _versionSection(version) {
   if (version.source === "local") return "library";
   const kn = version.kn || {};
@@ -2213,6 +2218,9 @@ function renderSearch() {
   // closed by hand, keyed by group key — otherwise a short list (a specific
   // search) starts open and a long one (browsing an artist) starts closed.
   const rowOpen = new Map();
+  // Variant songs ("… (Short Version)") the singer tapped open from the
+  // "Also:" line under their regular song (reset with each new query).
+  const unfoldedVariants = new Set();
   const AUTO_OPEN_MAX = 2;
   // Browsing a long list: one audio-type choice (all | community = Original |
   // commercial = Cover band) and a sort. Both are the singer's taste, so they
@@ -2804,6 +2812,10 @@ function renderSearch() {
             title: t("versions.brandTitle"),
             onclick: (e) => { e.stopPropagation(); openBrandInfo(version); },
           }, brandLabel),
+          version.variant
+            ? el("span", { class: "sing-song-variant", "data-testid": "version-variant" },
+                variantLabel(version.variant))
+            : null,
         ),
         pills,
       ),
@@ -3118,6 +3130,9 @@ function renderSearch() {
     const brand = featured ? _brandName(featured) : "";
     const fmt = open && featured ? _versionFormat(featured) : "";
     const facts = el("span", { class: "sing-song-facts" },
+      group.variant
+        ? el("span", { class: "sing-song-variant", "data-testid": "song-variant" }, variantLabel(group.variant))
+        : null,
       cls === "community" || cls === "commercial"
         ? el("span", { class: `sing-song-type sing-song-type-${cls}`, "data-testid": "song-audio-type" },
             t(`versions.${cls}`))
@@ -3165,6 +3180,22 @@ function renderSearch() {
     }, ...children);
   }
 
+  function renderAlsoVariants(list) {
+    return el("div", { class: "sing-also-variants", "data-testid": "also-variants" },
+      el("span", { class: "sing-also-label" }, t("search.alsoVariants")),
+      ...list.map((g) => el("button", {
+        class: "sing-also-variant",
+        onclick: (e) => {
+          e.stopPropagation();
+          if (!armed()) return;
+          unfoldedVariants.add(g.key);
+          rowOpen.set(g.key, true);
+          logChoice("variant_unfold", { variant: g.variant });
+          update();
+        },
+      }, variantLabel(g.variant))));
+  }
+
   function renderResults() {
     const container = el("div", { class: "results" });
     armAt = Date.now() + armMs();   // freshly-built rows are inert briefly (anti-mis-tap)
@@ -3202,7 +3233,7 @@ function renderSearch() {
     }
 
     const q = (state.query || "").trim();
-    if (q !== filtersQuery) { filtersQuery = q; othersOpen = false; rowOpen.clear(); }
+    if (q !== filtersQuery) { filtersQuery = q; othersOpen = false; rowOpen.clear(); unfoldedVariants.clear(); }
     // Browsing a long list: audio-type pills + sort over the rows, and for an
     // artist search, songs by other artists tucked into a group at the end.
     let others = [];
@@ -3227,10 +3258,34 @@ function renderSearch() {
     // A specific search (one or two songs) opens straight onto the versions; a
     // longer list stays compact until the singer taps a song.
     const autoOpen = songs.length <= AUTO_OPEN_MAX;
+    // Variants (short version, parody, live…) the server placed right after
+    // their regular song fold into an "Also:" line under it, so a singer who
+    // wants the regular song can't pick one by accident; one tap shows its row.
+    const folds = new Map();
+    const foldVariants = (list) => {
+      const visible = [];
+      let regular = null;
+      for (const g of list) {
+        if (!g.variant) { regular = g; visible.push(g); continue; }
+        // Only variants the server moved under their regular song (it never
+        // moves one the singer's query names, e.g. "creep live").
+        if (g.foldable && regular && g.base_title_key && g.base_title_key === regular.base_title_key
+            && !unfoldedVariants.has(g.key)) {
+          if (!folds.has(regular.key)) folds.set(regular.key, []);
+          folds.get(regular.key).push(g);
+          continue;
+        }
+        visible.push(g);
+      }
+      return visible;
+    };
     const addRow = (group) => {
       const open = rowOpen.has(group.key) ? rowOpen.get(group.key) : autoOpen;
       container.appendChild(renderSongRow(group, open));
+      if (folds.has(group.key)) container.appendChild(renderAlsoVariants(folds.get(group.key)));
     };
+    shownSongs = foldVariants(shownSongs);
+    others = foldVariants(others);
     shownSongs.forEach(addRow);
     if (others.length) {
       container.appendChild(el("button", {

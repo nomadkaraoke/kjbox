@@ -3084,6 +3084,55 @@
             "items": {
               "$ref": "#/components/schemas/SearchVersion"
             }
+          },
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "parody",
+              "short",
+              "long",
+              "live",
+              "acoustic",
+              "cover",
+              "remix",
+              "partial",
+              "key",
+              "lyrics",
+              "superseded",
+              null
+            ],
+            "description": "Variant kind (short version, parody, live, …) when this is not the regular version; null otherwise. Shown as a badge; the app may fold a variant under its regular song (same base_title_key)."
+          },
+          "base_title_key": {
+            "type": "string",
+            "description": "Normalized artist + title without variant qualifiers; equal for a song and its variants. Ordering/folding only, never an identity key."
+          },
+          "foldable": {
+            "type": "boolean",
+            "description": "Present (true) on a variant song the server placed right after its regular song (same base_title_key) for a query that does not name the variant. Clients may fold it under the regular song (web: \"Also: ✂️ Short version\"). Absent when the singer's query asks for the variant (\"creep live\"): show it as its own row."
+          },
+          "variant_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "parody",
+                "short",
+                "long",
+                "live",
+                "acoustic",
+                "cover",
+                "remix",
+                "partial",
+                "key",
+                "lyrics",
+                "superseded"
+              ]
+            },
+            "description": "Every variant kind found on this song's versions."
           }
         },
         "additionalProperties": true
@@ -3727,7 +3776,48 @@
             "type": "string",
             "description": "community | commercial"
           },
-          "priority_brand": {}
+          "priority_brand": {},
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "parody",
+              "short",
+              "long",
+              "live",
+              "acoustic",
+              "cover",
+              "remix",
+              "partial",
+              "key",
+              "lyrics",
+              "superseded",
+              null
+            ],
+            "description": "Variant kind (short version, parody, live, …) when this is not the regular version; null otherwise. Shown as a badge; the app may fold a variant under its regular song (same base_title_key)."
+          },
+          "variant_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "parody",
+                "short",
+                "long",
+                "live",
+                "acoustic",
+                "cover",
+                "remix",
+                "partial",
+                "key",
+                "lyrics",
+                "superseded"
+              ]
+            },
+            "description": "Every variant kind found, primary first."
+          }
         },
         "additionalProperties": true
       },

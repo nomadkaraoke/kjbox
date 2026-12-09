@@ -147,7 +147,8 @@
     "similarMore": "Show {count} more",
     "makeBarText": "Not seeing your song?",
     "makeBarCta": "Generate it",
-    "otherOptions": "Other options: a YouTube link, or describe the song"
+    "otherOptions": "Other options: a YouTube link, or describe the song",
+    "alsoVariants": "Also:"
   },
   "versions": {
     "sectionLibrary": "In our library",
@@ -241,7 +242,20 @@
       "loadFailed": "Couldn't load file details."
     },
     "previewTitle": "Preview",
-    "previewFailed": "Couldn't load the preview player — check your connection and try again."
+    "previewFailed": "Couldn't load the preview player — check your connection and try again.",
+    "variant": {
+      "parody": "🎭 Parody",
+      "short": "✂️ Short version",
+      "long": "⏱ Extended",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Acoustic",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 One vocal part",
+      "key": "🎚 Key changed",
+      "lyrics": "📝 Lyrics may be off",
+      "superseded": "♻️ Older upload"
+    }
   },
   "empty": {
     "simpleTitle": "We don't have that one.",

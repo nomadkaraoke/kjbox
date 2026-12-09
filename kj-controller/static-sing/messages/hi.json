@@ -147,7 +147,8 @@
     "similarMore": "{count} और दिखाओ",
     "makeBarText": "तुम्हारा गाना नहीं मिल रहा?",
     "makeBarCta": "इसे तैयार करो",
-    "otherOptions": "अन्य विकल्प: कोई YouTube लिंक, या गाने के बारे में बताओ"
+    "otherOptions": "अन्य विकल्प: कोई YouTube लिंक, या गाने के बारे में बताओ",
+    "alsoVariants": "यह भी:"
   },
   "versions": {
     "sectionLibrary": "हमारी लाइब्रेरी में",
@@ -241,7 +242,20 @@
       "loadFailed": "फाइल डिटेल्स लोड नहीं कर सके।"
     },
     "previewTitle": "प्रीव्यू",
-    "previewFailed": "प्रीव्यू प्लेयर लोड नहीं कर सके — अपना कनेक्शन चेक करो और फिर से कोशिश करो।"
+    "previewFailed": "प्रीव्यू प्लेयर लोड नहीं कर सके — अपना कनेक्शन चेक करो और फिर से कोशिश करो।",
+    "variant": {
+      "parody": "🎭 Parody",
+      "short": "✂️ छोटा वर्शन",
+      "long": "⏱ लंबा वर्शन",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Acoustic",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 आवाज़ का एक हिस्सा",
+      "key": "🎚 Key बदला हुआ",
+      "lyrics": "📝 बोल थोड़े अलग हो सकते हैं",
+      "superseded": "♻️ पुराना अपलोड"
+    }
   },
   "empty": {
     "simpleTitle": "हमारे पास वह गाना नहीं है।",

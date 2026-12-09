@@ -147,7 +147,8 @@
     "similarMore": "Tampilkan {count} lainnya",
     "makeBarText": "Lagu kamu belum ada?",
     "makeBarCta": "Buat lagunya",
-    "otherOptions": "Opsi lain: tautan YouTube, atau jelaskan lagunya"
+    "otherOptions": "Opsi lain: tautan YouTube, atau jelaskan lagunya",
+    "alsoVariants": "Juga:"
   },
   "versions": {
     "sectionLibrary": "Di pustaka kami",
@@ -241,7 +242,20 @@
       "loadFailed": "Tidak bisa memuat detail file."
     },
     "previewTitle": "Pratinjau",
-    "previewFailed": "Tidak bisa memuat pemutar pratinjau — cek koneksimu dan coba lagi."
+    "previewFailed": "Tidak bisa memuat pemutar pratinjau — cek koneksimu dan coba lagi.",
+    "variant": {
+      "parody": "🎭 Parodi",
+      "short": "✂️ Versi pendek",
+      "long": "⏱ Versi panjang",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustik",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Satu bagian vokal",
+      "key": "🎚 Nada diubah",
+      "lyrics": "📝 Lirik mungkin kurang pas",
+      "superseded": "♻️ Unggahan lama"
+    }
   },
   "empty": {
     "simpleTitle": "Kami tidak punya lagu itu.",

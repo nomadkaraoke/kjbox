@@ -147,7 +147,8 @@
     "similarMore": "Toon er nog {count}",
     "makeBarText": "Staat je nummer er niet tussen?",
     "makeBarCta": "Laat maken",
-    "otherOptions": "Andere opties: een YouTube-link of omschrijf het nummer"
+    "otherOptions": "Andere opties: een YouTube-link of omschrijf het nummer",
+    "alsoVariants": "Ook:"
   },
   "versions": {
     "sectionLibrary": "In onze bibliotheek",
@@ -241,7 +242,20 @@
       "loadFailed": "Kon bestandsdetails niet laden."
     },
     "previewTitle": "Voorbeeld",
-    "previewFailed": "Kon de voorbeeldspeler niet laden — controleer je verbinding en probeer het opnieuw."
+    "previewFailed": "Kon de voorbeeldspeler niet laden — controleer je verbinding en probeer het opnieuw.",
+    "variant": {
+      "parody": "🎭 Parodie",
+      "short": "✂️ Korte versie",
+      "long": "⏱ Verlengd",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akoestisch",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Eén zangpartij",
+      "key": "🎚 Andere toonsoort",
+      "lyrics": "📝 Songtekst klopt mogelijk niet",
+      "superseded": "♻️ Oudere upload"
+    }
   },
   "empty": {
     "simpleTitle": "Die hebben we niet.",

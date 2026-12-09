@@ -147,7 +147,8 @@
     "similarMore": "展开另外 {count} 首",
     "makeBarText": "没找到你想唱的歌？",
     "makeBarCta": "帮我生成",
-    "otherOptions": "其他方式：粘贴 YouTube 链接，或简单描述歌曲"
+    "otherOptions": "其他方式：粘贴 YouTube 链接，或简单描述歌曲",
+    "alsoVariants": "其他版本："
   },
   "versions": {
     "sectionLibrary": "在我们的曲库里",
@@ -241,7 +242,20 @@
       "loadFailed": "加载不出文件详情。"
     },
     "previewTitle": "预览",
-    "previewFailed": "预览不了 — 检查下网络再试一次吧。"
+    "previewFailed": "预览不了 — 检查下网络再试一次吧。",
+    "variant": {
+      "parody": "🎭 恶搞版",
+      "short": "✂️ 精简版",
+      "long": "⏱ 加长版",
+      "live": "🎤 现场版",
+      "acoustic": "🪕 不插电版",
+      "cover": "🎸 翻唱版",
+      "remix": "🔀 混音版",
+      "partial": "👥 单一声部",
+      "key": "🎚 调音版",
+      "lyrics": "📝 歌词可能有误",
+      "superseded": "♻️ 历史版本"
+    }
   },
   "empty": {
     "simpleTitle": "我们没找到这首歌哦。",

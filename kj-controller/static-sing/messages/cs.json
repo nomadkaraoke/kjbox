@@ -147,7 +147,8 @@
     "similarMore": "Zobrazit dalších {count}",
     "makeBarText": "Nevidíš svoji písničku?",
     "makeBarCta": "Vygenerovat",
-    "otherOptions": "Další možnosti: odkaz na YouTube nebo písničku popiš"
+    "otherOptions": "Další možnosti: odkaz na YouTube nebo písničku popiš",
+    "alsoVariants": "Také:"
   },
   "versions": {
     "sectionLibrary": "V naší knihovně",
@@ -241,7 +242,20 @@
       "loadFailed": "Nepodařilo se načíst podrobnosti o souboru."
     },
     "previewTitle": "Náhled",
-    "previewFailed": "Nepodařilo se načíst přehrávač ukázek — zkontroluj připojení a zkus to znovu."
+    "previewFailed": "Nepodařilo se načíst přehrávač ukázek — zkontroluj připojení a zkus to znovu.",
+    "variant": {
+      "parody": "🎭 Parodie",
+      "short": "✂️ Zkrácená verze",
+      "long": "⏱ Prodloužená verze",
+      "live": "🎤 Živě",
+      "acoustic": "🪕 Akustická verze",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Jeden hlasový part",
+      "key": "🎚 Změněná tónina",
+      "lyrics": "📝 Text nemusí přesně sedět",
+      "superseded": "♻️ Starší nahrávka"
+    }
   },
   "empty": {
     "simpleTitle": "Tuhle nemáme.",

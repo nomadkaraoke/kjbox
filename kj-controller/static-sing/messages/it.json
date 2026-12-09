@@ -147,7 +147,8 @@
     "similarMore": "Mostra altre {count}",
     "makeBarText": "Non trovi la tua canzone?",
     "makeBarCta": "Generala",
-    "otherOptions": "Altre opzioni: un link YouTube o descrivi la canzone"
+    "otherOptions": "Altre opzioni: un link YouTube o descrivi la canzone",
+    "alsoVariants": "Anche:"
   },
   "versions": {
     "sectionLibrary": "Nella nostra libreria",
@@ -241,7 +242,20 @@
       "loadFailed": "Impossibile caricare i dettagli del file."
     },
     "previewTitle": "Anteprima",
-    "previewFailed": "Impossibile caricare il player di anteprima — controlla la connessione e riprova."
+    "previewFailed": "Impossibile caricare il player di anteprima — controlla la connessione e riprova.",
+    "variant": {
+      "parody": "🎭 Parodia",
+      "short": "✂️ Versione ridotta",
+      "long": "⏱ Versione estesa",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Acustica",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Una sola parte vocale",
+      "key": "🎚 Tonalità modificata",
+      "lyrics": "📝 Il testo potrebbe essere impreciso",
+      "superseded": "♻️ Versione precedente"
+    }
   },
   "empty": {
     "simpleTitle": "Non abbiamo questa canzone.",

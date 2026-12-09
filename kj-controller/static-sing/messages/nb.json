@@ -147,7 +147,8 @@
     "similarMore": "Vis {count} til",
     "makeBarText": "Finner du ikke sangen din?",
     "makeBarCta": "Lag den",
-    "otherOptions": "Andre alternativer: en YouTube-lenke, eller beskriv sangen"
+    "otherOptions": "Andre alternativer: en YouTube-lenke, eller beskriv sangen",
+    "alsoVariants": "Også:"
   },
   "versions": {
     "sectionLibrary": "I biblioteket vårt",
@@ -241,7 +242,20 @@
       "loadFailed": "Kunne ikke laste inn fildetaljer."
     },
     "previewTitle": "Forhåndsvisning",
-    "previewFailed": "Kunne ikke laste inn forhåndsvisningsspilleren — sjekk tilkoblingen din og prøv igjen."
+    "previewFailed": "Kunne ikke laste inn forhåndsvisningsspilleren — sjekk tilkoblingen din og prøv igjen.",
+    "variant": {
+      "parody": "🎭 Parodi",
+      "short": "✂️ Kort versjon",
+      "long": "⏱ Forlenget",
+      "live": "🎤 Live",
+      "acoustic": "🪕 Akustisk",
+      "cover": "🎸 Cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Én vokalstemme",
+      "key": "🎚 Endret toneart",
+      "lyrics": "📝 Teksten kan avvike",
+      "superseded": "♻️ Eldre opplasting"
+    }
   },
   "empty": {
     "simpleTitle": "Vi har ikke den.",

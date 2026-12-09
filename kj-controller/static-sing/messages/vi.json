@@ -147,7 +147,8 @@
     "similarMore": "Xem thêm {count} bài",
     "makeBarText": "Không thấy bài hát bạn cần?",
     "makeBarCta": "Tạo bài hát",
-    "otherOptions": "Cách khác: dán link YouTube hoặc mô tả bài hát"
+    "otherOptions": "Cách khác: dán link YouTube hoặc mô tả bài hát",
+    "alsoVariants": "Các bản khác:"
   },
   "versions": {
     "sectionLibrary": "Trong thư viện của chúng tôi",
@@ -241,7 +242,20 @@
       "loadFailed": "Không tải được chi tiết file."
     },
     "previewTitle": "Xem trước",
-    "previewFailed": "Không tải được trình phát nghe thử — bạn kiểm tra mạng rồi thử lại nhé."
+    "previewFailed": "Không tải được trình phát nghe thử — bạn kiểm tra mạng rồi thử lại nhé.",
+    "variant": {
+      "parody": "🎭 Bản chế",
+      "short": "✂️ Bản ngắn",
+      "long": "⏱ Bản dài",
+      "live": "🎤 Bản live",
+      "acoustic": "🪕 Acoustic",
+      "cover": "🎸 Bản cover",
+      "remix": "🔀 Remix",
+      "partial": "👥 Hát một bè/giọng",
+      "key": "🎚 Đã đổi tông",
+      "lyrics": "📝 Lời bài hát có thể chưa chuẩn",
+      "superseded": "♻️ Bản tải lên cũ hơn"
+    }
   },
   "empty": {
     "simpleTitle": "Chúng tôi không có bài đó.",
