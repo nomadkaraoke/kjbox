@@ -202,7 +202,7 @@ def contradiction(youtube_title, expected_text, *, ignore_text=""):
     for t in _tags_in(yt, expected_folded=exp):
         if t.kind in expected_kinds:
             continue
-        if ign and t.phrase and t.phrase in ign:
+        if ign and t.phrase and re.search(r"(?<![\w])" + re.escape(t.phrase) + r"(?![\w])", ign):
             continue
         out.append(t)
     return out

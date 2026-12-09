@@ -2665,9 +2665,12 @@ body.col-resizing {
     color: #fbbf24;
     background: rgba(245, 158, 11, 0.12);
     font-size: 0.8em;
+    font-family: inherit;
+    line-height: inherit;
     white-space: nowrap;
     cursor: pointer;
 }
+.rotation-version-warning:focus-visible { outline: 2px solid #fbbf24; outline-offset: 1px; }
 #np-version-warning { margin-left: 4px; }
 .version-warning-panel {
     position: fixed;

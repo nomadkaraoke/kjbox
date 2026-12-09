@@ -47,6 +47,13 @@ def test_chip_shows_kind_label(seeded, app_page):
     assert chip.text_content().strip() == "⚠ Parody?"
 
 
+def test_chip_is_a_keyboard_operable_button(seeded, app_page):
+    chip = _row(app_page, "VWParody").get_by_role("button", name="⚠ Parody?")
+    chip.focus()
+    app_page.keyboard.press("Enter")
+    app_page.locator("#version-warning-panel").wait_for(state="visible")
+
+
 def test_no_chip_without_warning(seeded, app_page):
     assert _row(app_page, "VWClean").locator(".rotation-version-warning").count() == 0
 

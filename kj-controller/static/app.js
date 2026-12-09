@@ -1835,7 +1835,11 @@ function updateNowPlaying(data) {
         npTime.textContent = formatTime(data.time);
         npLength.textContent = formatTime(data.length);
 
-        const npEntry = path ? (rotationData || []).find(e => e.file_path === path) : null;
+        // Two singers can queue the same file: prefer the one singing now
+        // (slot 1 of rotationData), not just the first path match.
+        const samePath = path ? (rotationData || []).filter(e => e.file_path === path) : [];
+        const npEntry = samePath.find(e => /singing/i.test(e.status || ''))
+            || (samePath.includes((rotationData || [])[0]) ? rotationData[0] : samePath[0]);
         setNowPlayingVersionWarning(npTitle, npEntry || null);
 
         if (data.pitch_semitones !== undefined) {
@@ -9109,7 +9113,8 @@ function versionWarningLabel(kind) {
 }
 
 function buildVersionWarningChip(entry, w) {
-    const chip = document.createElement('span');
+    const chip = document.createElement('button');
+    chip.type = 'button';
     chip.className = 'rotation-version-warning';
     chip.textContent = '⚠ ' + versionWarningLabel(w.kind);
     chip.title = 'YouTube calls this video: "' + w.youtube_title + '"';

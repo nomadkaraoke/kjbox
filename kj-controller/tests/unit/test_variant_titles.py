@@ -140,3 +140,11 @@ def test_lead_vocal_boilerplate_is_not_partial(yt):
 ])
 def test_free_text_expected_cancels(yt, typed):
     assert vt.contradiction(yt, typed) == []
+
+
+def test_channel_ignore_matches_whole_words_only():
+    # "olive" contains "live" — a real (Live) label must still flag.
+    tags = vt.contradiction("Artist - Song (Live)", "Artist - Song", ignore_text="Olive Karaoke")
+    assert [t.kind for t in tags] == ["live"]
+    assert vt.contradiction("Artist - Song - Live Karaoke Hits", "Artist - Song",
+                            ignore_text="Live Karaoke Hits") == []
