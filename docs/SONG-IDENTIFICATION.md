@@ -23,6 +23,12 @@ short "Which one?" list, gets its own card. Karaoke rows below it are always *fo
 song. Picking a different identification never adds a request; it only changes what the
 karaoke results are for. See §5.
 
+**Variant versions are tags, not identity (2026-12-08).** "X (Short Version)", "X (Simlish Version)", "X (Live)"
+stay separate search groups exactly as before (bracketed qualifiers are kept in the group key, decision D4).
+`variant_titles.py` only *labels* them (`variant`, `variant_tags`, group `base_title_key`) for badges, ordering
+and the singer page's "Also:" fold. Never feed variant tags or `base_title_key` into identification, grouping
+keys, normalisation or play-stats `song_key`. Design: `docs/superpowers/specs/2026-12-08-variant-versions-design.md`.
+
 ## 2. What exists today (and why it was confusing)
 
 Facts established 2026-09-27. Check them before relying on them.
