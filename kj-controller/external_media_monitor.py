@@ -36,14 +36,24 @@ PROBE_TIMEOUT_SECONDS = 3
 # actually reach the device.
 PROBE_FILENAME = '.kjbox-health-probe'
 PROBE_BLOCK_SIZE = 4096
+# Consecutive failed probes (about 5 s apart) before the drive is power-cycled
+# automatically. Higher than FAILURE_THRESHOLD so the banner shows first and a
+# brief stall under heavy I/O never cuts power to a drive that is working.
+AUTO_POWER_CYCLE_THRESHOLD = 4
 
 
 class ExternalMediaMonitor:
     """Background poller that alerts when `external_media_mount` stops
     responding to plain filesystem reads."""
 
-    def __init__(self, config):
+    def __init__(self, config, power_cycler=None):
         self.config = config
+        # Optional SsdPowerCycler: power-cycles a hung drive through its USB
+        # hub port. None = alert only (the KJ replugs it by hand).
+        self.power_cycler = power_cycler
+        # Whether the mount point was still mounted at the last failed probe.
+        # A drive someone unmounted on purpose is never power-cycled.
+        self._last_failure_mounted = True
         self._lock = threading.Lock()
         self._consecutive_failures = 0
         self._alert = None
@@ -80,9 +90,36 @@ class ExternalMediaMonitor:
 
     @property
     def alert(self):
-        """Current alert dict ({mount, message, since}), or None if healthy."""
+        """Current alert dict ({mount, message, since, recovery}), or None if
+        healthy. `recovery` is the automatic power-cycle state: None (not
+        available here, or the drive was unmounted on purpose), 'pending',
+        'running', 'ok' or 'failed'."""
         with self._lock:
-            return dict(self._alert) if self._alert else None
+            if not self._alert:
+                return None
+            alert = dict(self._alert)
+        alert['recovery'] = None
+        cycler = self.power_cycler
+        label = alert.pop('label', None) or alert['mount']
+        if cycler is not None and cycler.available and (
+                cycler.status()['attempts'] or self._last_failure_mounted):
+            state = cycler.state
+            alert['recovery'] = state if state != 'idle' else 'pending'
+            if state in ('idle', 'running', 'ok'):
+                alert['message'] = (
+                    f"SSD stopped responding ({label}): restarting it automatically, "
+                    "back in about 30 seconds"
+                )
+            elif cycler.gave_up():
+                alert['message'] = (
+                    f"SSD disconnected ({label}): the automatic restart didn't fix it, "
+                    "unplug and replug it now!"
+                )
+            else:
+                alert['message'] = (
+                    f"SSD disconnected ({label}): automatic restart failed, trying again shortly"
+                )
+        return alert
 
     def _loop(self):
         while not self._stop_event.is_set():
@@ -95,18 +132,24 @@ class ExternalMediaMonitor:
         if not mount:
             return
         healthy = self._probe_with_timeout(mount)
+        cycler = self.power_cycler
         with self._lock:
             if healthy:
                 if self._consecutive_failures or self._alert:
                     log_message(f"External media mount recovered: {mount}", self.config)
                 self._consecutive_failures = 0
                 self._alert = None
+                if cycler is not None:
+                    cycler.outage_ended()
                 return
             self._consecutive_failures += 1
-            if self._consecutive_failures >= FAILURE_THRESHOLD and not self._alert:
+            failures = self._consecutive_failures
+            mounted = self._last_failure_mounted
+            if failures >= FAILURE_THRESHOLD and not self._alert:
                 label = os.path.basename(mount.rstrip('/')) or mount
                 self._alert = {
                     'mount': mount,
+                    'label': label,
                     'message': (
                         f"SSD disconnected ({label}) — unplug and replug it now!"
                     ),
@@ -117,6 +160,9 @@ class ExternalMediaMonitor:
                     "SSD likely needs a physical unplug/replug.",
                     self.config,
                 )
+        if (cycler is not None and mounted
+                and failures >= AUTO_POWER_CYCLE_THRESHOLD):
+            cycler.maybe_start(f"{mount} failed {failures} health checks in a row")
 
     def _probe_with_timeout(self, mount):
         """Run _probe() on its own thread with a deadline.
@@ -138,14 +184,27 @@ class ExternalMediaMonitor:
 
         def _run():
             result['ok'] = self._probe(mount)
+            if not result['ok']:
+                result['mounted'] = self._is_mounted(mount)
 
         t = threading.Thread(target=_run, daemon=True)
         self._probe_thread = t
         t.start()
         t.join(self.probe_timeout)
         if t.is_alive():
+            self._last_failure_mounted = True  # stuck in I/O: a hung drive
             return False
+        self._last_failure_mounted = result.get('mounted', True)
         return result.get('ok', False)
+
+    @staticmethod
+    def _is_mounted(mount):
+        """False only when the mount point is plainly not mounted (someone
+        unmounted the drive), so no automatic power-cycle is attempted."""
+        try:
+            return os.path.ismount(mount)
+        except OSError:
+            return True
 
     def probe_now(self):
         """One-off bounded health probe for request handlers — True if healthy.
