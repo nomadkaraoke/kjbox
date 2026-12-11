@@ -42,6 +42,7 @@ case "$1" in
   start) touch "$STATE/timer";;
 esac''',
     'flock': 'exit 0',
+    'logger': 'echo "$*" >> "$STATE/syslog"',
     'sleep': 'case "$1" in 30) exec /bin/sleep 30;; *) exec /bin/sleep 0.01;; esac',
 }
 
@@ -162,3 +163,27 @@ def test_missing_config_exits_3(env, tmp_path):
     r = run(env)
     assert r.returncode == 3
     assert 'not configured' in r.stdout
+
+
+def test_closed_output_pipe_never_leaves_the_drive_unpowered(env):
+    # kj-controller restarting mid-cycle closes the script's stdout pipe.
+    p = subprocess.Popen(['bash', str(SCRIPT)], env=env['env'],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    p.stdout.close()
+    rc = p.wait(timeout=60)
+    assert rc == 0, (env['state'] / 'syslog').read_text()
+    assert (env['state'] / 'power').read_text().strip() == 'on'
+    assert (env['state'] / 'mounted').exists()
+
+
+def test_exit_after_port_off_switches_it_back_on(env):
+    # Simulate the script dying right after cutting power: its "wait" sleep
+    # kills the shell.
+    stub = Path(env['env']['PATH'].split(':')[0]) / 'sleep'
+    stub.write_text('#!/bin/bash\n'
+                    'if [ "$1" = 10 ]; then kill -TERM $PPID; exit 0; fi\n'
+                    'exec /bin/sleep 0.01\n')
+    r = run(env)
+    assert r.returncode != 0
+    assert 'switched port 1 back on while exiting' in r.stdout
+    assert (env['state'] / 'power').read_text().strip() == 'on'

@@ -264,3 +264,28 @@ def test_no_cycler_alert_shape_unchanged(tmp_path, monkeypatch):
     alert = mon.alert
     assert set(alert) == {'mount', 'message', 'since', 'recovery'}
     assert alert['recovery'] is None
+
+
+def test_gives_up_when_last_attempt_reported_ok_but_drive_still_fails(conf):
+    runner = FakeRunner(returncode=0)
+    clock = FakeClock()
+    cycler = _cycler(conf, runner, clock)
+    for _ in range(MAX_AUTO_ATTEMPTS):
+        runner.done.clear()
+        assert cycler.maybe_start('hung') is True
+        _wait_finished(cycler, runner)
+        clock.now += MIN_SECONDS_BETWEEN_ATTEMPTS + 1
+    assert cycler.state == 'ok'
+    assert cycler.gave_up()
+
+
+def test_banner_says_replug_once_attempts_exhausted_even_after_ok(tmp_path, monkeypatch):
+    cycler = StubCycler()
+    mon = _failing_monitor(tmp_path, monkeypatch, cycler)
+    for _ in range(AUTO_POWER_CYCLE_THRESHOLD):
+        mon.check_once()
+    cycler.state = 'ok'
+    cycler._gave_up = True
+    alert = mon.alert
+    assert alert['recovery'] == 'failed'
+    assert 'unplug and replug it now' in alert['message']

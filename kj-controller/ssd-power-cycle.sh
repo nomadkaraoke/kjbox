@@ -24,7 +24,16 @@ CONF="${KJBOX_SSD_CONF:-/etc/kjbox/ssd-power-cycle.conf}"
 LOCK="${KJBOX_SSD_LOCK:-/run/kjbox-ssd-power-cycle.lock}"
 POLL="${KJBOX_SSD_POLL:-0.2}"
 
-log() { echo "ssd-power-cycle: $*"; }
+# kj-controller reads our output through a pipe. If it restarts mid-cycle (an
+# auto-deploy) the pipe closes; a write must then never kill the script,
+# least of all between "port off" and "port on".
+trap '' PIPE HUP
+log() {
+    # External echo: a failed write by the builtin stays buffered in the shell
+    # and leaks into the next $(...) substitution.
+    /bin/echo "ssd-power-cycle: $*" 2>/dev/null || true
+    logger -t ssd-power-cycle -- "$*" 2>/dev/null || true
+}
 fail() { log "RESULT failed: $1"; exit "${2:-1}"; }
 
 [ -r "$CONF" ] || fail "not configured ($CONF missing)" 3
@@ -56,6 +65,17 @@ run_with_deadline() {
 }
 
 timer_was_active=0
+port_off=0
+on_exit() {
+    # Whatever happened, never leave the drive's port unpowered.
+    if [ "$port_off" = 1 ]; then
+        for hub in $HUBS; do
+            run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null
+        done
+        log "switched port $PORT back on while exiting"
+    fi
+    restore_timer
+}
 restore_timer() {
     # Only resume the catalogue sync when the drive is really back: with the
     # mount point empty it would copy the whole catalogue onto the root disk.
@@ -67,7 +87,7 @@ restore_timer() {
         fi
     fi
 }
-trap restore_timer EXIT
+trap on_exit EXIT
 
 if [ -n "$SYNC_TIMER" ] && systemctl is-active --quiet "$SYNC_TIMER"; then
     timer_was_active=1
@@ -107,6 +127,7 @@ fi
 
 switched_off=0
 for hub in $HUBS; do
+    port_off=1
     if run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a off >/dev/null; then
         switched_off=$((switched_off + 1))
     else
@@ -120,6 +141,7 @@ fi
 for hub in $HUBS; do
     run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null || log "uhubctl could not switch on hub $hub port $PORT"
 done
+port_off=0
 [ "$switched_off" -gt 0 ] || log "power was never cut (no hub port switched off)"
 
 fstab_src=$(findmnt -s -n -o SOURCE --mountpoint "$MOUNT")
@@ -138,9 +160,9 @@ done
 log "drive is back as $dev"
 
 # systemd may already have mounted it from fstab when the device appeared.
-for _ in $(seq 1 5); do
+for _ in $(seq 1 3); do
     mountpoint -q "$MOUNT" && break
-    run_with_deadline 30 mount "$MOUNT" >/dev/null 2>&1 && break
+    run_with_deadline 20 mount "$MOUNT" >/dev/null 2>&1 && break
     sleep 1
 done
 mountpoint -q "$MOUNT" || fail "drive is back but $MOUNT would not mount"

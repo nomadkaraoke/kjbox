@@ -105,15 +105,16 @@ class ExternalMediaMonitor:
                 cycler.status()['attempts'] or self._last_failure_mounted):
             state = cycler.state
             alert['recovery'] = state if state != 'idle' else 'pending'
-            if state in ('idle', 'running', 'ok'):
-                alert['message'] = (
-                    f"SSD stopped responding ({label}): restarting it automatically, "
-                    "back in about 30 seconds"
-                )
-            elif cycler.gave_up():
+            if cycler.gave_up():
+                alert['recovery'] = 'failed'
                 alert['message'] = (
                     f"SSD disconnected ({label}): the automatic restart didn't fix it, "
                     "unplug and replug it now!"
+                )
+            elif state in ('idle', 'running', 'ok'):
+                alert['message'] = (
+                    f"SSD stopped responding ({label}): restarting it automatically, "
+                    "back in about 30 seconds"
                 )
             else:
                 alert['message'] = (

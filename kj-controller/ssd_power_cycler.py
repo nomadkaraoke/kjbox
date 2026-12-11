@@ -20,8 +20,10 @@ from utils import log_message
 
 SCRIPT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ssd-power-cycle.sh')
 DEFAULT_CONF_PATH = '/etc/kjbox/ssd-power-cycle.conf'
-# The helper's own deadlines add up to about three minutes in the worst case.
-RUN_TIMEOUT_SECONDS = 240
+# The helper's own deadlines add up to about five minutes in the worst case
+# (sync wait 30 + sync 10 + umount 25 + shutdown 20 + hub off 40 + 10 + hub on 40
+# + device wait 60 + remount 63); stay above that so it is never cut short.
+RUN_TIMEOUT_SECONDS = 420
 # Automatic attempts for one outage before giving up and asking for a replug.
 MAX_AUTO_ATTEMPTS = 2
 # Never start automatic attempts closer together than this, across outages.
@@ -70,9 +72,11 @@ class SsdPowerCycler:
                 self._state = 'idle'
 
     def gave_up(self):
-        """True once automatic attempts for this outage are used up."""
+        """True once automatic attempts for this outage are used up and none is
+        running. Holds even when the last run reported success: the monitor
+        only calls this while the drive is still failing."""
         with self._lock:
-            return (self._state == 'failed'
+            return (self._state != 'running'
                     and self._attempts_this_outage >= MAX_AUTO_ATTEMPTS)
 
     def maybe_start(self, reason):
