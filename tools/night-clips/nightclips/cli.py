@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import subprocess
 import sys
+import threading
 import webbrowser
 from pathlib import Path
 
@@ -89,6 +91,25 @@ def summary(state: ReviewState) -> str:
     return "\n".join(lines)
 
 
+def ensure_chromium() -> None:
+    """Install Playwright's Chromium if this Playwright version's build is missing.
+
+    A Playwright bump in uv.lock needs a new browser build, and without it Publish failed with
+    no window (2026-12-12). ``playwright install`` is a quick no-op when the build is there."""
+    try:
+        r = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"],
+                           capture_output=True, text=True, timeout=900)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"[night-clips] Couldn't check Playwright's Chromium ({e}); Publish may need "
+              "`uv run playwright install chromium`.")
+        return
+    if r.returncode != 0:
+        print("[night-clips] Installing Playwright's Chromium failed; run "
+              "`uv run playwright install chromium` before Publish.\n" + (r.stderr or r.stdout)[-500:])
+    elif "downloaded to" in (r.stdout + r.stderr):
+        print("[night-clips] Installed Playwright's Chromium for Publish.")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="night-clips",
@@ -106,6 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         dt.date.fromisoformat(night)
     except ValueError:
         ap.error(f"night must be YYYY-MM-DD, got {night!r}")
+
+    # In the background, so the review page opens straight away; it's done long before Publish.
+    threading.Thread(target=ensure_chromium, daemon=True).start()
 
     cfg = load_config()
     state = build_state(night, cfg, args)
