@@ -187,6 +187,10 @@
       `${counts.excluded} excluded · ${counts.unassigned} unmatched`;
 
     const grid = $('grid');
+    // Unload the old player before dropping it. A removed <video> keeps downloading its clip until
+    // garbage collection, and the browser allows only 6 connections to this server: after a few
+    // redraws every slot was held by a dead player and new clips stayed black.
+    grid.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
     grid.replaceChildren();
     for (const c of S.clips) {
       if (c.status === 'excluded' && !showExcluded && !selected.includes(c.id)) continue;
