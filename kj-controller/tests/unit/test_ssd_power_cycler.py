@@ -501,3 +501,44 @@ def test_wake_gives_the_cycler_a_fresh_budget(tmp_path, monkeypatch):
     sleeping[0] = False
     mon.check_once()  # first healthy probe after wake
     assert cycler.ended == 2 and cycler.attempts == 0
+
+
+def test_finished_run_triggers_an_immediate_recheck(conf):
+    runner = FakeRunner()
+    cycler = _cycler(conf, runner)
+    calls = []
+    cycler.on_finished = lambda: calls.append(1)
+    cycler.manual_start()
+    _wait_finished(cycler, runner)
+    for _ in range(100):
+        if calls:
+            break
+        threading.Event().wait(0.01)
+    assert calls == [1]
+
+
+def test_monitor_wires_check_soon_and_loop_wakes_early(tmp_path, monkeypatch):
+    import external_media_monitor as emm
+    monkeypatch.setattr(ExternalMediaMonitor, '_probe', staticmethod(lambda m: True))
+    cycler = StubCycler()
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)}, power_cycler=cycler)
+    assert cycler.on_finished == mon.check_soon
+    checks = []
+    real = mon.check_once
+    mon.check_once = lambda: (checks.append(1), real())
+    monkeypatch.setattr(emm, 'CHECK_INTERVAL_SECONDS', 30)
+    mon.start()
+    try:
+        for _ in range(100):
+            if checks:
+                break
+            threading.Event().wait(0.01)
+        assert len(checks) == 1
+        mon.check_soon()
+        for _ in range(200):
+            if len(checks) >= 2:
+                break
+            threading.Event().wait(0.01)
+        assert len(checks) == 2  # well before the 30 s interval
+    finally:
+        mon.stop()

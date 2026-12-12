@@ -54,6 +54,8 @@ class ExternalMediaMonitor:
         # Optional SsdPowerCycler: power-cycles a hung drive through its USB
         # hub port. None = alert only (the KJ replugs it by hand).
         self.power_cycler = power_cycler
+        if power_cycler is not None:
+            power_cycler.on_finished = self.check_soon
         # Whether the mount point was still mounted at the last failed probe.
         # A drive someone unmounted on purpose is never power-cycled.
         self._last_failure_mounted = True
@@ -63,6 +65,9 @@ class ExternalMediaMonitor:
         self._alert = None
         self._thread = None
         self._stop_event = threading.Event()
+        # Set to run the next check now instead of after CHECK_INTERVAL_SECONDS
+        # (a power-cycle just finished: the banner should clear straight away).
+        self._wake_event = threading.Event()
         self._probe_thread = None
         self.probe_timeout = PROBE_TIMEOUT_SECONDS
         # Generous bound for start() to wait out an in-flight stop() before
@@ -84,6 +89,7 @@ class ExternalMediaMonitor:
             if self._thread.is_alive():
                 return  # still shutting down — caller can retry start() later
         self._stop_event.clear()
+        self._wake_event.clear()
         self._thread = threading.Thread(target=self._loop, daemon=True, name='ssd-health')
         self._thread.start()
 
@@ -91,6 +97,7 @@ class ExternalMediaMonitor:
         """Signal the poll loop to exit. Wakes it immediately rather than
         waiting out the current CHECK_INTERVAL_SECONDS sleep."""
         self._stop_event.set()
+        self._wake_event.set()
 
     @property
     def alert(self):
@@ -134,7 +141,13 @@ class ExternalMediaMonitor:
     def _loop(self):
         while not self._stop_event.is_set():
             self.check_once()
-            self._stop_event.wait(CHECK_INTERVAL_SECONDS)
+            self._wake_event.wait(CHECK_INTERVAL_SECONDS)
+            self._wake_event.clear()
+
+    def check_soon(self):
+        """Run the next health check now (on the poll thread, so it never
+        overlaps a running one)."""
+        self._wake_event.set()
 
     def check_once(self):
         """Run a single probe and update alert state. Public for testability."""
