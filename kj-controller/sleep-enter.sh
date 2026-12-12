@@ -12,10 +12,9 @@
 set -euo pipefail
 
 STATE_FILE="${1:?Usage: sleep-enter.sh <state-file>}"
-FLAG_FILE="/tmp/kj-sleep-mode"
+FLAG_FILE="${KJ_SLEEP_FLAG:-/tmp/kj-sleep-mode}"
 SSD_MOUNT="/media/nomad/Nomad4TBOne"
-SSD_DEVICE="/dev/sda"
-USB_POWER_PATH="/sys/bus/usb/devices/2-1/power/control"
+SSD_HELPER="$(dirname "$(readlink -f "$0")")/ssd-power-cycle.sh"
 
 log() { echo "[sleep-enter] $(date '+%H:%M:%S') $*"; }
 
@@ -93,20 +92,29 @@ if pgrep -f "dropbox" > /dev/null 2>&1; then
     pkill -f "dropbox" || true
 fi
 
-# --- Unmount and power-down USB SSD ---
-if mountpoint -q "$SSD_MOUNT" 2>/dev/null; then
-    log "Unmounting SSD ($SSD_MOUNT)..."
-    sudo umount "$SSD_MOUNT"
-fi
-
-if [ -b "$SSD_DEVICE" ]; then
-    log "Spinning down SSD ($SSD_DEVICE)..."
-    sudo hdparm -Y "$SSD_DEVICE" 2>/dev/null || log "hdparm spindown failed"
-fi
-
-if [ -f "$USB_POWER_PATH" ]; then
-    log "Setting USB auto-suspend..."
-    echo "auto" | sudo tee "$USB_POWER_PATH" > /dev/null
+# --- Unmount and power off USB SSD ---
+# With the uhubctl hub set up (docs/MINIPC-SETUP.md 6.2.2) the helper unmounts,
+# shuts the NVMe down cleanly and cuts the port's power until wake. Without the
+# hub: unmount only. (A software power-off would make the drive vanish as if
+# unplugged, and nothing could bring it back at wake.) Never `hdparm -Y`: ATA
+# passthrough to this drive's USB bridge is a known trigger for its hang.
+if [ "$ssd_mounted" = "true" ]; then
+    log "Powering off SSD ($SSD_MOUNT)..."
+    rc=4
+    for _ in $(seq 1 60); do
+        if sudo -n "$SSD_HELPER" --power-off; then rc=0; else rc=$?; fi
+        # 4 = a restart of the drive is running: wait for it, then switch it off.
+        [ "$rc" = 4 ] || break
+        sleep 5
+    done
+    if [ "$rc" = 0 ]; then
+        log "SSD powered off"
+    else
+        log "SSD helper unavailable or failed (exit $rc), unmounting only..."
+        if mountpoint -q "$SSD_MOUNT" 2>/dev/null; then
+            sudo umount "$SSD_MOUNT" || { log "ERROR: could not unmount the SSD, not entering sleep"; exit 1; }
+        fi
+    fi
 fi
 
 # --- Reduce power profile ---

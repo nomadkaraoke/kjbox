@@ -13,6 +13,7 @@
 <body>
     <div id="ssd-alert-banner" role="alert">
         ⚠ <span id="ssd-alert-msg"></span> ⚠
+        <button id="ssd-alert-restart" class="ssd-alert-btn" style="display:none" onclick="restartSsd(this)">Restart SSD</button>
     </div>
 
     <div id="audio-warning">
@@ -213,6 +214,14 @@
                             </label>
                         </div>
                     </div>
+                </div>
+
+                <div class="system-subsection" id="ssd-power-section" style="display:none">
+                    <div class="system-subsection-label">Library SSD</div>
+                    <div class="system-subsection-row">
+                        <button class="system-btn" id="ssd-restart-btn" onclick="restartSsd(this)" title="Cuts the SSD's power for 10 seconds and mounts it again. Songs on the SSD can't play for about 30 seconds.">Restart SSD</button>
+                    </div>
+                    <div id="ssd-power-status" class="sleep-mode-status hidden"></div>
                 </div>
 
                 <div class="system-subsection" id="sleep-mode-section">

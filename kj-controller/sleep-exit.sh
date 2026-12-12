@@ -12,9 +12,9 @@
 set -euo pipefail
 
 STATE_FILE="${1:?Usage: sleep-exit.sh <state-file>}"
-FLAG_FILE="/tmp/kj-sleep-mode"
+FLAG_FILE="${KJ_SLEEP_FLAG:-/tmp/kj-sleep-mode}"
 SSD_MOUNT="/media/nomad/Nomad4TBOne"
-USB_POWER_PATH="/sys/bus/usb/devices/2-1/power/control"
+SSD_HELPER="$(dirname "$(readlink -f "$0")")/ssd-power-cycle.sh"
 
 log() { echo "[sleep-exit] $(date '+%H:%M:%S') $*"; }
 
@@ -63,16 +63,14 @@ if [ "${autodeploy_was_active:-false}" = "true" ]; then
     sudo systemctl start kj-autodeploy
 fi
 
-# --- Power-up and mount USB SSD ---
-if [ -f "$USB_POWER_PATH" ]; then
-    log "Setting USB power to 'on'..."
-    echo "on" | sudo tee "$USB_POWER_PATH" > /dev/null
-fi
-
+# --- Power on and mount USB SSD ---
 if [ "${ssd_was_mounted:-false}" = "true" ]; then
-    log "Waiting for SSD to wake..."
-    sleep 2
-    if ! mountpoint -q "$SSD_MOUNT" 2>/dev/null; then
+    log "Powering on SSD ($SSD_MOUNT)..."
+    if sudo -n "$SSD_HELPER" --power-on; then
+        log "SSD mounted"
+    elif ! mountpoint -q "$SSD_MOUNT" 2>/dev/null; then
+        # No hub helper on this box (or it failed): the drive was only
+        # unmounted, so mounting it is enough.
         log "Mounting SSD ($SSD_MOUNT)..."
         sudo mount "$SSD_MOUNT" 2>/dev/null || log "WARNING: SSD mount failed"
     else

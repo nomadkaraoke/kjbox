@@ -1913,6 +1913,7 @@ def get_status():
             current_app.external_media_monitor.alert
             if getattr(current_app, 'external_media_monitor', None) else None
         ),
+        "ssd_power": _ssd_power_status(),
     }
     try:
         response_payload["simple_mode"] = current_app.sing_store.is_simple_mode()
@@ -3335,6 +3336,45 @@ def sleep_mode_toggle():
         result = sleep_mgr.exit_sleep(cfg, vlc=current_app.vlc)
 
     return jsonify(result)
+
+
+def _ssd_power_cycler():
+    monitor = getattr(current_app, 'external_media_monitor', None)
+    return getattr(monitor, 'power_cycler', None) if monitor else None
+
+
+def _ssd_power_status():
+    """Library SSD power-cycle state for the KJ UI, or None if this box has no
+    power-switching hub set up."""
+    cycler = _ssd_power_cycler()
+    if cycler is None or not cycler.available:
+        return None
+    st = cycler.status()
+    return {
+        'state': st['state'],
+        'manual': st['manual'],
+        'last_finished': st['last_finished'],
+        'last_ok': st['last_ok'],
+        'last_result': st['last_result'],
+    }
+
+
+@routes_bp.route('/system/ssd-restart', methods=['POST'])
+def system_ssd_restart():
+    """KJ's "Restart SSD": power-cycle the library SSD through its USB hub
+    port and remount it (about 30 s). For a hung drive the automatic recovery
+    didn't fix."""
+    sleep_mgr = getattr(current_app, 'sleep_manager', None)
+    if sleep_mgr and sleep_mgr.ssd_away_on_purpose():
+        # Includes entering/exiting, while the sleep scripts switch it off/on.
+        return jsonify({"started": False, "error": "sleep_mode"}), 409
+    cycler = _ssd_power_cycler()
+    if cycler is None:
+        return jsonify({"started": False, "error": "unavailable"}), 409
+    started, reason = cycler.manual_start()
+    if not started:
+        return jsonify({"started": False, "error": reason}), 409
+    return jsonify({"started": True, "ssd_power": _ssd_power_status()})
 
 
 @routes_bp.route('/system/reboot', methods=['POST'])

@@ -755,6 +755,83 @@ function updateSsdAlertBanner(alert) {
     banner.style.display = 'block';
 }
 
+// --- Library SSD restart (driven by /status.ssd_power) ----------------------
+// ssd_power is null on a box without the power-switching USB hub, so the
+// System panel section and the banner button only appear where it works.
+let _ssdPower = null;
+
+function _ssdResultReason(line) {
+    // "ssd-power-cycle: RESULT failed: drive did not come back..." -> the reason
+    const m = /RESULT failed: (.*)$/.exec(line || '');
+    return m ? m[1] : (line || 'unknown error');
+}
+
+function updateSsdPower(power, alert) {
+    _ssdPower = power;
+    const section = document.getElementById('ssd-power-section');
+    const btn = document.getElementById('ssd-restart-btn');
+    const bannerBtn = document.getElementById('ssd-alert-restart');
+    const statusEl = document.getElementById('ssd-power-status');
+    if (section) section.style.display = power ? '' : 'none';
+    const running = !!(power && power.state === 'running');
+    if (btn && !btn.dataset.armed) {
+        btn.disabled = running;
+        btn.textContent = running ? 'Restarting...' : 'Restart SSD';
+    }
+    // On the banner only once the automatic restart isn't in progress.
+    if (bannerBtn) {
+        bannerBtn.style.display = (power && alert && !running) ? '' : 'none';
+        if (!bannerBtn.dataset.armed && !running) {
+            bannerBtn.disabled = false;
+            bannerBtn.textContent = 'Restart SSD';
+        }
+    }
+    if (!statusEl) return;
+    let text = '';
+    if (running) {
+        text = 'Restarting the SSD, back in about 30 seconds.';
+    } else if (power && power.last_finished && power.last_ok === false) {
+        text = `Last restart failed: ${_ssdResultReason(power.last_result)}`;
+    } else if (power && power.last_finished && power.last_ok) {
+        const at = new Date(power.last_finished * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        text = `Restarted at ${at}.`;
+    }
+    statusEl.textContent = text;
+    statusEl.classList.toggle('hidden', !text);
+}
+
+function restartSsd(btn) {
+    armButtonConfirm(btn, {
+        label: 'Restart SSD',
+        onConfirm: async () => {
+            btn.disabled = true;
+            btn.textContent = 'Restarting...';
+            try {
+                const resp = await fetch('/system/ssd-restart', {method: 'POST'});
+                const data = await resp.json();
+                if (data.started) {
+                    log('Restarting the library SSD, back in about 30 seconds.', 'info');
+                    updateSsdPower(data.ssd_power, null);
+                } else if (data.error === 'running') {
+                    log('The SSD is already restarting.', 'info');
+                } else {
+                    const why = {
+                        sleep_mode: 'sleep mode is on',
+                        unavailable: "this box can't switch the SSD's power",
+                    }[data.error] || data.error;
+                    log(`Could not restart the SSD: ${why}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Restart SSD';
+                }
+            } catch (e) {
+                log(`Could not restart the SSD: ${e}`, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Restart SSD';
+            }
+        },
+    });
+}
+
 // --- Video-player crash banner (driven by /status.player_alert) -----------
 let _lastLoggedCrashId = 0;
 
@@ -1912,6 +1989,7 @@ async function updateStatus() {
 
             updatePlayerCrashBanner(data.player_alert);
             updateSsdAlertBanner(data.external_media_alert);
+            updateSsdPower(data.ssd_power, data.external_media_alert);
 
             if (data.current_filler_track) {
                 const fillerSelect = document.getElementById('filler-selector');
@@ -4220,7 +4298,7 @@ async function toggleSleepMode(active) {
             'Enter Sleep Mode?\n\n' +
             'This will:\n' +
             '- Stop VLC, overlays, rotation display, VNC\n' +
-            '- Unmount and power down the USB SSD\n' +
+            '- Unmount the library SSD and switch it off\n' +
             '- Switch to power-saver mode\n' +
             '- Stop Dropbox and other services\n\n' +
             'The web UI will remain accessible to wake the system.'
