@@ -3364,9 +3364,10 @@ def system_ssd_restart():
     """KJ's "Restart SSD": power-cycle the library SSD through its USB hub
     port and remount it (about 30 s). For a hung drive the automatic recovery
     didn't fix."""
-    blocked = _check_sleep_mode()
-    if blocked:
-        return blocked
+    sleep_mgr = getattr(current_app, 'sleep_manager', None)
+    if sleep_mgr and sleep_mgr.ssd_away_on_purpose():
+        # Includes entering/exiting, while the sleep scripts switch it off/on.
+        return jsonify({"started": False, "error": "sleep_mode"}), 409
     cycler = _ssd_power_cycler()
     if cycler is None:
         return jsonify({"started": False, "error": "unavailable"}), 409

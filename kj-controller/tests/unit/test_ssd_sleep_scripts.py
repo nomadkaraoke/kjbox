@@ -64,6 +64,8 @@ def test_without_hub_helper_sleep_just_unmounts_and_remounts(sleep_env, tmp_path
     assert r.returncode == 0, r.stdout + r.stderr
     assert 'unmounting only' in r.stdout
     assert not (state / 'mounted').exists()
+    # no software power-off: the drive would vanish and never come back at wake
+    assert not any(c.startswith('udisksctl') for c in (state / 'calls').read_text().splitlines())
     assert (state / 'power').read_text().strip() == 'on'  # never cut
     r = run_script(sleep_env, 'sleep-exit.sh')
     assert r.returncode == 0, r.stdout + r.stderr
@@ -77,3 +79,23 @@ def test_unmounted_ssd_is_left_alone_by_sleep(sleep_env):
     assert run_script(sleep_env, 'sleep-exit.sh').returncode == 0
     assert not (state / 'mounted').exists()
     assert not any(c.startswith('uhubctl') for c in (state / 'calls').read_text().splitlines())
+
+
+def test_sleep_waits_for_a_running_restart_then_powers_off(sleep_env):
+    state = sleep_env['state']
+    (state / 'lock_busy_once').touch()  # a restart holds the helper's lock
+    r = run_script(sleep_env, 'sleep-enter.sh')
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert 'SSD powered off' in r.stdout
+    assert 'unmounting only' not in r.stdout
+    assert (state / 'power').read_text().strip() == 'off'
+
+
+def test_no_hub_busy_ssd_fails_sleep_entry(sleep_env, tmp_path):
+    sleep_env['env']['KJBOX_SSD_CONF'] = str(tmp_path / 'no-hub.conf')
+    state = sleep_env['state']
+    (state / 'busy').touch()
+    r = run_script(sleep_env, 'sleep-enter.sh')
+    assert r.returncode == 1
+    assert 'could not unmount the SSD' in r.stdout
+    assert not Path(sleep_env['env']['KJ_SLEEP_FLAG']).exists()

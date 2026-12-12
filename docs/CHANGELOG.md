@@ -13,8 +13,10 @@ sleep mode too".
 - `ssd-power-cycle.sh` gains `--power-off` (unmount, clean NVMe shutdown, port off, left off) and `--power-on`.
 - Sleep mode now switches the SSD off through the hub and back on at wake. It no longer sends `hdparm -Y` (ATA
   passthrough to this drive's USB bridge is a known hang trigger) or writes the stale `/sys/bus/usb/devices/2-1`
-  autosuspend path (the drive's old direct port). Boxes without the hub still unmount, now with a clean
-  `udisksctl power-off`.
+  autosuspend path (the drive's old direct port). Boxes without the hub only unmount: a
+  software power-off (`udisksctl power-off`) would make the drive vanish as if unplugged, and nothing could bring
+  it back at wake. Sleep waits for a running restart of the drive before switching it off, and Restart SSD is refused
+  while sleep is entering or exiting.
 - The drive monitor stays quiet in sleep mode (before, sleeping showed the red "SSD disconnected" banner).
 - Sleep mode's script timeout 60 s → 300 s, to fit the helper's worst case.
 

@@ -815,7 +815,11 @@ function restartSsd(btn) {
                 } else if (data.error === 'running') {
                     log('The SSD is already restarting.', 'info');
                 } else {
-                    log(`Could not restart the SSD: ${data.error}`, 'error');
+                    const why = {
+                        sleep_mode: 'sleep mode is on',
+                        unavailable: "this box can't switch the SSD's power",
+                    }[data.error] || data.error;
+                    log(`Could not restart the SSD: ${why}`, 'error');
                     btn.disabled = false;
                     btn.textContent = 'Restart SSD';
                 }

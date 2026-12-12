@@ -44,7 +44,7 @@ case "$1" in
   stop) rm -f "$STATE/timer";;
   start) touch "$STATE/timer";;
 esac''',
-    'flock': 'exit 0',
+    'flock': '[ -e "$STATE/lock_busy_once" ] && { rm "$STATE/lock_busy_once"; exit 1; }; exit 0',
     'logger': 'echo "$*" >> "$STATE/syslog"',
     'sleep': 'case "$1" in 30) exec /bin/sleep 30;; *) exec /bin/sleep 0.01;; esac',
 }
@@ -295,3 +295,19 @@ def test_unknown_mode_is_rejected(env):
     r = run_mode(env, '--explode')
     assert r.returncode == 2
     assert not any(c.startswith('uhubctl') for c in (calls(env) if (env['state'] / 'calls').exists() else []))
+
+
+def test_failed_power_on_at_wake_gets_the_exit_retry(env):
+    run_mode(env, '--power-off')
+    (env['state'] / 'uhubctl_on_fails_once').touch()
+    (env['state'] / 'never_back').touch()
+    r = run_mode(env, '--power-on')
+    assert r.returncode == 1
+    assert 'switched port 1 back on while exiting' in r.stdout
+    assert calls(env).count('uhubctl -l 3-7 -p 1 -a on') == 2
+
+
+def test_busy_lock_exits_4(env):
+    (env['state'] / 'lock_busy_once').touch()
+    r = run_mode(env, '--power-off')
+    assert r.returncode == 4 and 'already running' in r.stdout

@@ -119,6 +119,10 @@ class SsdPowerCycler:
                 return False
             if self._attempts_this_outage >= MAX_AUTO_ATTEMPTS:
                 return False
+            if self._manual and self._state in ('ok', 'failed'):
+                # The KJ already restarted it by hand this outage and was told
+                # to replug: no automatic cycle under their feet.
+                return False
             now = self._clock()
             if (self._last_started is not None
                     and now - self._last_started < MIN_SECONDS_BETWEEN_ATTEMPTS):

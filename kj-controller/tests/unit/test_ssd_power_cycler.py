@@ -451,3 +451,53 @@ def test_banner_after_failed_manual_restart(tmp_path, monkeypatch):
     alert = mon.alert
     assert alert['recovery'] == 'failed'
     assert "the restart didn't fix it, unplug and replug it now" in alert['message']
+
+
+def test_no_automatic_cycle_after_a_finished_manual_restart(conf):
+    runner = FakeRunner(returncode=1)
+    clock = FakeClock()
+    cycler = _cycler(conf, runner, clock)
+    cycler.manual_start()
+    _wait_finished(cycler, runner)
+    clock.now += MIN_SECONDS_BETWEEN_ATTEMPTS + 1
+    assert cycler.maybe_start('still hung') is False
+    assert cycler.manual_start()[0] is True  # the KJ can still press it again
+    _wait_finished(cycler, runner)
+    cycler.outage_ended()  # drive came back
+    clock.now += MIN_SECONDS_BETWEEN_ATTEMPTS + 1
+    runner.done.clear()
+    assert cycler.maybe_start('hung again later') is True
+    _wait_finished(cycler, runner)
+
+
+def test_probe_failing_because_sleep_began_is_discarded(tmp_path):
+    sleeping = [False]
+
+    def probe(mount):
+        sleeping[0] = True  # sleep mode starts switching the drive off mid-probe
+        return False
+
+    cycler = StubCycler()
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)},
+                               power_cycler=cycler, paused=lambda: sleeping[0])
+    mon._probe = probe
+    for _ in range(AUTO_POWER_CYCLE_THRESHOLD):
+        sleeping[0] = False  # each check starts awake; sleep begins mid-probe
+        mon.check_once()
+    assert mon.alert is None and cycler.starts == []
+
+
+def test_wake_gives_the_cycler_a_fresh_budget(tmp_path, monkeypatch):
+    monkeypatch.setattr(ExternalMediaMonitor, '_probe', staticmethod(lambda m: True))
+    cycler = StubCycler()
+    sleeping = [False]
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)},
+                               power_cycler=cycler, paused=lambda: sleeping[0])
+    mon.check_once()
+    assert cycler.ended == 1  # first healthy probe after start
+    cycler.attempts = MAX_AUTO_ATTEMPTS  # budget used up before sleep
+    sleeping[0] = True
+    mon.check_once()
+    sleeping[0] = False
+    mon.check_once()  # first healthy probe after wake
+    assert cycler.ended == 2 and cycler.attempts == 0

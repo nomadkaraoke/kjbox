@@ -142,11 +142,14 @@ class ExternalMediaMonitor:
         if not mount:
             return
         if self._is_paused():
-            with self._lock:
-                self._consecutive_failures = 0
-                self._alert = None
+            self._reset_for_pause()
             return
         healthy = self._probe_with_timeout(mount)
+        if self._is_paused():
+            # Sleep began while that probe ran: its failure is the drive being
+            # switched off on purpose.
+            self._reset_for_pause()
+            return
         cycler = self.power_cycler
         with self._lock:
             if healthy:
@@ -190,6 +193,14 @@ class ExternalMediaMonitor:
                 and (mounted or cycler.status()['attempts'])
                 and failures >= AUTO_POWER_CYCLE_THRESHOLD):
             cycler.maybe_start(f"{mount} failed {failures} health checks in a row")
+
+    def _reset_for_pause(self):
+        with self._lock:
+            self._consecutive_failures = 0
+            self._alert = None
+            # The first healthy probe after wake counts as an outage ending, so
+            # the power cycler gets a fresh attempt budget for the next one.
+            self._seen_healthy = False
 
     def _is_paused(self):
         try:

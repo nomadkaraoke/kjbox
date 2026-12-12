@@ -226,6 +226,7 @@ case "$MODE" in
         log "RESULT ok: drive powered off"
         ;;
     --power-on)
+        port_off=1  # a failed power-on gets the EXIT trap's retry, as in --cycle
         port_power_on
         bring_drive_back
         log "RESULT ok: $MOUNT remounted"

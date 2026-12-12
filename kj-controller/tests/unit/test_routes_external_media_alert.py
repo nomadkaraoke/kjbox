@@ -97,3 +97,16 @@ def test_ssd_restart_blocked_in_sleep_mode(flask_app, flask_test_client, monkeyp
     monkeypatch.setattr(flask_app.sleep_manager, 'is_sleeping', lambda: True)
     resp = flask_test_client.post('/system/ssd-restart')
     assert resp.status_code == 409 and cycler.calls == 0
+
+
+
+def test_ssd_restart_blocked_while_sleep_is_entering(flask_app, flask_test_client):
+    cycler = _FakeCycler()
+    flask_app.external_media_monitor.power_cycler = cycler
+    flask_app.sleep_manager._entering = True
+    try:
+        resp = flask_test_client.post('/system/ssd-restart')
+    finally:
+        flask_app.sleep_manager._entering = False
+    assert resp.status_code == 409 and resp.get_json()['error'] == 'sleep_mode'
+    assert cycler.calls == 0
