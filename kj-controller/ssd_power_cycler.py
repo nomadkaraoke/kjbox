@@ -47,6 +47,9 @@ class SsdPowerCycler:
         self._manual = False  # the current/last run was the KJ's button
         self._last_result = ''  # the helper's last line, e.g. "RESULT ok: ..."
         self._last_ok = None  # outcome of the last finished run; survives outage_ended()
+        # Called (no args) when a run finishes; the monitor re-checks the drive
+        # right away so a stale "replug it" banner never shows after a restart.
+        self.on_finished = None
 
     @property
     def available(self):
@@ -180,3 +183,8 @@ class SsdPowerCycler:
             f"Library SSD power-cycle {'succeeded' if ok else 'FAILED'}: {summary}",
             self.config,
         )
+        if self.on_finished is not None:
+            try:
+                self.on_finished()
+            except Exception:
+                pass

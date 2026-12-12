@@ -2,6 +2,13 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-12 - SSD banner clears as soon as a restart finishes (v0.158.1)
+
+Live test of v0.158.0 on NomadPC: Restart SSD (18 s) and sleep → wake (drive's port really off while asleep, no
+banner, remount + sync resumed at wake) both worked. One flaw: for the 1-5 s between a restart finishing and the next
+5-second health check, the banner flashed "unplug and replug it now!". The power cycler now asks the monitor to check
+again the moment a run finishes.
+
 ## 2026-12-12 - Restart SSD button; sleep mode switches the SSD off (v0.158.0)
 
 Andrew: "if this system doesn't work automatically and the drive hangs mid-show, is there any way for me to toggle the
