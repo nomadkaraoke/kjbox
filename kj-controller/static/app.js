@@ -728,6 +728,7 @@ async function fixAudio() {
 // unreachable), not a one-off event, so it only clears when the health
 // check on the backend actually passes again.
 let _lastLoggedSsdAlertSince = 0;
+let _lastSsdAlertMessage = '';
 
 function updateSsdAlertBanner(alert) {
     const banner = document.getElementById('ssd-alert-banner');
@@ -735,14 +736,20 @@ function updateSsdAlertBanner(alert) {
     if (!alert) {
         banner.style.display = 'none';
         _lastLoggedSsdAlertSince = 0;
+        _lastSsdAlertMessage = '';
         return;
     }
     if (alert.since && alert.since !== _lastLoggedSsdAlertSince) {
         _lastLoggedSsdAlertSince = alert.since;
-        log(`External media drive unreachable (${alert.mount}) — unplug and replug it now.`, 'error');
-        // Only touch textContent when the alert actually changes — role="alert"
-        // re-announces on every mutation, so updating it on every 2s poll would
-        // repeat the same announcement to screen-reader users indefinitely.
+        log(`External media drive unreachable (${alert.mount}).`, 'error');
+    }
+    // Only touch textContent when the message actually changes (the automatic
+    // power-cycle moves it from "restarting" to "replug it") — role="alert"
+    // re-announces on every mutation, so updating it on every 2s poll would
+    // repeat the same announcement to screen-reader users indefinitely.
+    if (alert.message !== _lastSsdAlertMessage) {
+        _lastSsdAlertMessage = alert.message;
+        log(alert.message, 'error');
         document.getElementById('ssd-alert-msg').textContent = alert.message;
     }
     banner.style.display = 'block';

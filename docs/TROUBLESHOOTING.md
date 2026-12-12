@@ -244,12 +244,22 @@ so don't go trying other versions: replug the drive.
   `options usb-storage quirks=0781:55af:u` + `update-initramfs -u`. Check with `lsusb -t` (must say
   `Driver=usb-storage`, not `uas`). If it hangs again even with UAS off, the drive/bridge itself is failing → replace.
 
-**Fix — only a physical power cycle recovers it:**
+**Automatic fix (since v0.157.0, 2026-12-11):** the drive is on a power-switching USB hub, so kj-controller
+power-cycles it by itself about 20 s after reads start failing. The banner says "restarting it automatically", the
+library is back in about 30 s, and the banner clears. Look for `Library SSD power-cycle` in
+`journalctl -u kj-controller`. After 2 failed attempts the banner asks for a replug. A drive you unmounted on purpose
+is never power-cycled. Run it by hand (no show on): `sudo /opt/nomad/kjbox/kj-controller/ssd-power-cycle.sh`.
+Setup: MINIPC-SETUP.md 6.2.2.
+
+**Manual fix — a power cycle recovers it:**
 1. Unplug the SSD's USB cable from the NomadPC, wait ~10 seconds, plug it back in.
 2. The drive auto-mounts and ext4 journal recovery runs on mount (check
    `sudo dmesg -T | tail` for `recovery complete`). No fsck needed — the errors are clean read
    failures from the hang, not corruption.
 3. Verify: `df -h /media/nomad/Nomad4TBOne` shows 3.6T, and a file reads end-to-end.
+4. Check the catalogue sync is running again: `systemctl is-active nomad-master-sync.timer`. kj-controller resumes it
+   by itself once the drive answers. If it says `inactive`, start it with `sudo systemctl start nomad-master-sync.timer`,
+   but only after step 3 passes: with the drive unmounted, the sync would copy the whole catalogue onto the root disk.
 
 **What does NOT work** (tried during the incident): `umount` + USB unbind/rebind
 (`/sys/bus/usb/drivers/usb/{unbind,bind}`), xHCI PCI unbind/rebind, `uhubctl` (no per-port
@@ -257,6 +267,8 @@ power switching on this board), SCSI device delete + rescan. The bridge re-enume
 but keeps reporting 0 blocks because VBUS never drops. Note: if the whole xHCI controller
 (`0000:00:0d.0`) vanishes from PCI after an unplug (D3cold), `echo 1 | sudo tee
 /sys/bus/pci/rescan` brings it back.
+The fix is the RSH-A37S hub added on 2026-12-11, which really cuts the port's power (verified: the drive's power-cycle
+counter went up on each cycle).
 
 ## Singer Submission Shows "Unavailable" or Auto-Swapped Version
 

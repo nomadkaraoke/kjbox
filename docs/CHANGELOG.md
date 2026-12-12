@@ -2,6 +2,21 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-11 - Library SSD power-cycles itself when it hangs (v0.157.0)
+
+After the 2026-12-04 mid-show hang (the third), the SSD now sits on a Rosonway RSH-A37S hub whose ports
+`uhubctl` can power off. Set up on NomadPC 2026-12-11: SSD on hub port 1 (USB3 half `4-2`, USB2 half `3-7`) with a
+proper USB-C to USB-A 3.x cable (5 Gbps, ~386 MB/s; an A-to-C adapter only gave USB2). Two manual tests
+confirmed the drive really loses power and remounts cleanly; with `udisksctl power-off` first, the NVMe also logs no
+unsafe shutdown.
+- New root helper `kj-controller/ssd-power-cycle.sh` (sudoers `/etc/sudoers.d/kj-ssd-power-cycle`, settings
+  `/etc/kjbox/ssd-power-cycle.conf`): pause catalogue sync, unmount (lazily if hung), clean NVMe shutdown when
+  possible, port off 10 s, on, remount, resume sync. Every drive step has a deadline. The sync stays paused if the
+  drive doesn't come back, so it can't fill the root disk.
+- `ExternalMediaMonitor` runs it after 4 failed health checks in a row (~20 s), at most 2 attempts per outage, 2 min
+  apart. A drive unmounted on purpose is never cycled. Banner: "restarting it automatically", then "replug it" only
+  if that fails.
+
 ## 2026-12-08 - Variant versions labelled for singers; regular version first (v0.156.0)
 
 PR 2 of the variant design (`docs/superpowers/specs/2026-12-08-variant-versions-design.md`), after the

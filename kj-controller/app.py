@@ -41,6 +41,7 @@ from action_recorder import install_action_recorder
 from audio_monitor import AudioMonitor
 from chromium import ChromiumManager
 from external_media_monitor import ExternalMediaMonitor
+from ssd_power_cycler import SsdPowerCycler
 from zip_playback import ZipPlayback
 
 
@@ -273,7 +274,7 @@ def _install_external_media_monitor(flask_app, cfg, start):
     app startup.
     """
     try:
-        monitor = ExternalMediaMonitor(cfg)
+        monitor = ExternalMediaMonitor(cfg, power_cycler=SsdPowerCycler(cfg))
         flask_app.external_media_monitor = monitor
         if start:
             monitor.start()

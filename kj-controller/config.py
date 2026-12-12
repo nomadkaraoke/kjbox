@@ -47,6 +47,9 @@ def load_config(config_file=None):
         "external_catalog_db": os.path.join(APP_DIR, 'external_media.db'),
         "external_file_list": "",
         "external_media_mount": "",
+        # Power-cycle a hung library SSD through its USB hub (needs the root
+        # helper set up, see docs/MINIPC-SETUP.md). False = banner only.
+        "external_media_auto_power_cycle": True,
         "media_db_path": os.path.join(APP_DIR, "media_library.db"),
         # LLM parse confidence gate: >= threshold clears needs_review.
         "parse_confidence_threshold": 0.75,

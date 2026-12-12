@@ -919,6 +919,47 @@ echo 0781:55af:u | sudo tee /sys/module/usb_storage/parameters/quirks
 lsusb -t | grep -i "mass storage"   # Driver=usb-storage (not uas)
 ```
 
+### 6.2.2 Library SSD remote power-cycle (uhubctl hub)
+
+The SSD hangs in a way only a power cut fixes, so it sits on a hub that can switch power per port:
+**Rosonway RSH-A37S** 7-port powered USB 3.0 hub (Realtek `0bda:5411` USB2 half / `0bda:0411` USB3 half), installed
+2026-12-11. NomadPC → hub (USB-A) → **USB-C to USB-A 3.x cable** → SSD. A USB-A-to-C *adapter* gave USB2 only (35 MB/s);
+the proper cable gives 5 Gbps (~386 MB/s). Every port button on the hub must stay pressed IN, because software
+can't switch on a port whose button is out.
+
+When the drive fails real reads for ~20 s, kj-controller power-cycles it by itself (`ssd_power_cycler.py` →
+`sudo -n kj-controller/ssd-power-cycle.sh`): pause the catalogue sync, unmount (lazily if the drive is hung), give
+the NVMe a clean shutdown when it still answers, cut the port's power for 10 s, restore it, remount, resume the sync.
+At most 2 automatic attempts per outage, at least 2 minutes apart. After that the banner asks for a replug.
+
+Setup (once per box):
+```bash
+sudo apt install uhubctl
+sudo uhubctl                       # find the hub: it must say "ppps"; note both halves' locations
+lsusb -t | grep -i "mass storage"  # find the SSD's port (e.g. "Port 001" under hub 4-2)
+# Set HUBS and PORT below to what the two commands above showed (these are NomadPC's values).
+sudo mkdir -p /etc/kjbox
+sudo tee /etc/kjbox/ssd-power-cycle.conf >/dev/null <<'EOF2'
+MOUNT=/media/nomad/Nomad4TBOne
+HUBS="4-2 3-7"      # the hub's USB3 half, then its USB2 half
+PORT=1
+OFF_SECONDS=10
+SYNC_TIMER=nomad-master-sync.timer
+EOF2
+sudo chmod 644 /etc/kjbox/ssd-power-cycle.conf
+echo 'nomad ALL=(root) NOPASSWD: /opt/nomad/kjbox/kj-controller/ssd-power-cycle.sh' | sudo tee /etc/sudoers.d/kj-ssd-power-cycle
+sudo chmod 440 /etc/sudoers.d/kj-ssd-power-cycle && sudo visudo -c
+```
+The feature is off on any box without `/etc/kjbox/ssd-power-cycle.conf`; `"external_media_auto_power_cycle": false`
+in config.json also turns it off. Manual run (no show on): `sudo /opt/nomad/kjbox/kj-controller/ssd-power-cycle.sh`.
+
+While the helper has the catalogue sync paused it keeps `/run/kjbox-ssd-sync-paused`. The sync resumes as soon as the
+drive is mounted again, including after a manual replug: kj-controller runs `ssd-power-cycle.sh --resume-sync` when the
+drive recovers. A timer someone stopped by hand has no marker and is left stopped.
+
+**Never run `smartctl` against this drive** (not even once to read counters): NVMe passthrough through its ASMedia
+bridge is a known trigger for the hang.
+
 ### 6.3 Filler Music
 
 Copy filler music tracks to `/opt/nomad/FillerMusic/`. These play between karaoke songs.
