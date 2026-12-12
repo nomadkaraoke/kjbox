@@ -60,7 +60,8 @@ def conf(tmp_path):
 
 
 def _cycler(conf, runner, clock=None, **extra):
-    cfg = {'ssd_power_cycle_conf': conf, **extra}
+    cfg = {'ssd_power_cycle_conf': conf,
+           'ssd_sync_marker': os.path.join(os.path.dirname(conf), 'no-marker'), **extra}
     return SsdPowerCycler(cfg, runner=runner, clock=clock or FakeClock())
 
 
@@ -289,3 +290,44 @@ def test_banner_says_replug_once_attempts_exhausted_even_after_ok(tmp_path, monk
     alert = mon.alert
     assert alert['recovery'] == 'failed'
     assert 'unplug and replug it now' in alert['message']
+
+
+def test_outage_end_resumes_sync_the_helper_paused(conf, tmp_path):
+    marker = tmp_path / 'sync-paused'
+    marker.touch()
+    runner = FakeRunner()
+    cycler = _cycler(conf, runner, ssd_sync_marker=str(marker))
+    cycler.outage_ended()
+    assert runner.done.wait(5)
+    assert runner.calls[0][0] == ['sudo', '-n', ssd_power_cycler.SCRIPT_PATH, '--resume-sync']
+
+
+def test_outage_end_without_marker_runs_nothing(conf):
+    runner = FakeRunner()
+    cycler = _cycler(conf, runner)
+    cycler.outage_ended()
+    assert not runner.done.wait(0.2)
+
+
+def test_second_attempt_runs_after_helper_left_drive_unmounted(tmp_path, monkeypatch):
+    cycler = StubCycler()
+    mon = _failing_monitor(tmp_path, monkeypatch, cycler)
+    for _ in range(AUTO_POWER_CYCLE_THRESHOLD):
+        mon.check_once()
+    assert len(cycler.starts) == 1
+    cycler.state = 'failed'
+    # The failed attempt unmounted the drive: probes now see it unmounted.
+    monkeypatch.setattr(ExternalMediaMonitor, '_is_mounted', staticmethod(lambda m: False))
+    mon.check_once()
+    assert len(cycler.starts) == 2
+    assert mon.alert['recovery'] is not None
+
+
+def test_outage_ended_only_called_when_an_outage_ends(tmp_path, monkeypatch):
+    cycler = StubCycler()
+    monkeypatch.setattr(ExternalMediaMonitor, '_probe', staticmethod(lambda m: True))
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)}, power_cycler=cycler)
+    mon.check_once()   # first healthy probe after start: checks for a paused sync
+    mon.check_once()
+    mon.check_once()
+    assert cycler.ended == 1

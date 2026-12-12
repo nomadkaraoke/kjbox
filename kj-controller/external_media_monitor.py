@@ -54,6 +54,7 @@ class ExternalMediaMonitor:
         # Whether the mount point was still mounted at the last failed probe.
         # A drive someone unmounted on purpose is never power-cycled.
         self._last_failure_mounted = True
+        self._seen_healthy = False
         self._lock = threading.Lock()
         self._consecutive_failures = 0
         self._alert = None
@@ -136,13 +137,21 @@ class ExternalMediaMonitor:
         cycler = self.power_cycler
         with self._lock:
             if healthy:
+                outage_ended = (bool(self._consecutive_failures or self._alert)
+                                or not self._seen_healthy)
                 if self._consecutive_failures or self._alert:
                     log_message(f"External media mount recovered: {mount}", self.config)
                 self._consecutive_failures = 0
                 self._alert = None
-                if cycler is not None:
-                    cycler.outage_ended()
-                return
+                self._seen_healthy = True
+            else:
+                outage_ended = False
+        if healthy:
+            # Outside the lock: may start the helper's --resume-sync.
+            if cycler is not None and outage_ended:
+                cycler.outage_ended()
+            return
+        with self._lock:
             self._consecutive_failures += 1
             failures = self._consecutive_failures
             mounted = self._last_failure_mounted
@@ -161,7 +170,11 @@ class ExternalMediaMonitor:
                     "SSD likely needs a physical unplug/replug.",
                     self.config,
                 )
-        if (cycler is not None and mounted
+        # Unmounted is only "on purpose" if no recovery attempt did it: after a
+        # failed attempt the helper itself may have left the drive unmounted,
+        # and the remaining attempt must still run.
+        if (cycler is not None
+                and (mounted or cycler.status()['attempts'])
                 and failures >= AUTO_POWER_CYCLE_THRESHOLD):
             cycler.maybe_start(f"{mount} failed {failures} health checks in a row")
 

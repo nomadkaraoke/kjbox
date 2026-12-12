@@ -20,6 +20,9 @@ from utils import log_message
 
 SCRIPT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ssd-power-cycle.sh')
 DEFAULT_CONF_PATH = '/etc/kjbox/ssd-power-cycle.conf'
+# Written by the helper while it holds the catalogue sync paused (see the
+# script); when it exists and the drive is back, the sync must be resumed.
+SYNC_MARKER_PATH = '/run/kjbox-ssd-sync-paused'
 # The helper's own deadlines add up to about five minutes in the worst case
 # (sync wait 30 + sync 10 + umount 25 + shutdown 20 + hub off 40 + 10 + hub on 40
 # + device wait 60 + remount 63); stay above that so it is never cut short.
@@ -65,11 +68,30 @@ class SsdPowerCycler:
             }
 
     def outage_ended(self):
-        """The drive answers again: the next outage gets fresh attempts."""
+        """The drive answers again: the next outage gets fresh attempts, and a
+        catalogue sync the helper left paused (a failed attempt followed by a
+        manual replug) is resumed."""
         with self._lock:
             self._attempts_this_outage = 0
-            if self._state != 'running':
+            running = self._state == 'running'
+            if not running:
                 self._state = 'idle'
+        marker = self.config.get('ssd_sync_marker', SYNC_MARKER_PATH)
+        if not running and self.available and os.path.exists(marker):
+            threading.Thread(target=self._resume_sync, daemon=True,
+                             name='ssd-resume-sync').start()
+
+    def _resume_sync(self):
+        try:
+            proc = self._runner(
+                ['sudo', '-n', SCRIPT_PATH, '--resume-sync'],
+                capture_output=True, text=True, timeout=60,
+            )
+            output = ((proc.stdout or '') + (proc.stderr or '')).strip()
+        except Exception as e:
+            output = f'could not run helper: {e}'
+        log_message(f"Library SSD back: resume catalogue sync: {output or '(no output)'}",
+                    self.config)
 
     def gave_up(self):
         """True once automatic attempts for this outage are used up and none is

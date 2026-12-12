@@ -937,6 +937,7 @@ Setup (once per box):
 sudo apt install uhubctl
 sudo uhubctl                       # find the hub: it must say "ppps"; note both halves' locations
 lsusb -t | grep -i "mass storage"  # find the SSD's port (e.g. "Port 001" under hub 4-2)
+# Set HUBS and PORT below to what the two commands above showed (these are NomadPC's values).
 sudo mkdir -p /etc/kjbox
 sudo tee /etc/kjbox/ssd-power-cycle.conf >/dev/null <<'EOF2'
 MOUNT=/media/nomad/Nomad4TBOne
@@ -951,6 +952,10 @@ sudo chmod 440 /etc/sudoers.d/kj-ssd-power-cycle && sudo visudo -c
 ```
 The feature is off on any box without `/etc/kjbox/ssd-power-cycle.conf`; `"external_media_auto_power_cycle": false`
 in config.json also turns it off. Manual run (no show on): `sudo /opt/nomad/kjbox/kj-controller/ssd-power-cycle.sh`.
+
+While the helper has the catalogue sync paused it keeps `/run/kjbox-ssd-sync-paused`. The sync resumes as soon as the
+drive is mounted again, including after a manual replug: kj-controller runs `ssd-power-cycle.sh --resume-sync` when the
+drive recovers. A timer someone stopped by hand has no marker and is left stopped.
 
 **Never run `smartctl` against this drive** (not even once to read counters): NVMe passthrough through its ASMedia
 bridge is a known trigger for the hang.

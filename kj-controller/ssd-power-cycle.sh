@@ -16,6 +16,10 @@
 #   OFF_SECONDS=10                   # how long the port stays unpowered
 #   SYNC_TIMER=nomad-master-sync.timer  # paused while the drive is away
 #
+# `ssd-power-cycle.sh --resume-sync` only resumes a catalogue sync this helper
+# paused, once the drive is mounted again (kj-controller calls it when the drive
+# recovers, e.g. after a manual replug).
+#
 # Exit codes: 0 remounted, 1 failed, 3 not configured, 4 already running.
 
 set -u
@@ -23,6 +27,11 @@ set -u
 CONF="${KJBOX_SSD_CONF:-/etc/kjbox/ssd-power-cycle.conf}"
 LOCK="${KJBOX_SSD_LOCK:-/run/kjbox-ssd-power-cycle.lock}"
 POLL="${KJBOX_SSD_POLL:-0.2}"
+# Present while this helper holds the catalogue sync paused. Kept across runs
+# (a failed attempt, then a later one or a manual replug) and cleared only once
+# the drive is mounted and the timer is running again. A timer an operator
+# stopped by hand has no marker and is left alone.
+SYNC_MARKER="${KJBOX_SSD_SYNC_MARKER:-/run/kjbox-ssd-sync-paused}"
 
 # kj-controller reads our output through a pipe. If it restarts mid-cycle (an
 # auto-deploy) the pipe closes; a write must then never kill the script,
@@ -52,7 +61,8 @@ flock -n 9 || fail "already running" 4
 # SIGKILL, so it is abandoned rather than waited on.
 run_with_deadline() {
     local secs=$1; shift
-    "$@" &
+    # 9>&-: a child stuck in I/O must not keep holding the helper's lock.
+    "$@" 9>&- &
     local pid=$! start=$SECONDS
     while kill -0 "$pid" 2>/dev/null; do
         if [ $((SECONDS - start)) -ge "$secs" ]; then
@@ -64,13 +74,13 @@ run_with_deadline() {
     wait "$pid"
 }
 
-timer_was_active=0
 port_off=0
 on_exit() {
     # Whatever happened, never leave the drive's port unpowered.
     if [ "$port_off" = 1 ]; then
         for hub in $HUBS; do
-            run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null
+            run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null \
+                || log "uhubctl could not switch on hub $hub port $PORT while exiting"
         done
         log "switched port $PORT back on while exiting"
     fi
@@ -79,18 +89,24 @@ on_exit() {
 restore_timer() {
     # Only resume the catalogue sync when the drive is really back: with the
     # mount point empty it would copy the whole catalogue onto the root disk.
-    if [ "$timer_was_active" = 1 ]; then
+    if [ -n "$SYNC_TIMER" ] && [ -e "$SYNC_MARKER" ]; then
         if mountpoint -q "$MOUNT"; then
-            systemctl start "$SYNC_TIMER" && log "resumed $SYNC_TIMER"
+            systemctl start "$SYNC_TIMER" && rm -f "$SYNC_MARKER" && log "resumed $SYNC_TIMER"
         else
             log "left $SYNC_TIMER stopped: drive is not mounted"
         fi
     fi
 }
+
+if [ "${1:-}" = "--resume-sync" ]; then
+    restore_timer
+    exit 0
+fi
+
 trap on_exit EXIT
 
 if [ -n "$SYNC_TIMER" ] && systemctl is-active --quiet "$SYNC_TIMER"; then
-    timer_was_active=1
+    touch "$SYNC_MARKER"
     systemctl stop "$SYNC_TIMER"
     log "paused $SYNC_TIMER"
     service="${SYNC_TIMER%.timer}.service"
@@ -138,10 +154,15 @@ if [ "$switched_off" -gt 0 ]; then
     log "port $PORT off, waiting ${OFF_SECONDS}s"
     sleep "$OFF_SECONDS"
 fi
+all_on=1
 for hub in $HUBS; do
-    run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null || log "uhubctl could not switch on hub $hub port $PORT"
+    if ! run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null; then
+        all_on=0
+        log "uhubctl could not switch on hub $hub port $PORT"
+    fi
 done
-port_off=0
+# Stay armed until every hub half is back on: the EXIT trap retries the rest.
+[ "$all_on" = 1 ] && port_off=0
 [ "$switched_off" -gt 0 ] || log "power was never cut (no hub port switched off)"
 
 fstab_src=$(findmnt -s -n -o SOURCE --mountpoint "$MOUNT")

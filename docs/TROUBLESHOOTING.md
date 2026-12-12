@@ -257,6 +257,9 @@ Setup: MINIPC-SETUP.md 6.2.2.
    `sudo dmesg -T | tail` for `recovery complete`). No fsck needed — the errors are clean read
    failures from the hang, not corruption.
 3. Verify: `df -h /media/nomad/Nomad4TBOne` shows 3.6T, and a file reads end-to-end.
+4. Check the catalogue sync is running again: `systemctl is-active nomad-master-sync.timer`. kj-controller resumes it
+   by itself once the drive answers. If it says `inactive`, start it with `sudo systemctl start nomad-master-sync.timer`,
+   but only after step 3 passes: with the drive unmounted, the sync would copy the whole catalogue onto the root disk.
 
 **What does NOT work** (tried during the incident): `umount` + USB unbind/rebind
 (`/sys/bus/usb/drivers/usb/{unbind,bind}`), xHCI PCI unbind/rebind, `uhubctl` (no per-port
