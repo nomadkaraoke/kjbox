@@ -49,7 +49,7 @@ class _FakeCycler:
 
     def status(self):
         return {'state': 'running' if self.calls else 'idle', 'attempts': 0,
-                'manual': bool(self.calls), 'last_finished': None, 'last_result': ''}
+                'manual': bool(self.calls), 'last_finished': None, 'last_ok': None, 'last_result': ''}
 
     @property
     def state(self):

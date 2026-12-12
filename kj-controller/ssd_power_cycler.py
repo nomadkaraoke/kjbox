@@ -46,6 +46,7 @@ class SsdPowerCycler:
         self._attempts_this_outage = 0
         self._manual = False  # the current/last run was the KJ's button
         self._last_result = ''  # the helper's last line, e.g. "RESULT ok: ..."
+        self._last_ok = None  # outcome of the last finished run; survives outage_ended()
 
     @property
     def available(self):
@@ -68,6 +69,7 @@ class SsdPowerCycler:
                 'manual': self._manual,
                 'last_started': self._last_started,
                 'last_finished': self._last_finished,
+                'last_ok': self._last_ok,
                 'last_result': self._last_result,
             }
 
@@ -98,12 +100,15 @@ class SsdPowerCycler:
                     self.config)
 
     def gave_up(self):
-        """True once automatic attempts for this outage are used up and none is
-        running. Holds even when the last run reported success: the monitor
-        only calls this while the drive is still failing."""
+        """True when nothing more will happen automatically and the drive is
+        still failing (the monitor only asks while it is): the automatic
+        attempts for this outage are used up, or the KJ's own Restart SSD has
+        finished. Holds even when the last run reported success."""
         with self._lock:
-            return (self._state != 'running'
-                    and self._attempts_this_outage >= MAX_AUTO_ATTEMPTS)
+            if self._state == 'running':
+                return False
+            return (self._attempts_this_outage >= MAX_AUTO_ATTEMPTS
+                    or (self._manual and self._state in ('ok', 'failed')))
 
     def maybe_start(self, reason):
         """Start a power-cycle in the background if allowed. True if started."""
@@ -163,6 +168,7 @@ class SsdPowerCycler:
         with self._lock:
             self._state = 'ok' if ok else 'failed'
             self._last_finished = self._clock()
+            self._last_ok = ok
             self._last_output = output[-2000:]
             summary = output.splitlines()[-1] if output else '(no output)'
             self._last_result = summary

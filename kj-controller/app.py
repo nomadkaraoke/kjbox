@@ -280,7 +280,7 @@ def _install_external_media_monitor(flask_app, cfg, start):
             # Sleep mode powers the SSD off on purpose: no banner, no recovery.
             paused=lambda: bool(
                 getattr(flask_app, 'sleep_manager', None)
-                and flask_app.sleep_manager.is_sleeping()
+                and flask_app.sleep_manager.ssd_away_on_purpose()
             ),
         )
         flask_app.external_media_monitor = monitor

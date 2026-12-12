@@ -22,7 +22,7 @@ def _patch_status(page, ssd_power, alert):
 
 def test_restart_button_on_banner_after_auto_restart_gave_up(app_page):
     page = app_page
-    _patch_status(page, {"state": "failed", "manual": False, "last_finished": 1797091000,
+    _patch_status(page, {"state": "failed", "manual": False, "last_finished": 1797091000, "last_ok": False,
                          "last_result": "ssd-power-cycle: RESULT failed: drive did not come back within 60s (replug it)"},
                   ALERT)
     posted = []
@@ -30,7 +30,7 @@ def test_restart_button_on_banner_after_auto_restart_gave_up(app_page):
     def restart(route):
         posted.append(route.request.method)
         route.fulfill(status=200, content_type="application/json",
-                      body=json.dumps({"started": True, "ssd_power": {"state": "running", "manual": True,
+                      body=json.dumps({"started": True, "ssd_power": {"state": "running", "manual": True, "last_ok": None,
                                                                      "last_finished": None, "last_result": ""}}))
     page.route("**/system/ssd-restart", restart)
 
@@ -48,7 +48,7 @@ def test_restart_button_on_banner_after_auto_restart_gave_up(app_page):
 
 def test_system_panel_shows_last_failure_reason(app_page):
     page = app_page
-    _patch_status(page, {"state": "failed", "manual": True, "last_finished": 1797091000,
+    _patch_status(page, {"state": "failed", "manual": True, "last_finished": 1797091000, "last_ok": False,
                          "last_result": "ssd-power-cycle: RESULT failed: drive is back but /mnt/x would not mount"},
                   None)
     status = page.locator("#ssd-power-status")

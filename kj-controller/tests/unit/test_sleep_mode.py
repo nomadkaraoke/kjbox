@@ -229,3 +229,19 @@ class TestExitSleep:
 
         assert result['active'] is False  # wake still completed
         assert any('VLC restart' in e for e in result['errors'])
+
+
+
+def test_ssd_away_on_purpose_covers_entering_and_exiting(tmp_path, monkeypatch):
+    import sleep_mode
+    monkeypatch.setattr(sleep_mode, 'SLEEP_FLAG', str(tmp_path / 'flag'))
+    mgr = sleep_mode.SleepManager()
+    assert not mgr.ssd_away_on_purpose()
+    mgr._entering = True
+    assert mgr.ssd_away_on_purpose()  # flag not written yet, drive going off
+    mgr._entering = False
+    (tmp_path / 'flag').touch()
+    assert mgr.ssd_away_on_purpose()
+    (tmp_path / 'flag').unlink()
+    mgr._exiting = True
+    assert mgr.ssd_away_on_purpose()  # flag already gone, drive powering up

@@ -113,8 +113,9 @@ class ExternalMediaMonitor:
             alert['recovery'] = state if state != 'idle' else 'pending'
             if cycler.gave_up():
                 alert['recovery'] = 'failed'
+                what = 'the restart' if status.get('manual') else 'the automatic restart'
                 alert['message'] = (
-                    f"SSD disconnected ({label}): the automatic restart didn't fix it, "
+                    f"SSD disconnected ({label}): {what} didn't fix it, "
                     "unplug and replug it now!"
                 )
             elif state == 'running' and status.get('manual'):

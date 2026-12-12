@@ -32,6 +32,12 @@ class SleepManager:
         """Check if sleep mode is currently active."""
         return os.path.exists(SLEEP_FLAG)
 
+    def ssd_away_on_purpose(self):
+        """True while sleep mode has the library SSD off, including the
+        entering/exiting window when the scripts are switching it off/on (the
+        flag file only exists between those)."""
+        return self._entering or self._exiting or self.is_sleeping()
+
     def get_status(self):
         """Return current sleep mode status with details."""
         sleeping = self.is_sleeping()

@@ -790,9 +790,9 @@ function updateSsdPower(power, alert) {
     let text = '';
     if (running) {
         text = 'Restarting the SSD, back in about 30 seconds.';
-    } else if (power && power.state === 'failed') {
+    } else if (power && power.last_finished && power.last_ok === false) {
         text = `Last restart failed: ${_ssdResultReason(power.last_result)}`;
-    } else if (power && power.state === 'ok' && power.last_finished) {
+    } else if (power && power.last_finished && power.last_ok) {
         const at = new Date(power.last_finished * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
         text = `Restarted at ${at}.`;
     }

@@ -416,3 +416,38 @@ def test_entering_sleep_clears_an_existing_alert(tmp_path, monkeypatch):
     sleeping[0] = True
     mon.check_once()
     assert mon.alert is None
+
+
+def test_manual_restart_that_did_not_fix_it_says_replug(conf):
+    runner = FakeRunner(returncode=0)
+    cycler = _cycler(conf, runner)
+    cycler.manual_start()
+    _wait_finished(cycler, runner)
+    assert cycler.gave_up()  # no automatic retry is coming after a manual run
+    st = cycler.status()
+    assert st['last_ok'] is True and st['last_finished']
+
+
+def test_last_outcome_survives_the_drive_recovering(conf):
+    runner = FakeRunner(returncode=0)
+    cycler = _cycler(conf, runner)
+    cycler.manual_start()
+    _wait_finished(cycler, runner)
+    cycler.outage_ended()
+    st = cycler.status()
+    assert st['state'] == 'idle'
+    assert st['last_ok'] is True and st['last_finished'] is not None
+    assert not cycler.gave_up()
+
+
+def test_banner_after_failed_manual_restart(tmp_path, monkeypatch):
+    cycler = StubCycler()
+    mon = _failing_monitor(tmp_path, monkeypatch, cycler)
+    for _ in range(FAILURE_THRESHOLD):
+        mon.check_once()
+    cycler.state = 'failed'
+    cycler._gave_up = True
+    cycler.status = lambda: {'state': 'failed', 'attempts': 0, 'manual': True}
+    alert = mon.alert
+    assert alert['recovery'] == 'failed'
+    assert "the restart didn't fix it, unplug and replug it now" in alert['message']

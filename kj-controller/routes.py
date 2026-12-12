@@ -3354,6 +3354,7 @@ def _ssd_power_status():
         'state': st['state'],
         'manual': st['manual'],
         'last_finished': st['last_finished'],
+        'last_ok': st['last_ok'],
         'last_result': st['last_result'],
     }
 
