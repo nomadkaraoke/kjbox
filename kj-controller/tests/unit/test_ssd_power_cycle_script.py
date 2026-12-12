@@ -256,3 +256,42 @@ def test_drive_commands_do_not_inherit_the_lock_fd(env):
     stub.write_text('#!/bin/bash\nls /dev/fd > "$STATE/sync_fds"\n')
     assert run(env).returncode == 0
     assert '9' not in (env['state'] / 'sync_fds').read_text().split()
+
+
+def run_mode(env, mode, timeout=60):
+    return subprocess.run(['bash', str(SCRIPT), mode], env=env['env'],
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def test_power_off_leaves_the_drive_off(env):
+    r = run_mode(env, '--power-off')
+    assert r.returncode == 0, r.stdout
+    assert 'RESULT ok: drive powered off' in r.stdout
+    assert (env['state'] / 'power').read_text().strip() == 'off'
+    assert not (env['state'] / 'mounted').exists()
+    assert (env['state'] / 'drive_shutdown').exists()
+    assert not any(c.endswith('-a on') for c in calls(env))
+    # sync stays paused, with the marker, until the drive is back
+    assert not (env['state'] / 'timer').exists() and marker(env).exists()
+
+
+def test_power_on_after_power_off_remounts_and_resumes_sync(env):
+    run_mode(env, '--power-off')
+    r = run_mode(env, '--power-on')
+    assert r.returncode == 0, r.stdout
+    assert (env['state'] / 'power').read_text().strip() == 'on'
+    assert (env['state'] / 'mounted').exists()
+    assert (env['state'] / 'timer').exists() and not marker(env).exists()
+
+
+def test_power_off_that_cannot_cut_power_fails_and_powers_back_on(env):
+    (env['state'] / 'uhubctl_fails').touch()
+    r = run_mode(env, '--power-off')
+    assert r.returncode == 1
+    assert 'could not switch port 1 off' in r.stdout
+
+
+def test_unknown_mode_is_rejected(env):
+    r = run_mode(env, '--explode')
+    assert r.returncode == 2
+    assert not any(c.startswith('uhubctl') for c in (calls(env) if (env['state'] / 'calls').exists() else []))

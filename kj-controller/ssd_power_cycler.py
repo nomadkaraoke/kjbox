@@ -44,6 +44,8 @@ class SsdPowerCycler:
         self._last_finished = None
         self._last_output = ''
         self._attempts_this_outage = 0
+        self._manual = False  # the current/last run was the KJ's button
+        self._last_result = ''  # the helper's last line, e.g. "RESULT ok: ..."
 
     @property
     def available(self):
@@ -63,8 +65,10 @@ class SsdPowerCycler:
             return {
                 'state': self._state,
                 'attempts': self._attempts_this_outage,
+                'manual': self._manual,
                 'last_started': self._last_started,
                 'last_finished': self._last_finished,
+                'last_result': self._last_result,
             }
 
     def outage_ended(self):
@@ -115,6 +119,7 @@ class SsdPowerCycler:
                     and now - self._last_started < MIN_SECONDS_BETWEEN_ATTEMPTS):
                 return False
             self._state = 'running'
+            self._manual = False
             self._last_started = now
             self._attempts_this_outage += 1
             attempt = self._attempts_this_outage
@@ -124,6 +129,22 @@ class SsdPowerCycler:
         )
         threading.Thread(target=self._run, daemon=True, name='ssd-power-cycle').start()
         return True
+
+    def manual_start(self):
+        """The KJ pressed "Restart SSD". Ignores the automatic attempt limits
+        (it's a person deciding) but never runs two at once. Returns (started,
+        reason) where reason is 'unavailable' or 'running' when not started."""
+        if not self.available:
+            return False, 'unavailable'
+        with self._lock:
+            if self._state == 'running':
+                return False, 'running'
+            self._state = 'running'
+            self._manual = True
+            self._last_started = self._clock()
+        log_message("Library SSD power-cycle starting: KJ pressed Restart SSD", self.config)
+        threading.Thread(target=self._run, daemon=True, name='ssd-power-cycle').start()
+        return True, None
 
     def _run(self):
         ok = False
@@ -143,7 +164,8 @@ class SsdPowerCycler:
             self._state = 'ok' if ok else 'failed'
             self._last_finished = self._clock()
             self._last_output = output[-2000:]
-        summary = output.splitlines()[-1] if output else '(no output)'
+            summary = output.splitlines()[-1] if output else '(no output)'
+            self._last_result = summary
         log_message(
             f"Library SSD power-cycle {'succeeded' if ok else 'FAILED'}: {summary}",
             self.config,

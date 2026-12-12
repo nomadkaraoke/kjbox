@@ -39,3 +39,61 @@ def test_status_clears_alert_once_mount_recovers(flask_app, flask_test_client, t
     mon.config['external_media_mount'] = str(tmp_path)
     mon.check_once()
     assert flask_test_client.get('/status').get_json()['external_media_alert'] is None
+
+
+class _FakeCycler:
+    def __init__(self, available=True, result=(True, None)):
+        self.available = available
+        self.result = result
+        self.calls = 0
+
+    def status(self):
+        return {'state': 'running' if self.calls else 'idle', 'attempts': 0,
+                'manual': bool(self.calls), 'last_finished': None, 'last_result': ''}
+
+    @property
+    def state(self):
+        return self.status()['state']
+
+    def manual_start(self):
+        self.calls += 1
+        return self.result
+
+    def gave_up(self):
+        return False
+
+
+def test_status_ssd_power_null_without_hub(flask_app, flask_test_client):
+    flask_app.external_media_monitor.power_cycler = _FakeCycler(available=False)
+    assert flask_test_client.get('/status').get_json()['ssd_power'] is None
+
+
+def test_ssd_restart_starts_power_cycle(flask_app, flask_test_client):
+    cycler = _FakeCycler()
+    flask_app.external_media_monitor.power_cycler = cycler
+    assert flask_test_client.get('/status').get_json()['ssd_power']['state'] == 'idle'
+    resp = flask_test_client.post('/system/ssd-restart')
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body['started'] is True and body['ssd_power']['state'] == 'running'
+    assert cycler.calls == 1
+
+
+def test_ssd_restart_refused_while_running(flask_app, flask_test_client):
+    flask_app.external_media_monitor.power_cycler = _FakeCycler(result=(False, 'running'))
+    resp = flask_test_client.post('/system/ssd-restart')
+    assert resp.status_code == 409 and resp.get_json()['error'] == 'running'
+
+
+def test_ssd_restart_unavailable_without_monitor(flask_app, flask_test_client):
+    flask_app.external_media_monitor = None
+    resp = flask_test_client.post('/system/ssd-restart')
+    assert resp.status_code == 409 and resp.get_json()['error'] == 'unavailable'
+
+
+def test_ssd_restart_blocked_in_sleep_mode(flask_app, flask_test_client, monkeypatch):
+    cycler = _FakeCycler()
+    flask_app.external_media_monitor.power_cycler = cycler
+    monkeypatch.setattr(flask_app.sleep_manager, 'is_sleeping', lambda: True)
+    resp = flask_test_client.post('/system/ssd-restart')
+    assert resp.status_code == 409 and cycler.calls == 0

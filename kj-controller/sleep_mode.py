@@ -11,6 +11,9 @@ SLEEP_FLAG = '/tmp/kj-sleep-mode'
 SLEEP_STATE = '/tmp/kj-sleep-state.json'
 ENTER_SCRIPT = os.path.join(APP_DIR, 'sleep-enter.sh')
 EXIT_SCRIPT = os.path.join(APP_DIR, 'sleep-exit.sh')
+# The scripts power the library SSD off/on through ssd-power-cycle.sh, whose
+# own deadlines can add up to a few minutes on a misbehaving drive.
+SCRIPT_TIMEOUT_SECONDS = 300
 
 
 class SleepManager:
@@ -96,7 +99,7 @@ class SleepManager:
             log_message("Sleep mode: running sleep-enter.sh...", cfg)
             result = subprocess.run(
                 [ENTER_SCRIPT, SLEEP_STATE],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, text=True, timeout=SCRIPT_TIMEOUT_SECONDS,
             )
             if result.returncode != 0:
                 errors.append(f"sleep-enter.sh failed: {result.stderr}")
@@ -133,7 +136,7 @@ class SleepManager:
             log_message("Sleep mode: running sleep-exit.sh...", cfg)
             result = subprocess.run(
                 [EXIT_SCRIPT, SLEEP_STATE],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, text=True, timeout=SCRIPT_TIMEOUT_SECONDS,
             )
             if result.returncode != 0:
                 errors.append(f"sleep-exit.sh failed: {result.stderr}")

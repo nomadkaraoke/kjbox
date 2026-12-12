@@ -16,11 +16,15 @@
 #   OFF_SECONDS=10                   # how long the port stays unpowered
 #   SYNC_TIMER=nomad-master-sync.timer  # paused while the drive is away
 #
-# `ssd-power-cycle.sh --resume-sync` only resumes a catalogue sync this helper
-# paused, once the drive is mounted again (kj-controller calls it when the drive
-# recovers, e.g. after a manual replug).
+# Modes:
+#   --cycle (default)  power-cycle and remount (hung drive, or the KJ's "Restart SSD")
+#   --power-off        unmount, clean shutdown, port off, and leave it off (sleep mode)
+#   --power-on         port on, wait for the drive, remount (waking from sleep)
+#   --resume-sync      only resume a catalogue sync this helper paused, once the
+#                      drive is mounted again (kj-controller calls it when the
+#                      drive recovers, e.g. after a manual replug)
 #
-# Exit codes: 0 remounted, 1 failed, 3 not configured, 4 already running.
+# Exit codes: 0 done, 1 failed, 2 bad mode, 3 not configured, 4 already running.
 
 set -u
 
@@ -98,95 +102,133 @@ restore_timer() {
     fi
 }
 
-if [ "${1:-}" = "--resume-sync" ]; then
-    restore_timer
-    exit 0
-fi
+MODE="${1:---cycle}"
+case "$MODE" in
+    --resume-sync) restore_timer; exit 0 ;;
+    --cycle|--power-off|--power-on) ;;
+    *) fail "unknown mode $MODE (use --cycle, --power-off, --power-on or --resume-sync)" 2 ;;
+esac
 
 trap on_exit EXIT
 
-if [ -n "$SYNC_TIMER" ] && systemctl is-active --quiet "$SYNC_TIMER"; then
-    touch "$SYNC_MARKER"
-    systemctl stop "$SYNC_TIMER"
-    log "paused $SYNC_TIMER"
-    service="${SYNC_TIMER%.timer}.service"
-    for _ in $(seq 1 30); do
-        systemctl is-active --quiet "$service" || break
-        sleep 1
-    done
-fi
-
-disk=""
-graceful=1
-if mountpoint -q "$MOUNT"; then
-    src=$(findmnt -n -o SOURCE --mountpoint "$MOUNT")
-    disk=$(lsblk -no PKNAME "$src" 2>/dev/null | head -1)
-    run_with_deadline 10 sync -f "$MOUNT" || { log "sync did not finish (drive not responding)"; graceful=0; }
-    if run_with_deadline 15 umount "$MOUNT"; then
-        log "unmounted $MOUNT"
-    else
-        graceful=0
-        run_with_deadline 10 umount -l "$MOUNT" || fail "could not unmount $MOUNT"
-        log "lazily unmounted $MOUNT (drive busy or not responding)"
+pause_sync() {
+    if [ -n "$SYNC_TIMER" ] && systemctl is-active --quiet "$SYNC_TIMER"; then
+        touch "$SYNC_MARKER"
+        systemctl stop "$SYNC_TIMER"
+        log "paused $SYNC_TIMER"
+        local service="${SYNC_TIMER%.timer}.service"
+        for _ in $(seq 1 30); do
+            systemctl is-active --quiet "$service" || break
+            sleep 1
+        done
     fi
-else
-    log "$MOUNT was not mounted"
-fi
+}
 
-if [ "$graceful" = 1 ] && [ -n "$disk" ]; then
-    if run_with_deadline 20 udisksctl power-off -b "/dev/$disk" --no-user-interaction >/dev/null; then
-        log "drive shut down cleanly (/dev/$disk)"
+# Unmount (lazily if the drive is hung or busy), then give the NVMe a clean
+# shutdown if it still answers.
+take_drive_offline() {
+    local disk="" graceful=1 src
+    if mountpoint -q "$MOUNT"; then
+        src=$(findmnt -n -o SOURCE --mountpoint "$MOUNT")
+        disk=$(lsblk -no PKNAME "$src" 2>/dev/null | head -1)
+        run_with_deadline 10 sync -f "$MOUNT" || { log "sync did not finish (drive not responding)"; graceful=0; }
+        if run_with_deadline 15 umount "$MOUNT"; then
+            log "unmounted $MOUNT"
+        else
+            graceful=0
+            run_with_deadline 10 umount -l "$MOUNT" || fail "could not unmount $MOUNT"
+            log "lazily unmounted $MOUNT (drive busy or not responding)"
+        fi
     else
-        log "clean drive shutdown failed, cutting power anyway"
+        log "$MOUNT was not mounted"
     fi
-fi
+    if [ "$graceful" = 1 ] && [ -n "$disk" ]; then
+        if run_with_deadline 20 udisksctl power-off -b "/dev/$disk" --no-user-interaction >/dev/null; then
+            log "drive shut down cleanly (/dev/$disk)"
+        else
+            log "clean drive shutdown failed, cutting power anyway"
+        fi
+    fi
+}
 
 switched_off=0
-for hub in $HUBS; do
-    port_off=1
-    if run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a off >/dev/null; then
-        switched_off=$((switched_off + 1))
-    else
-        log "uhubctl could not switch off hub $hub port $PORT"
-    fi
-done
-if [ "$switched_off" -gt 0 ]; then
-    log "port $PORT off, waiting ${OFF_SECONDS}s"
-    sleep "$OFF_SECONDS"
-fi
-all_on=1
-for hub in $HUBS; do
-    if ! run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null; then
-        all_on=0
-        log "uhubctl could not switch on hub $hub port $PORT"
-    fi
-done
-# Stay armed until every hub half is back on: the EXIT trap retries the rest.
-[ "$all_on" = 1 ] && port_off=0
-[ "$switched_off" -gt 0 ] || log "power was never cut (no hub port switched off)"
+port_power_off() {
+    for hub in $HUBS; do
+        port_off=1
+        if run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a off >/dev/null; then
+            switched_off=$((switched_off + 1))
+        else
+            log "uhubctl could not switch off hub $hub port $PORT"
+        fi
+    done
+}
 
-fstab_src=$(findmnt -s -n -o SOURCE --mountpoint "$MOUNT")
-[ -n "$fstab_src" ] || fail "$MOUNT is not in /etc/fstab"
-dev=""
-start=$SECONDS
-while [ $((SECONDS - start)) -lt "$DEVICE_WAIT" ]; do
-    dev=$(findfs "$fstab_src" 2>/dev/null) || dev=""
-    if [ -n "$dev" ] && [ "$(blockdev --getsize64 "$dev" 2>/dev/null || echo 0)" -gt 0 ]; then
-        break
-    fi
-    dev=""
-    sleep 1
-done
-[ -n "$dev" ] || fail "drive did not come back within ${DEVICE_WAIT}s (replug it)"
-log "drive is back as $dev"
+all_on=0
+port_power_on() {
+    all_on=1
+    for hub in $HUBS; do
+        if ! run_with_deadline 20 uhubctl -l "$hub" -p "$PORT" -a on >/dev/null; then
+            all_on=0
+            log "uhubctl could not switch on hub $hub port $PORT"
+        fi
+    done
+    # Stay armed until every hub half is back on: the EXIT trap retries the rest.
+    if [ "$all_on" = 1 ]; then port_off=0; fi
+}
 
-# systemd may already have mounted it from fstab when the device appeared.
-for _ in $(seq 1 3); do
-    mountpoint -q "$MOUNT" && break
-    run_with_deadline 20 mount "$MOUNT" >/dev/null 2>&1 && break
-    sleep 1
-done
-mountpoint -q "$MOUNT" || fail "drive is back but $MOUNT would not mount"
-[ "$switched_off" -gt 0 ] || fail "remounted, but power was never cut"
-log "RESULT ok: $MOUNT remounted"
+# Wait for the drive to reappear with a real size, then mount it.
+bring_drive_back() {
+    local fstab_src dev="" start=$SECONDS
+    fstab_src=$(findmnt -s -n -o SOURCE --mountpoint "$MOUNT")
+    [ -n "$fstab_src" ] || fail "$MOUNT is not in /etc/fstab"
+    while [ $((SECONDS - start)) -lt "$DEVICE_WAIT" ]; do
+        dev=$(findfs "$fstab_src" 2>/dev/null) || dev=""
+        if [ -n "$dev" ] && [ "$(blockdev --getsize64 "$dev" 2>/dev/null || echo 0)" -gt 0 ]; then
+            break
+        fi
+        dev=""
+        sleep 1
+    done
+    [ -n "$dev" ] || fail "drive did not come back within ${DEVICE_WAIT}s (replug it)"
+    log "drive is back as $dev"
+    # systemd may already have mounted it from fstab when the device appeared.
+    for _ in $(seq 1 3); do
+        mountpoint -q "$MOUNT" && break
+        run_with_deadline 20 mount "$MOUNT" >/dev/null 2>&1 && break
+        sleep 1
+    done
+    mountpoint -q "$MOUNT" || fail "drive is back but $MOUNT would not mount"
+}
+
+case "$MODE" in
+    --cycle)
+        pause_sync
+        take_drive_offline
+        port_power_off
+        if [ "$switched_off" -gt 0 ]; then
+            log "port $PORT off, waiting ${OFF_SECONDS}s"
+            sleep "$OFF_SECONDS"
+        else
+            log "power was never cut (no hub port switched off)"
+        fi
+        port_power_on
+        bring_drive_back
+        [ "$switched_off" -gt 0 ] || fail "remounted, but power was never cut"
+        log "RESULT ok: $MOUNT remounted"
+        ;;
+    --power-off)
+        # Sleep mode: leave the drive switched off until --power-on.
+        pause_sync
+        take_drive_offline
+        port_power_off
+        [ "$switched_off" -gt 0 ] || fail "could not switch port $PORT off"
+        port_off=0  # off on purpose: the EXIT trap must not switch it back on
+        log "RESULT ok: drive powered off"
+        ;;
+    --power-on)
+        port_power_on
+        bring_drive_back
+        log "RESULT ok: $MOUNT remounted"
+        ;;
+esac
 exit 0

@@ -331,3 +331,88 @@ def test_outage_ended_only_called_when_an_outage_ends(tmp_path, monkeypatch):
     mon.check_once()
     mon.check_once()
     assert cycler.ended == 1
+
+
+# --- KJ "Restart SSD" button -----------------------------------------------
+
+
+def test_manual_start_ignores_auto_limits_and_keeps_auto_budget(conf):
+    runner = FakeRunner(returncode=1)
+    clock = FakeClock()
+    cycler = _cycler(conf, runner, clock)
+    for _ in range(MAX_AUTO_ATTEMPTS):
+        runner.done.clear()
+        cycler.maybe_start('hung')
+        _wait_finished(cycler, runner)
+        clock.now += MIN_SECONDS_BETWEEN_ATTEMPTS + 1
+    assert cycler.gave_up()
+    runner.done.clear()
+    started, reason = cycler.manual_start()  # straight away, past the cap
+    assert (started, reason) == (True, None)
+    assert cycler.status()['manual'] is True
+    _wait_finished(cycler, runner)
+    assert len(runner.calls) == MAX_AUTO_ATTEMPTS + 1
+    assert cycler.status()['attempts'] == MAX_AUTO_ATTEMPTS
+
+
+def test_manual_start_refuses_when_running_or_unavailable(conf, tmp_path):
+    runner = FakeRunner()
+    runner.release.clear()
+    cycler = _cycler(conf, runner)
+    assert cycler.manual_start() == (True, None)
+    assert cycler.manual_start() == (False, 'running')
+    runner.release.set()
+    _wait_finished(cycler, runner)
+    assert _cycler(str(tmp_path / 'none.conf'), FakeRunner()).manual_start() == (False, 'unavailable')
+
+
+def test_status_reports_last_result_line(conf):
+    runner = FakeRunner(returncode=1, stdout='ssd-power-cycle: x\nssd-power-cycle: RESULT failed: drive did not come back\n')
+    cycler = _cycler(conf, runner)
+    cycler.manual_start()
+    _wait_finished(cycler, runner)
+    assert cycler.status()['last_result'] == 'ssd-power-cycle: RESULT failed: drive did not come back'
+
+
+def test_manual_restart_banner_text(tmp_path, monkeypatch):
+    cycler = StubCycler()
+    mon = _failing_monitor(tmp_path, monkeypatch, cycler, mounted=False)
+    for _ in range(FAILURE_THRESHOLD):
+        mon.check_once()
+    cycler.state = 'running'
+    cycler.status = lambda: {'state': 'running', 'attempts': 0, 'manual': True}
+    alert = mon.alert
+    assert alert['recovery'] == 'running'
+    assert alert['message'].startswith('Restarting the SSD')
+
+
+# --- sleep mode -----------------------------------------------------------
+
+
+def test_paused_monitor_never_alerts_or_probes(tmp_path, monkeypatch):
+    probes = []
+    monkeypatch.setattr(ExternalMediaMonitor, '_probe',
+                        staticmethod(lambda m: probes.append(m) or False))
+    cycler = StubCycler()
+    sleeping = [True]
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)},
+                               power_cycler=cycler, paused=lambda: sleeping[0])
+    for _ in range(AUTO_POWER_CYCLE_THRESHOLD + 2):
+        mon.check_once()
+    assert mon.alert is None and probes == [] and cycler.starts == []
+    sleeping[0] = False  # woke, drive still not back
+    for _ in range(FAILURE_THRESHOLD):
+        mon.check_once()
+    assert mon.alert is not None
+
+
+def test_entering_sleep_clears_an_existing_alert(tmp_path, monkeypatch):
+    sleeping = [False]
+    monkeypatch.setattr(ExternalMediaMonitor, '_probe', staticmethod(lambda m: False))
+    mon = ExternalMediaMonitor({'external_media_mount': str(tmp_path)}, paused=lambda: sleeping[0])
+    for _ in range(FAILURE_THRESHOLD):
+        mon.check_once()
+    assert mon.alert is not None
+    sleeping[0] = True
+    mon.check_once()
+    assert mon.alert is None

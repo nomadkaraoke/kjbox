@@ -247,7 +247,8 @@ so don't go trying other versions: replug the drive.
 **Automatic fix (since v0.157.0, 2026-12-11):** the drive is on a power-switching USB hub, so kj-controller
 power-cycles it by itself about 20 s after reads start failing. The banner says "restarting it automatically", the
 library is back in about 30 s, and the banner clears. Look for `Library SSD power-cycle` in
-`journalctl -u kj-controller`. After 2 failed attempts the banner asks for a replug. A drive you unmounted on purpose
+`journalctl -u kj-controller`. After 2 failed attempts the banner asks for a replug. Before replugging, try **Restart SSD** on the banner or in
+System → Library SSD (since v0.158.0): it runs the same power-cycle again on demand. A drive you unmounted on purpose
 is never power-cycled. Run it by hand (no show on): `sudo /opt/nomad/kjbox/kj-controller/ssd-power-cycle.sh`.
 Setup: MINIPC-SETUP.md 6.2.2.
 

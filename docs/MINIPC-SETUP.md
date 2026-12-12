@@ -932,6 +932,11 @@ When the drive fails real reads for ~20 s, kj-controller power-cycles it by itse
 the NVMe a clean shutdown when it still answers, cut the port's power for 10 s, restore it, remount, resume the sync.
 At most 2 automatic attempts per outage, at least 2 minutes apart. After that the banner asks for a replug.
 
+The KJ can also do it by hand: **Restart SSD** on the red banner (once the automatic restart isn't running) and in
+System → Library SSD. Two clicks to confirm; it ignores the automatic attempt limits. Sleep mode uses the same helper:
+entering sleep unmounts the drive, shuts it down and switches its port off (`--power-off`); waking switches it on and
+remounts it (`--power-on`). The drive monitor stays quiet while sleep mode is on.
+
 Setup (once per box):
 ```bash
 sudo apt install uhubctl
