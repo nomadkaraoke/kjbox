@@ -1,0 +1,43 @@
+{
+  "slug": "2026-last-karaoke",
+  "event": {
+    "name": "Karaoke at Babylon Kino: last one of the year",
+    "start": "2026-12-17T21:00",
+    "end": "2026-12-18T03:00"
+  },
+  "sticker": ["LAST ONE", "OF 2026!"],
+  "title": "Karaoke",
+  "venue": "Babylon Kino - Five Points",
+  "date": "This Thu, Dec 17",
+  "time": "9pm-3am",
+  "quip": "Then I'm away. Back Thu Jan 14!",
+  "features": [
+    {"icon": "1f3a4", "text": "Sing it now or hum it till January"},
+    {"icon": "1f37a", "text": "Cheap drinks, loud choruses"},
+    {"icon": "1f3b8", "text": "Any song you can find on YouTube"},
+    {"icon": "1f9e1", "text": "All voices welcome, no judgement"}
+  ],
+  "decorations": [
+    {"emoji": "2728", "left": -20, "top": 340, "size": 120, "rotate": -15, "blur": true},
+    {"emoji": "1f3b5", "left": 940, "top": 50, "size": 95, "rotate": 15},
+    {"emoji": "2728", "left": 970, "top": 530, "size": 130, "rotate": 20, "blur": true},
+    {"emoji": "1f3b5", "left": 35, "top": 640, "size": 65, "rotate": -15},
+    {"emoji": "2728", "left": 960, "top": 860, "size": 66, "rotate": 0, "hide_in": ["square"]}
+  ],
+  "theme": {
+    "curtain": ["#1a0b3d", "#2b1263", "#3d1a80", "#2b1263", "#140830"],
+    "swag": ["#6a35c9", "#35157a"],
+    "shadow": "#1d0b45",
+    "quip_bg": "rgba(40,16,95,0.8)"
+  },
+  "caption": "Last karaoke night of the year! 🎤 Tomorrow (Thu Dec 17), 9pm–3am at @thebabylonkino in Five Points. Then I'm away for a few weeks, back hosting Thursday January 14. Come get your song in before the break!\n\n#ColumbiaSC #FivePoints #Karaoke #ThursdayNight",
+  "post": {"when": "2026-12-16", "instagram_collab": "thebabylonkino", "status": "posted to Instagram and Facebook 2026-12-16",
+    "instagram_url": "https://www.instagram.com/nomadkaraoke/p/DhBTiT8Pkzi/",
+    "facebook": "Page post, portrait image, caption ends after the Babylon Kino tag",
+    "boost": "Instagram, staged at $20 for 1 day, audience Five Points 21+ 15mi, goal profile visits"},
+  "credits": [
+    "Emoji art: Google Noto Emoji (Apache 2.0)",
+    "Background: CSS stage curtain (template)",
+    "Fonts: Google Fonts (OFL)"
+  ]
+}

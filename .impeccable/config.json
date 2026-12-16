@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "tools/event-ads/template.html"
+        ],
+        "createdAt": "2026-12-16T18:59:38.523Z",
+        "reason": "agent: existing poster headline style of the event-ads series (a rendered PNG, not UI)"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tools/event-ads/template.html"
+        ],
+        "createdAt": "2026-12-16T18:59:38.549Z",
+        "reason": "agent: false positive, the partner logo src is set by script before rendering; visible in the output PNG"
+      }
+    ]
+  }
+}

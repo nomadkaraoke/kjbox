@@ -1,3 +1,4 @@
+import base64
 import json
 import shutil
 import sys
@@ -178,3 +179,14 @@ def test_render_without_curtain_swag(tmp_path):
 def test_render_refuses_sticker_wider_than_canvas(tmp_path):
     with pytest.raises(render.EventError, match="overflows"):
         render.render(_event(tmp_path, sticker=["GOBBLE" * 12]))
+
+
+def test_embed_fonts_inlines_every_font_file():
+    css = b"@font-face{src: url(https://x.test/a.woff2) format('woff2')} @font-face{src: url(https://x.test/b.woff2)}"
+    files = {"https://css.test": css, "https://x.test/a.woff2": b"AAA", "https://x.test/b.woff2": b"BBB"}
+    out = render.embed_fonts("https://css.test", fetch=files.__getitem__)
+    prefix = "data:text/css;base64,"
+    assert out.startswith(prefix)
+    decoded = base64.b64decode(out[len(prefix):]).decode()
+    assert "https://" not in decoded
+    assert base64.b64encode(b"AAA").decode() in decoded and base64.b64encode(b"BBB").decode() in decoded

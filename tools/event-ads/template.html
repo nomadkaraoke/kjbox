@@ -189,6 +189,13 @@ for (const d of EVENT.decorations || []) {
 // Shrink the text until nothing overflows: the column must fit the canvas height and no line may be
 // wider than the canvas. render.py reads window.__fit and refuses to write a PNG that still overflows.
 async function fit() {
+  // fonts.ready can resolve before any face has been requested, so ask for each one explicitly and
+  // fail (render.py sees the rejection) instead of writing a PNG in fallback fonts.
+  const faces = [`400 40px '${t.title_font}'`, `400 40px '${t.sticker_font}'`,
+                 `600 40px '${t.body_font}'`, `700 40px '${t.body_font}'`, `italic 600 40px '${t.body_font}'`];
+  for (const face of faces) {
+    if (!(await document.fonts.load(face)).length) throw new Error(`font did not load: ${face}`);
+  }
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
   const canvas = $('canvas'), content = $('content');

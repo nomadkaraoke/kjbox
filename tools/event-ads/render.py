@@ -14,6 +14,7 @@ into assets/emoji/ and committed, so renders are reproducible offline apart from
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import shutil
@@ -25,7 +26,7 @@ from urllib.parse import quote_plus
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
 EMOJI_DIR = ASSETS / "emoji"
-NOTO_URL = "https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/2D/svg/emoji_u{code}.svg"
+NOTO_URL = "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/2D/svg/emoji_u{code}.svg"
 VARIANTS = {"portrait": 1350, "square": 1080}
 
 DEFAULT_THEME = {
@@ -141,17 +142,41 @@ def build_html(ev: dict, variant: str) -> str:
                .replace("__EVENT_JSON__", data))
 
 
+def _download(url: str) -> bytes:
+    # a Chrome user agent, or Google Fonts serves TTF instead of woff2
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read()
+        except OSError as e:
+            if attempt == 2:
+                raise EventError(f"couldn't download {url}: {e}") from e
+
+
+def embed_fonts(href: str, fetch=_download) -> str:
+    """The Google Fonts stylesheet as a data: URL with every font file inlined, because Chrome's own
+    font downloads can fail and silently leave fallback fonts in the PNG."""
+    css = re.sub(r"url\((https://[^)]+)\)",
+                 lambda m: "url(data:font/woff2;base64," + base64.b64encode(fetch(m[1])).decode() + ")",
+                 fetch(href).decode())
+    return "data:text/css;base64," + base64.b64encode(css.encode()).decode()
+
+
 def render(event_dir: Path, copy_to: Path | None = None) -> list[Path]:
     from playwright.sync_api import sync_playwright
 
     ev = load_event(event_dir)
     outs = []
+    href = fonts_href(ev["theme"])
+    fonts = embed_fonts(href)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
         try:
             for variant, height in VARIANTS.items():
                 html = event_dir / f".{variant}.html"
-                html.write_text(build_html(ev, variant))
+                html.write_text(build_html(ev, variant).replace(href, fonts))
                 page = browser.new_page(viewport={"width": 1080, "height": height})
                 page.goto(html.as_uri())
                 page.wait_for_load_state("networkidle")
