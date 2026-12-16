@@ -20,7 +20,8 @@ uv run render.py events/2026-11-26-thanksgiving --copy-to ~/Downloads
 ```
 
 Needs Google Chrome installed (Playwright drives it; no browser download) and internet access for
-Google Fonts and any emoji not yet cached.
+Google Fonts and any emoji not yet cached. Fonts are downloaded by `render.py` and embedded in the page;
+if one can't be loaded the render fails instead of using a fallback font.
 
 ## New event
 
@@ -69,3 +70,4 @@ The render tests drive real Chrome and are skipped if it isn't available.
 |---|---|
 | 2026-10-29 Spooky Karaoke | Made by hand in GIMP before this tool existed (PNG in Andrew's Downloads). Its layout (tilted sticker + big title, venue/date/time, 4 emoji rows, logos) is what the template copies |
 | 2026-11-26 Thanksgiving | First event built with this tool |
+| 2026-12-17 Last of the year | Regular Thursday, no holiday: "last one of 2026, back Jan 14" |
