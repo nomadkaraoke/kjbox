@@ -192,7 +192,12 @@ def simulate(reqs, start, end, cfg, reactive=None):
             recent_first.append(on_stage_first)
             on_stage = None
     sang = {entry["id"] for entry in log}
-    return log, [r for r in reqs if r["id"] not in sang]
+    leftover = [r for r in reqs if r["id"] not in sang]
+    seen_ids = {r["id"] for r in leftover}
+    # Requests still queued (or not yet arrived) at closing, including generated ones.
+    leftover += [r for r in queue + pending if r["id"] not in sang and r["id"] not in seen_ids
+                 and r["t"] <= end]
+    return log, leftover
 
 
 def waits(log, unsung, start, end):
@@ -306,8 +311,7 @@ def main():
         for cfg in pols.values():
             if crowd:
                 reqs, start, end, reactive = crowd_night(crowd)
-                log, _uns = simulate([dict(r) for r in reqs], start, end, cfg, reactive)
-                unsung = []
+                log, unsung = simulate([dict(r) for r in reqs], start, end, cfg, reactive)
                 gap_row += f"| {_fmt(regular_gaps(log, start)):<28}"
             else:
                 loaded = load_night(args.db, table, label)

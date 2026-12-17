@@ -85,11 +85,12 @@ next song while one is queued. Songs after the show's first hour. The KJ's own s
 | 2026-11-26 (quiet) | 20 / 33 / 33 | 20 / 33 / 33 | 16 / 23 / 25 | 16 / 23 / 25 |
 | 2026-10-15 | 19 / 23 / 23 | 19 / 23 / 23 | 22 / 36 / 54 | 22 / 32 / 40 |
 
-Made-up nights (8 regulars; a group walks in together at 23:30; everyone keeps one song queued):
+Made-up nights (8 regulars; a group walks in together at 23:30; everyone keeps one song queued; a
+request still waiting at closing counts up to closing):
 
 | Group size | Newcomers' first song, before → now | Regulars' gap between songs, before → now |
 |---|---|---|
-| 20 | 64 / 98 / 102 → 65 / 104 / 112 | 36 / 130 / 130 → 54 / 90 / 99 |
+| 20 | 64 / 98 / 102 → 86 / 116 / 116 | 36 / 130 / 130 → 54 / 90 / 99 |
 | 12 | 47 / 64 / 68 → 60 / 86 / 91 | 90 / 90 / 94 → 63 / 90 / 90 |
 | 6 | 34 / 43 / 43 → 39 / 52 / 52 | 68 / 68 / 68 → 63 / 63 / 63 |
 
