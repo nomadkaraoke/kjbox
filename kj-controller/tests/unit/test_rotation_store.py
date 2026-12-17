@@ -1726,12 +1726,20 @@ class TestGetRecentFirstSongFlags:
         assert store.get_recent_first_song_flags(4) == [True, True, False, True]
         assert store.get_recent_first_song_flags(2) == [False, True]
 
-    def test_group_member_who_already_sang_is_not_new(self, store):
+    def test_group_with_a_new_member_counts_as_new(self, store):
+        # Mirrors the queue side (songs_sung = min across members): Bob is new.
         e = store.add_entry("Alice")
         store.update_status(e["id"], "Done")
         g = store.add_entry(None, singers=["Alice", "Bob"])
         store.update_status(g["id"], "Done")
-        assert store.get_recent_first_song_flags(2) == [True, False]
+        assert store.get_recent_first_song_flags(2) == [True, True]
+
+    def test_group_where_everyone_already_sang_is_not_new(self, store):
+        for name in ["Alice", "Bob"]:
+            store.update_status(store.add_entry(name)["id"], "Done")
+        g = store.add_entry(None, singers=["Alice", "Bob"])
+        store.update_status(g["id"], "Done")
+        assert store.get_recent_first_song_flags(1) == [False]
 
     def test_ignores_waiting_entries(self, store):
         e = store.add_entry("Alice")

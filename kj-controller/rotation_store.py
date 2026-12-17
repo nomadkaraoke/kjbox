@@ -686,7 +686,7 @@ class RotationStore:
     def get_recent_first_song_flags(self, n):
         """Return, oldest first, up to ``n`` booleans for the most recently
         performed songs tonight: True where that song was its singer's FIRST song
-        of the night (no member had a done entry before it).
+        of the night (for a group: some member had no done entry before it).
 
         Feeds Auto Order's newcomer weave, so its "at most 2 first songs in any 3
         slots" cap counts the songs that played just before the queue too.
@@ -714,7 +714,9 @@ class RotationStore:
             if not isinstance(names, list) or not names:
                 names = [row["singer"]]
             keys = [str(nm).strip().lower() for nm in names]
-            flags.append(not any(k in seen for k in keys))
+            # Same rule as the queue side (songs_sung = min across members): a
+            # group counts as a first song if ANY member hadn't sung yet.
+            flags.append(any(k not in seen for k in keys))
             seen.update(keys)
         return flags[-n:]
 
