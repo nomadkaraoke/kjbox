@@ -611,3 +611,121 @@ def test_build_entry_views_reads_priority_bias():
     assert views[0].priority_bias == 1
     assert views[1].priority_bias == -1
     assert views[2].priority_bias == 0
+
+
+# ---------------------------------------------------------------------------
+# Crowd arrivals: newcomer weave + arrival-relative fairness (2026-12)
+# ---------------------------------------------------------------------------
+
+def _first_song_flags(order):
+    seen, flags = set(), []
+    for e in order:
+        flags.append(e.sung == 0 and not (set(e.members) & seen))
+        seen.update(e.members)
+    return flags
+
+
+def _crowd_queue(n_new=6, n_regs=3):
+    """Five regulars in the locked head, a crowd of brand-new singers, then
+    regulars who've already sung three times waiting below them."""
+    spec = [("Head%d" % i, 3, 8, "head%d" % i) for i in range(5)]
+    spec += [("New%d" % i, 0, 3, "new%d" % i) for i in range(n_new)]
+    spec += [("Reg%d" % i, 3, 20 + i, "reg%d" % i) for i in range(n_regs)]
+    return _mk(spec)
+
+
+def test_crowd_is_woven_two_new_then_one_regular():
+    res = compute_auto_order(_crowd_queue())
+    flags = _first_song_flags(res.order)
+    # Never more than 2 first songs in any 3 consecutive rows.
+    assert all(sum(flags[i:i + 3]) <= 2 for i in range(len(flags)))
+    # Pattern below the locked head: N N R N N R N N R.
+    assert flags[5:] == [True, True, False, True, True, False, True, True, False]
+
+
+def test_weave_disabled_restores_new_singers_first():
+    cfg = AutoOrderConfig(newcomer_window=0)
+    res = compute_auto_order(_crowd_queue(), cfg)
+    flags = _first_song_flags(res.order)
+    assert flags[5:11] == [True] * 6  # all six newcomers jump the regulars
+
+
+def test_weave_only_holds_newcomers_back_when_someone_else_can_go():
+    # A queue of nothing but new singers: the cap is soft, everyone is still placed
+    # in their existing (already fair) order.
+    before = _mk([("N%d" % i, 0, 5, "s%d" % i) for i in range(9)])
+    res = compute_auto_order(before)
+    assert res.ordered_ids == [e.id for e in before]
+
+
+def test_recent_history_counts_toward_the_weave():
+    cfg = AutoOrderConfig(always_lock=0, lock_head=0)
+    before = _mk([("NewA", 0, 5, "a"), ("Reg", 2, 10, "r"), ("NewB", 0, 5, "b")])
+    # No history: a new singer can go first.
+    assert compute_auto_order(before, cfg).order[0].owner == "newa"
+    # Two new singers just sang: the next slot goes to someone who has sung.
+    res = compute_auto_order(before, cfg, recent_first=(True, True))
+    assert res.order[0].owner == "reg"
+
+
+def test_kj_bump_beats_the_newcomer_weave():
+    cfg = AutoOrderConfig(always_lock=0, lock_head=0)
+    before = _mk([("Reg", 2, 10, "r"), ("NewA", 0, 5, "a")])
+    before[1].priority_bias = 1
+    res = compute_auto_order(before, cfg, recent_first=(True, True))
+    assert res.order[0].owner == "newa"
+
+
+def test_trace_reports_the_newcomer_cap_term():
+    cfg = AutoOrderConfig(always_lock=0, lock_head=0)
+    before = _mk([("NewA", 0, 5, "a"), ("Reg", 2, 10, "r")])
+    res = compute_auto_order(before, cfg, trace=True, recent_first=(True, True))
+    cands = {c["entry_id"]: c for c in res.trace[0]["candidates"]}
+    assert cands[1]["terms"]["newcomer_cap"] == -cfg.w_newcomer_cap
+    assert cands[2]["terms"]["newcomer_cap"] == 0
+
+
+def _late_vs_regular():
+    spec = [("Head%d" % i, 4, 8, "head%d" % i) for i in range(5)]
+    spec += [("Jas", 1, 10, "late"), ("Wes", 4, 20, "regular")]  # 20 + songs ahead < 45: no overdue
+    views = _mk(spec)
+    for v in views:
+        v.here_minutes = 180
+    views[5].here_minutes = 35
+    return views
+
+
+def test_late_arrival_does_not_catch_up_on_song_count():
+    res = compute_auto_order(_late_vs_regular())
+    assert [e.owner for e in res.order[5:]] == ["wes", "jas"]
+
+
+def test_rate_fairness_off_lets_the_late_arrival_catch_up():
+    res = compute_auto_order(_late_vs_regular(), AutoOrderConfig(rate_fairness=False))
+    assert [e.owner for e in res.order[5:]] == ["jas", "wes"]
+
+
+def test_missing_here_minutes_falls_back_to_raw_song_count():
+    views = _late_vs_regular()
+    for v in views:
+        v.here_minutes = None
+    res = compute_auto_order(views)
+    assert [e.owner for e in res.order[5:]] == ["jas", "wes"]
+
+
+def test_build_entry_views_reads_here_minutes():
+    views = build_entry_views([{"id": 1, "singer": "A", "here_minutes": 42},
+                               {"id": 2, "singer": "B"}])
+    assert views[0].here_minutes == 42
+    assert views[1].here_minutes is None
+
+
+def test_duet_with_a_new_member_counts_toward_the_weave():
+    # Alice sang (locked head); Bob is new. "Alice & Bob" is Bob's first song, so
+    # after two newcomers it must yield to the regular instead of slipping through.
+    cfg = AutoOrderConfig(always_lock=1, lock_head=1, spread_target=1)
+    before = _mk([("Alice", 0, 5, "solo"), ("N1", 0, 5, "n1"), ("N2", 0, 5, "n2"),
+                  ("Alice & Bob", 0, 5, "duet"), ("R", 2, 10, "r")])
+    res = compute_auto_order(before, cfg)
+    # Without the any-member rule the duet (Alice already placed) took row 3.
+    assert [e.song_artist for e in res.order] == ["solo", "n1", "r", "n2", "duet"]

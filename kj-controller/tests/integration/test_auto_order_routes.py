@@ -215,3 +215,40 @@ def test_explain_returns_scenarios_and_live_dry_run_without_changing_anything(ap
 def test_explain_with_empty_rotation(client):
     data = client.get("/rotation/auto-order/explain").get_json()
     assert data["live"]["before"] == [] and data["live"]["after"] == []
+
+
+class TestCrowdArrival:
+    def test_decorated_entries_carry_here_minutes(self, app, client):
+        app.rotation.add_entry("Ana", "song")
+        resp = client.post("/rotation/auto-order", json={})
+        entry = resp.get_json()["entries"][0]
+        assert entry["here_minutes"] is not None
+
+    def test_crowd_is_woven_with_people_already_waiting(self, app, client):
+        r = app.rotation
+        regs = [f"Reg{i}" for i in range(10)]
+        for name in regs:                       # everyone here has sung once
+            r.update_status(r.add_entry(name, "first")["id"], "Done")
+        for name in regs:
+            r.add_entry(name, "second")         # their next songs
+        crowd = [r.add_entry(f"New{i}", "new")["id"] for i in range(6)]
+        resp = client.post("/rotation/auto-order", json={})
+        order = resp.get_json()["entries"]
+        new_ids = set(crowd)
+        flags = [e["id"] in new_ids for e in order]
+        # Rows 1-5 are regulars (locked); below them the crowd is woven in two at a
+        # time instead of all six going ahead of the five regulars still waiting.
+        assert all(sum(flags[i:i + 3]) <= 2 for i in range(len(flags)))
+        assert flags[5:] == [True, True, False, True, True, False, True, True, False, False, False]
+
+    def test_explain_live_dry_run_includes_newcomer_cap_term(self, app, client):
+        r = app.rotation
+        for i in range(3):
+            r.update_status(r.add_entry(f"Reg{i}", "first")["id"], "Done")
+            r.add_entry(f"Reg{i}", "second")
+        for i in range(4):
+            r.add_entry(f"New{i}", "new")
+        data = client.get("/rotation/auto-order/explain").get_json()
+        assert data["config"]["newcomer_window"] == 3
+        chosen = [d for d in data["live"]["decisions"] if d["kind"] == "chosen"]
+        assert chosen and all("newcomer_cap" in c["terms"] for d in chosen for c in d["candidates"])

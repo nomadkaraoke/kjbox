@@ -1705,3 +1705,44 @@ class TestSetDurationIfMissing:
         assert store.set_duration_if_missing(f["id"], "/other.mp4", 200) is False
         assert store.get_entry(e["id"])["duration"] == 150
         assert store.get_entry(f["id"])["duration"] is None
+
+
+class TestGetRecentFirstSongFlags:
+    """Which of the most recent performances were a singer's FIRST song tonight
+    (feeds Auto Order's newcomer weave across the queue boundary)."""
+
+    def test_empty(self, store):
+        assert store.get_recent_first_song_flags(2) == []
+
+    def test_zero_requested(self, store):
+        e = store.add_entry("Alice")
+        store.update_status(e["id"], "Done")
+        assert store.get_recent_first_song_flags(0) == []
+
+    def test_flags_first_and_repeat_songs_oldest_first(self, store):
+        for name in ["Alice", "Bob", "Alice", "Cara"]:
+            e = store.add_entry(name)
+            store.update_status(e["id"], "Done")
+        assert store.get_recent_first_song_flags(4) == [True, True, False, True]
+        assert store.get_recent_first_song_flags(2) == [False, True]
+
+    def test_group_with_a_new_member_counts_as_new(self, store):
+        # Mirrors the queue side (songs_sung = min across members): Bob is new.
+        e = store.add_entry("Alice")
+        store.update_status(e["id"], "Done")
+        g = store.add_entry(None, singers=["Alice", "Bob"])
+        store.update_status(g["id"], "Done")
+        assert store.get_recent_first_song_flags(2) == [True, True]
+
+    def test_group_where_everyone_already_sang_is_not_new(self, store):
+        for name in ["Alice", "Bob"]:
+            store.update_status(store.add_entry(name)["id"], "Done")
+        g = store.add_entry(None, singers=["Alice", "Bob"])
+        store.update_status(g["id"], "Done")
+        assert store.get_recent_first_song_flags(1) == [False]
+
+    def test_ignores_waiting_entries(self, store):
+        e = store.add_entry("Alice")
+        store.update_status(e["id"], "Done")
+        store.add_entry("Bob")  # still waiting
+        assert store.get_recent_first_song_flags(2) == [True]

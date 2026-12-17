@@ -27,8 +27,9 @@ from auto_order import AutoOrderConfig, EntryView, compute_auto_order
 def _entries(spec):
     """spec rows: (singer, sung_tonight, wait_minutes, song[, opts]).
 
-    ``opts`` may set ``being_made=True``, ``bias=+1/-1`` (KJ bump) or
-    ``minutes`` (song length; default = the 4-minute fallback).
+    ``opts`` may set ``being_made=True``, ``bias=+1/-1`` (KJ bump),
+    ``minutes`` (song length; default = the 4-minute fallback) or ``here``
+    (minutes since the singer first put a song in tonight).
     """
     per_owner = {}
     out = []
@@ -46,6 +47,7 @@ def _entries(spec):
             duration=(minutes * 60.0) if minutes else None,
             being_made=bool(opts.get("being_made")),
             priority_bias=int(opts.get("bias") or 0),
+            here_minutes=opts.get("here"),
         ))
     return out
 
@@ -60,6 +62,7 @@ def _entries(spec):
 #   ("no_back_to_back",)        -> no individual singer sings twice in a row
 #   ("min_gap", singer, k)      -> that singer has >= k-1 other entries between songs
 #   ("bottom", [songs])         -> these songs are the last rows, in this order
+#   ("max_new_in", k, w)        -> no w consecutive rows hold more than k first songs
 SCENARIOS = [
     {
         "id": "new-singer",
@@ -265,7 +268,7 @@ SCENARIOS = [
         "situation": "Sam last sang 95 minutes ago. Everyone else has sung recently, including a "
                      "brand-new singer, Cleo.",
         "outcome": "Sam moves to the front of the open slots, ahead of even the new singer.",
-        "why": "Once someone's wait (counting the songs still ahead of them) goes past 60 "
+        "why": "Once someone's wait (counting the songs still ahead of them) goes past 45 "
                "minutes, an \"overdue\" boost builds every 30 minutes. It can grow big enough to "
                "beat the new-singer boost, so nobody gets buried by a flood of new names. It "
                "only lasts for one song: once Sam is scheduled the wait clock resets, so Sam's "
@@ -291,7 +294,7 @@ SCENARIOS = [
         "situation": "Sam has waited 35 minutes, which is a while but not unreasonable. Cleo is "
                      "new tonight.",
         "outcome": "Cleo goes first and Sam comes right after.",
-        "why": "Below the 60-minute line, waiting time only gives a mild nudge. It decides "
+        "why": "Below the 45-minute line, waiting time only gives a mild nudge. It decides "
                "between two otherwise-similar singers but doesn't beat \"hasn't sung yet\". The "
                "strong overdue boost only starts once a wait is actually too long.",
         "spec": [
@@ -307,6 +310,58 @@ SCENARIOS = [
             ("Cleo", 0, 10, "Valerie (Live)"),
         ],
         "checks": [("row", "Valerie (Live)", 6), ("row", "Sweet Caroline", 7)],
+    },
+    {
+        "id": "crowd-arrives",
+        "title": "A big group arrives all at once",
+        "rule": "New singers woven in",
+        "situation": "Six friends walk in together and all put a song in within a couple of "
+                     "minutes. Three regulars who have already sung three times are waiting below "
+                     "them.",
+        "outcome": "Two of the group go, then a regular, then two more of the group, and so on. "
+                   "The regulars are woven in instead of waiting for all six.",
+        "why": "New singers still get a boost, but no more than two first songs in any three "
+               "rows. Without this, a group of 20 would put everyone else back an hour and a "
+               "half. Their later songs are treated like everyone else's.",
+        "spec": [
+            ("Marco", 3, 8, "Mr. Brightside"),
+            ("Lena", 3, 6, "Jolene"),
+            ("Gus", 3, 10, "Wonderwall"),
+            ("Faye", 3, 5, "Valerie"),
+            ("Omar", 3, 9, "Hey Ya!"),
+            ("Ari", 0, 3, "Mamma Mia"),
+            ("Bea", 0, 3, "Dancing Queen"),
+            ("Cal", 0, 3, "Waterloo"),
+            ("Dot", 0, 2, "Take a Chance on Me"),
+            ("Eve", 0, 2, "Super Trouper"),
+            ("Fin", 0, 2, "Fernando"),
+            ("Uma", 3, 20, "Hello"),
+            ("Zoe", 3, 22, "Shallow"),
+            ("Ivan", 3, 24, "Bed of Roses"),
+        ],
+        "checks": [("max_new_in", 2, 3), ("before", "Bed of Roses", "Waterloo"),
+                   ("before", "Shallow", "Super Trouper"), ("same_rows", 5)],
+    },
+    {
+        "id": "late-arrival",
+        "title": "Someone who arrived late doesn't catch up",
+        "rule": "Fair to early arrivals",
+        "situation": "Jas arrived 35 minutes ago and has sung once. Wes has been here three hours, "
+                     "has sung four times and has been waiting 20 minutes.",
+        "outcome": "Wes goes before Jas's second song.",
+        "why": "Songs sung are counted against how long someone has been here. One song in 35 "
+               "minutes is a faster pace than four in three hours, so Jas doesn't jump ahead "
+               "just because their total for the night is lower.",
+        "spec": [
+            ("Marco", 4, 8, "Mr. Brightside", {"here": 180}),
+            ("Lena", 4, 6, "Jolene", {"here": 180}),
+            ("Gus", 4, 10, "Wonderwall", {"here": 170}),
+            ("Faye", 4, 5, "Valerie", {"here": 175}),
+            ("Omar", 4, 9, "Hey Ya!", {"here": 160}),
+            ("Jas", 1, 10, "Royals", {"here": 35}),
+            ("Wes", 4, 20, "Purple Rain", {"here": 180}),
+        ],
+        "checks": [("before", "Purple Rain", "Royals"), ("same_rows", 5)],
     },
     {
         "id": "being-made",
@@ -429,6 +484,8 @@ def describe_check(check):
         return f"{check[1]} has at least {check[2] - 1} other singers between songs"
     if kind == "bottom":
         return "Ends with " + ", ".join(f"“{s}”" for s in check[1])
+    if kind == "max_new_in":
+        return f"Never more than {check[1]} new singers in any {check[2]} rows in a row"
     raise ValueError(f"unknown check {kind!r}")
 
 
@@ -454,6 +511,13 @@ def run_check(check, before, order):
     if kind == "bottom":
         tail = [e.song_artist for e in order[-len(check[1]):]]
         return tail == list(check[1])
+    if kind == "max_new_in":
+        k, w = check[1], check[2]
+        seen, flags = set(), []
+        for e in order:
+            flags.append(e.sung == 0 and not (set(e.members) & seen))
+            seen.update(e.members)
+        return all(sum(flags[i:i + w]) <= k for i in range(len(flags)))
     raise ValueError(f"unknown check {kind!r}")
 
 
@@ -478,11 +542,11 @@ def _row_dict(e, new_index=None):
     return d
 
 
-def explain_entries(entries, config=None):
+def explain_entries(entries, config=None, recent_first=()):
     """Run ``entries`` through Auto Order with tracing; return a JSON-ready dict
     with before/after rows and the per-slot decisions."""
     config = config or AutoOrderConfig()
-    res = compute_auto_order(entries, config, trace=True)
+    res = compute_auto_order(entries, config, trace=True, recent_first=recent_first)
     return {
         "before": [_row_dict(e) for e in entries],
         "after": [_row_dict(p.entry, p.new_index) | {"reason": p.reason, "moved": p.moved}
@@ -516,11 +580,14 @@ def config_summary(config=None):
         "overdue_step_minutes": c.overdue_step_minutes,
         "overdue_max_steps": c.overdue_max_steps,
         "avg_song_minutes": c.avg_song_minutes, "turnaround_minutes": c.turnaround_minutes,
+        "newcomer_window": c.newcomer_window, "newcomer_max": c.newcomer_max,
+        "rate_fairness": c.rate_fairness,
         "weights": {
             "fairness": c.w_fair, "new_singer": c.w_new_promote, "wait": c.w_wait,
             "wait_overflow_cap": c.wait_overflow_cap, "overdue": c.w_overdue,
             "spacing": c.w_spacing, "stick": c.w_stick, "bump_top5": c.w_bump_top5,
             "priority": c.w_priority_bias, "back_to_back": c.w_back_to_back,
+            "newcomer_cap": c.w_newcomer_cap,
         },
     }
 
