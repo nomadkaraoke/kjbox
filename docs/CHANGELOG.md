@@ -13,8 +13,10 @@ singers arrived in four waves after the first hour and regulars went from ~20 mi
   and 3rd songs no longer jump regulars who've been here since 9pm.
 - **Overdue sooner**: the "waited too long" boost starts at 45 min (was 60) and is stronger (700 per 30 min,
   was 450), so a regular breaks through a stream of newcomers well before the old ~90 min.
-- Replaying every recorded night: 12-10's worst regular wait for a turn 113 -> 74 min; newcomers' typical
-  first-song wait 24 -> 40 min (worst 72); quiet nights unchanged. New whole-night harness
+- Replaying every recorded night: on 12-10 regulars' wait for a next turn p90 90 -> 72 min (worst 97 -> 79);
+  newcomers' first song typical 28 -> 51 min (worst 61 -> 82); quiet nights unchanged. 20 people walking
+  in at once: regulars' worst gap ~130 -> ~99 min. If newcomers' first waits feel too long, 3-in-4 is the
+  gentler setting (see the design doc). New whole-night harness
   `scripts/auto_order_replay.py`; design + numbers in `archive/2026-12-13-new-singer-weave-plan.md`.
 - "How Auto Order works" gains the new rules and two examples (a crowd arriving; a late arrival).
 

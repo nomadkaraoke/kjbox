@@ -718,3 +718,14 @@ def test_build_entry_views_reads_here_minutes():
                                {"id": 2, "singer": "B"}])
     assert views[0].here_minutes == 42
     assert views[1].here_minutes is None
+
+
+def test_duet_with_a_new_member_counts_toward_the_weave():
+    # Alice sang (locked head); Bob is new. "Alice & Bob" is Bob's first song, so
+    # after two newcomers it must yield to the regular instead of slipping through.
+    cfg = AutoOrderConfig(always_lock=1, lock_head=1, spread_target=1)
+    before = _mk([("Alice", 0, 5, "solo"), ("N1", 0, 5, "n1"), ("N2", 0, 5, "n2"),
+                  ("Alice & Bob", 0, 5, "duet"), ("R", 2, 10, "r")])
+    res = compute_auto_order(before, cfg)
+    # Without the any-member rule the duet (Alice already placed) took row 3.
+    assert [e.song_artist for e in res.order] == ["solo", "n1", "r", "n2", "duet"]

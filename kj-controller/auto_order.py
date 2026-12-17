@@ -337,8 +337,14 @@ class _WeaveCtx:
 
 
 def _is_first_song(e, slot, member_slots):
-    """True if this entry would be its singer's first song tonight at ``slot``."""
-    return e.sung == 0 and _placed_before(e, slot, member_slots) == 0
+    """True if this entry would be someone's first song tonight at ``slot``.
+
+    For a group, it counts if ANY member is still new (``sung`` is already the
+    least-sung member's count): "Alice & Bob" is Bob's first song even when Alice
+    sang earlier, so it can't slip a third newcomer past the weave."""
+    if e.sung != 0:
+        return False
+    return any(not any(i < slot for i in member_slots.get(m, ())) for m in e.members)
 
 
 def _newcomer_cap_hit(e, slot, member_slots, ctx, config):

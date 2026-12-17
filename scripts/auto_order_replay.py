@@ -17,8 +17,10 @@ Both measured for songs after the first hour (the busy part of the night),
 as p50 / p90 / max minutes. Songs by the KJ ("Andrew") are excluded: the KJ
 bumps himself and only sings when it's quiet.
 
-It also replays two made-up nights where 20 and 10 people walk in together at
-23:30 while 8 regulars are mid-rotation (everyone keeps one song queued).
+It also replays made-up nights where 20 / 12 / 6 people walk in together at
+23:30 while 8 regulars are mid-rotation (everyone keeps one song queued), and
+for those also prints the regulars' gap between songs in the 2 hours after the
+group arrives — the thing that grows by an hour when a crowd takes over.
 
 Usage:
     scp nomadpctunnel:~/kjdata/rotation.db /tmp/nomadpc_rotation_snapshot.db
@@ -107,17 +109,29 @@ def archived_nights(db):
 # Simulation
 # ---------------------------------------------------------------------------
 
-def simulate(reqs, start, cfg, reactive=None):
-    """Play a night. Returns (performance log, requests never sung)."""
+def simulate(reqs, start, end, cfg, reactive=None):
+    """Play a night until closing time ``end``. Returns (performance log, requests
+    never sung).
+
+    Like the device, the song on stage stays in the queue Auto Order sees (row 1,
+    "Now Singing") until it finishes, so the real locked head and the spacing /
+    duration context around it apply. Counts (sung, last sang, first-song history)
+    update when a song FINISHES, as Done does on the device.
+    """
     pending = sorted(reqs, key=lambda r: r["t"])
-    queue, log = [], []          # queue[0] is next up (the song on stage isn't in it)
+    queue, log = [], []          # waiting songs; queue[0] is next up
     sung, last_sang, first_req = {}, {}, {}
     recent_first = []
+    on_stage, on_stage_first = None, False
     t, singing_until, next_id = start, None, 100000
 
+    def view_rows():
+        return ([on_stage] if on_stage else []) + queue
+
     def reorder(now):
+        rows = view_rows()
         views, per_owner = [], {}
-        for idx, q in enumerate(queue):
+        for idx, q in enumerate(rows):
             ms = q["members"]
             waits = []
             for m in ms:
@@ -134,24 +148,22 @@ def simulate(reqs, start, cfg, reactive=None):
                 singer=q["singer"], members=ms, duration=q["dur"] * 60, here_minutes=here))
         res = compute_auto_order(views, cfg, recent_first=tuple(recent_first[-6:]))
         by_id = {q["id"]: q for q in queue}
-        queue[:] = [by_id[i] for i in res.ordered_ids]
+        queue[:] = [by_id[i] for i in res.ordered_ids if i in by_id]
 
     def drop_left(now):
         queue[:] = [q for q in queue if not (q["left"] and q["left"] <= now)]
 
     while pending or queue or singing_until:
-        if singing_until is None and queue and t >= start:
+        if singing_until is None and queue and start <= t < end:
             drop_left(t)
             if queue:
                 q = queue.pop(0)
-                recent_first.append(all(sung.get(m, 0) == 0 for m in q["members"]))
+                on_stage = q
+                on_stage_first = any(sung.get(m, 0) == 0 for m in q["members"])
                 log.append(dict(q, start=t))
                 singing_until = t + timedelta(minutes=q["dur"] + TURNAROUND_MIN)
-                for m in q["members"]:
-                    sung[m] = sung.get(m, 0) + 1
-                    last_sang[m] = singing_until
                 if reactive:
-                    nr = reactive(q, singing_until)
+                    nr = reactive(q, t)
                     if nr:
                         next_id += 1
                         nr["id"] = next_id
@@ -160,6 +172,8 @@ def simulate(reqs, start, cfg, reactive=None):
                 continue
         next_arr = pending[0]["t"] if pending else datetime.max
         next_end = singing_until or (start if (queue and t < start) else datetime.max)
+        if next_arr > end and next_end > end and singing_until is None:
+            break  # closed: nothing on stage and nothing more before closing
         if next_arr == datetime.max and next_end == datetime.max:
             break
         if next_arr <= next_end:
@@ -172,6 +186,11 @@ def simulate(reqs, start, cfg, reactive=None):
             reorder(t)
         else:
             t, singing_until = next_end, None
+            for m in on_stage["members"]:
+                sung[m] = sung.get(m, 0) + 1
+                last_sang[m] = t
+            recent_first.append(on_stage_first)
+            on_stage = None
     sang = {entry["id"] for entry in log}
     return log, [r for r in reqs if r["id"] not in sang]
 
@@ -179,12 +198,16 @@ def simulate(reqs, start, cfg, reactive=None):
 def waits(log, unsung, start, end):
     """(first-song waits, return waits) in minutes, for songs after the first hour."""
     first, ret = [], []
-    prev_end, seen = {}, set()
+    prev_end, seen, waited_unsung = {}, set(), set()
     items = [(e["start"], e, True) for e in log]
     items += [(min(q["left"] or end, end), q, False) for q in unsung]
     for when, e, sang in sorted(items, key=lambda x: x[0]):
         ms = e["members"]
-        is_first = not any(m in seen for m in ms)
+        is_first = any(m not in seen for m in ms)  # a group with a new member = first song
+        if is_first and not sang:
+            if any(m in waited_unsung for m in ms):
+                continue  # one unfinished first-song sample per newcomer
+            waited_unsung.update(ms)
         ready = e["t"] if is_first else max([e["t"]] + [prev_end[m] for m in ms if m in prev_end])
         if when >= start + timedelta(minutes=60):
             (first if is_first else ret).append(max(0.0, (when - ready).total_seconds() / 60))
@@ -197,14 +220,14 @@ def waits(log, unsung, start, end):
 
 def crowd_night(n_new, arrive_hm=(23, 30)):
     """8 regulars from 21:00; ``n_new`` people walk in together. Everyone keeps one
-    song queued (re-requests 2 min after singing) until 01:30."""
+    song queued: they put their next one in as soon as their current one starts,
+    until 01:30."""
     day = datetime(2026, 1, 1)
     reqs, i = [], 0
     for k in range(8):
-        for j in range(2):
-            i += 1
-            reqs.append(dict(id=i, singer=f"Reg{k}", members=(f"reg{k}",),
-                             t=day + timedelta(hours=21, minutes=4 * k + j), dur=4.0, left=None))
+        i += 1
+        reqs.append(dict(id=i, singer=f"Reg{k}", members=(f"reg{k}",),
+                         t=day + timedelta(hours=21, minutes=4 * k), dur=4.0, left=None))
     arrive = day + timedelta(hours=arrive_hm[0], minutes=arrive_hm[1])
     for k in range(n_new):
         i += 1
@@ -212,11 +235,22 @@ def crowd_night(n_new, arrive_hm=(23, 30)):
                          t=arrive + timedelta(seconds=15 * k), dur=4.0, left=None))
     stop = day + timedelta(days=1, hours=1, minutes=30)
 
-    def reactive(q, t_end):
-        nt = t_end + timedelta(minutes=2)
+    def reactive(q, t_start):
+        nt = t_start + timedelta(minutes=1)
         return None if nt > stop else dict(singer=q["singer"], members=q["members"], t=nt,
                                            dur=4.0, left=None)
     return reqs, day + timedelta(hours=21, minutes=5), stop, reactive
+
+
+def regular_gaps(log, start, arrive_hm=(23, 30), window_min=120):
+    """Regulars' gaps between consecutive song starts that overlap the crowd window."""
+    arrive = start.replace(hour=arrive_hm[0], minute=arrive_hm[1])
+    starts = {}
+    for e in log:
+        if e["singer"].startswith("Reg"):
+            starts.setdefault(e["singer"], []).append(e["start"])
+    return [(b - a).total_seconds() / 60 for ss in starts.values() for a, b in zip(ss, ss[1:])
+            if b > arrive and a < arrive + timedelta(minutes=window_min)]
 
 
 # ---------------------------------------------------------------------------
@@ -235,10 +269,8 @@ def _fmt(xs):
 
 
 def policies():
-    # The queue the simulator reorders excludes the song on stage, so the locked
-    # head is one row shorter than on the device (rows 1-3 there include Now Singing).
     def cfg(**kw):
-        c = AutoOrderConfig(always_lock=2, lock_head=4)
+        c = AutoOrderConfig()
         for k, v in kw.items():
             setattr(c, k, v)
         return c
@@ -260,30 +292,39 @@ def main():
         cases.append((f"{first_created[:10]} (archive {label})", "archive", label, None))
     cases.append(("current night (live table)", "live", None, None))
     if not args.no_synthetic:
-        cases += [("made-up: 20 arrive together", None, None, 20),
-                  ("made-up: 10 arrive together", None, None, 10)]
+        cases += [(f"made-up: {n} arrive together", None, None, n) for n in (20, 12, 6)]
 
     pols = policies()
     print("Minutes, as p50/p90/max. first = wait for a first song; return = wait for a "
           "next turn while queued.\n")
     print(f"{'night':<36}" + "".join(f"| {name:<28}" for name in pols))
     print(f"{'':<36}" + "".join(f"| {'first        return':<28}" for _ in pols))
+    gap_rows = []
     for name, table, label, crowd in cases:
         row = f"{name:<36}"
+        gap_row = f"{name:<36}"
         for cfg in pols.values():
             if crowd:
                 reqs, start, end, reactive = crowd_night(crowd)
-                log, _uns = simulate([dict(r) for r in reqs], start, cfg, reactive)
+                log, _uns = simulate([dict(r) for r in reqs], start, end, cfg, reactive)
                 unsung = []
+                gap_row += f"| {_fmt(regular_gaps(log, start)):<28}"
             else:
                 loaded = load_night(args.db, table, label)
                 if loaded is None:
                     break
                 reqs, start, end = loaded
-                log, unsung = simulate([dict(r) for r in reqs], start, cfg)
+                log, unsung = simulate([dict(r) for r in reqs], start, end, cfg)
             f, r = waits(log, unsung, start, end)
             row += f"| {_fmt(f)}  {_fmt(r)}   "
         print(row)
+        if crowd:
+            gap_rows.append(gap_row)
+    if gap_rows:
+        print("\nMade-up nights: regulars' gap between songs (start to start) in the 2 h after "
+              "the group arrives, p50/p90/max:")
+        for g in gap_rows:
+            print(g)
 
 
 if __name__ == "__main__":

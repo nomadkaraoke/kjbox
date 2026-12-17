@@ -48,8 +48,10 @@ round everyone once. A rule only decides *who* absorbs the extra wait and how su
 | Cap the late crowd's share of ALL songs all night | Strongest anti-takeover; newcomers' later songs penalised for arriving together | Modelled, not shipped (see below) |
 
 Andrew picked **A + B combined**. The weave ratio and overdue threshold were chosen by replaying every
-recorded night (`scripts/auto_order_replay.py`) across a grid of settings, scoring each by the worse of
-the two groups' p90 wait plus a quarter of the worst single wait.
+recorded night (`scripts/auto_order_replay.py`) across a grid of settings (weave off / 2-in-3 / 2-in-4 /
+3-in-4 / 3-in-5, fairness mode, overdue 40-60 min and 450-700, new-singer boost 250-400), scoring each
+by the worse of the two groups' p90 wait plus a quarter of the worst single wait, then checking the
+leaders against made-up "a group walks in together" nights.
 
 ## What shipped
 
@@ -60,8 +62,9 @@ the two groups' p90 wait plus a quarter of the worst single wait.
    played just before the queue (`RotationStore.get_recent_first_song_flags` →
    `compute_auto_order(recent_first=...)`), so it holds across the queue boundary. On a normal night
    (1-2 newcomers at a time) it never triggers.
-   *Why 2:1 not 2:2:* 2:2 left last Thursday's newcomers waiting up to ~2 h for a first song; 2:1 kept
-   both groups' worst waits roughly level.
+   *Why 2-in-3 (two new, one regular):* 2-in-4 (Andrew's first idea, two and two) left last Thursday's
+   newcomers waiting up to ~2 h for a first song. 3-in-4 is gentler on newcomers but protects regulars
+   less when a big group arrives together (see Results).
 2. **Arrival-relative fairness** (`rate_fairness=True`) — the fairness term's song count is scaled by
    (longest time here in the queue) / (this singer's time here), both projected to the slot, floored at
    30 min. One song in 35 min counts like ~4.5 songs for someone here 3 h. New singers (0 songs) are
@@ -71,20 +74,36 @@ the two groups' p90 wait plus a quarter of the worst single wait.
 
 ## Results (replays, minutes p50 / p90 / max)
 
+From `python3 scripts/auto_order_replay.py`. "First" = request to first song; "next turn" = wait for a
+next song while one is queued. Songs after the show's first hour. The KJ's own songs are excluded.
+
 | Night | First song, before | First song, now | Next turn, before | Next turn, now |
 |---|---|---|---|---|
-| 2026-12-10 (the crowd night) | 24 / 55 / 61 | 40 / 67 / 72 | 72 / 97 / 113 | 54 / 72 / 74 |
-| 2026-12-03 | 24 / 37 / 41 | 32 / 53 / 57 | 42 / 70 / 89 | 36 / 62 / 69 |
-| 2026-11-05 | 20 / 32 / 34 | 20 / 40 / 41 | 35 / 64 / 69 | 36 / 59 / 65 |
-| 2026-11-26 (quiet) | 24 / 24 / 24 | 24 / 24 / 24 | 16 / 22 / 26 | 16 / 22 / 26 |
-| 2026-10-15 | 20 / 23 / 23 | 20 / 23 / 23 | 22 / 40 / 63 | 22 / 32 / 40 |
-| Made-up: 20 walk in together | 64 / 98 / 102 | 86 / 138 / 143 | 120 / 122 / 126 | 68 / 122 / 122 |
-| Made-up: 10 walk in together | 43 / 60 / 60 | 52 / 78 / 78 | 58 / 76 / 76 | 50 / 76 / 76 |
+| 2026-12-10 (the crowd night) | 28 / 52 / 61 | 51 / 72 / 82 | 61 / 90 / 97 | 49 / 72 / 79 |
+| 2026-12-03 | 24 / 37 / 48 | 32 / 53 / 61 | 46 / 71 / 86 | 36 / 58 / 69 |
+| 2026-11-05 | 23 / 34 / 50 | 23 / 41 / 66 | 38 / 64 / 66 | 31 / 64 / 67 |
+| 2026-11-26 (quiet) | 20 / 33 / 33 | 20 / 33 / 33 | 16 / 23 / 25 | 16 / 23 / 25 |
+| 2026-10-15 | 19 / 23 / 23 | 19 / 23 / 23 | 22 / 36 / 54 | 22 / 32 / 40 |
 
-Quiet nights are unchanged. On busy nights regulars' worst wait for a turn falls (113 → 74 on 12-10)
-while newcomers' first songs move from ~25 to ~40 min typical, within Andrew's "up to an hour when it's
-busy". For 20 people arriving at once, a typical regular's next turn goes from 120 to 68 min; the last of
-the 20 waits ~2 h 20 for a first song (unavoidable at 4.5 min a song unless regulars wait instead).
+Made-up nights (8 regulars; a group walks in together at 23:30; everyone keeps one song queued):
+
+| Group size | Newcomers' first song, before → now | Regulars' gap between songs, before → now |
+|---|---|---|
+| 20 | 64 / 98 / 102 → 65 / 104 / 112 | 36 / 130 / 130 → 54 / 90 / 99 |
+| 12 | 47 / 64 / 68 → 60 / 86 / 91 | 90 / 90 / 94 → 63 / 90 / 90 |
+| 6 | 34 / 43 / 43 → 39 / 52 / 52 | 68 / 68 / 68 → 63 / 63 / 63 |
+
+Quiet nights are unchanged. On busy nights regulars wait less for their next turn (12-10: p90 90 → 72,
+worst 97 → 79) and newcomers wait longer for a first song (12-10: typical 28 → 51, worst 61 → 82). When a
+big group arrives at once, the regulars' worst gap falls from ~2 h 10 to ~1 h 40 (20 people) and the
+typical gap from 90 to 63 min (12 people). Some of that wait can't be removed at 4.5 min a song.
+
+**The trade-off, and the alternative.** 2-in-3 lets a few newcomers on a very busy night wait past
+Andrew's "up to an hour" (worst 82 on 12-10). `newcomer_window=4, newcomer_max=3` (3 new then 1 regular)
+keeps 12-10's newcomers inside an hour (worst 61) with regulars barely different on real nights (worst 84),
+but protects regulars less when a big group walks in together (20 people: worst gap 104; 12 people:
+typical 76 instead of 63). 2-in-3 shipped because the big-group case is the one Andrew described. Switch
+if newcomers' first waits feel too long in practice.
 
 Caveats: replays use real request times, so they can't model regulars who would have stayed (or
 requested more) under the new rules, nor the KJ's manual moves.
@@ -98,4 +117,7 @@ requested more) under the new rules, nor the KJ's manual moves.
   newcomers' later songs as worth less for arriving together, which is Andrew's call.  Re-model with
   `scripts/auto_order_replay.py` (add a policy to `policies()`).
 - Tuning knobs, in order of likely use: `newcomer_window`/`newcomer_max` (2-in-3 now; 2-in-4 favours
-  regulars more), `max_wait_minutes`/`w_overdue`.
+  regulars more, 3-in-4 favours newcomers), `max_wait_minutes`/`w_overdue`.
+- A whole-night replay found nearly as good an overall score with no weave and a weaker new-singer boost
+  (`w_new_promote` 250, overdue from 40 min), but it does nothing for the "a big group walks in" case
+  (regulars' worst gap 126 min with 20 arrivals), so it was not chosen.
