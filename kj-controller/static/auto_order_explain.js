@@ -23,14 +23,15 @@
     const TERM_LABELS = {
         priority: 'KJ bump',
         bump_top5: 'already in the top 5',
+        newcomer_cap: 'too many new singers in a row',
         overdue: 'overdue (waited too long)',
         new_singer: 'new singer',
-        fairness: 'fewer songs tonight',
+        fairness: 'fewer songs for time here',
         wait: 'waiting time',
         spacing: 'sang too recently',
         stick: 'stay near current spot',
     };
-    const TERM_ORDER = ['priority', 'bump_top5', 'overdue', 'new_singer', 'fairness', 'wait', 'spacing', 'stick'];
+    const TERM_ORDER = ['priority', 'bump_top5', 'newcomer_cap', 'overdue', 'new_singer', 'fairness', 'wait', 'spacing', 'stick'];
 
     // Per-panel singer colours: assigned in order of first appearance and spaced by
     // the golden angle, so neighbouring singers never share a colour. Set by
@@ -143,10 +144,11 @@
             ['Never twice in a row', 'Effectively forbidden. Only happens if literally nobody else is left.', 'veto', 'ao-lv-veto'],
             ['KJ bump up / down', 'Your bump (or a confirmed tip at or over the threshold) beats everything below.', fmtNum(w.priority), 'ao-lv-kj'],
             ['Already in the top 5', 'A second copy of someone in rows 1-3, sitting at row 4 or 5, is pushed out of the top five.', fmtNum(-w.bump_top5), 'ao-lv-strong'],
+            ...(c.newcomer_window ? [['New singers woven in', `No more than ${c.newcomer_max} first songs in any ${c.newcomer_window} rows in a row, so a big group arriving together is mixed in with the people already waiting instead of all going first.`, fmtNum(-w.newcomer_cap), 'ao-lv-strong']] : []),
             ['Overdue', `Builds once someone would wait more than ${c.max_wait_minutes} min: ${fmtNum(w.overdue)} for every ${c.overdue_step_minutes} min over, up to ${fmtNum(overdueMax)}.`, `up to ${fmtNum(overdueMax)}`, 'ao-lv-strong'],
             ['New singer', 'One-off boost for someone who hasn’t sung yet tonight (first song only).', fmtNum(w.new_singer), 'ao-lv-mid'],
             ['Sang too recently', `Penalty for a repeat within ${c.spread_target} slots of that person's other song; the closer the repeat, the bigger the penalty.`, `up to ${fmtNum(-w.spacing)}`, 'ao-lv-mid'],
-            ['Fewer songs tonight', `${Math.round(w.fairness)} ÷ (1 + songs sung): 0 songs ${fmtNum(w.fairness)}, 1 song ${fmtNum(w.fairness / 2)}, 3 songs ${fmtNum(w.fairness / 4)}, 6 songs ${fmtNum(w.fairness / 7)}.`, `up to ${fmtNum(w.fairness)}`, 'ao-lv-mild'],
+            ['Fewer songs tonight', `${Math.round(w.fairness)} ÷ (1 + songs sung): 0 songs ${fmtNum(w.fairness)}, 1 song ${fmtNum(w.fairness / 2)}, 3 songs ${fmtNum(w.fairness / 4)}, 6 songs ${fmtNum(w.fairness / 7)}.${c.rate_fairness ? ' Songs are counted against how long someone has been here, so a late arrival with 1 song in 30 minutes doesn’t jump ahead of someone with 4 songs in 3 hours.' : ''}`, `up to ${fmtNum(w.fairness)}`, 'ao-lv-mild'],
             ['Waiting time', `Gentle pull for a longer wait; reaches ${fmtNum(w.wait)} at ${c.max_wait_minutes} min, capped at ${fmtNum(waitMax)}.`, `up to ${fmtNum(waitMax)}`, 'ao-lv-mild'],
             ['Stay where you are', `Small cost for moving an entry (about \u2212${(w.stick / 10).toFixed(1)} per row moved), so a fair queue isn’t shuffled for nothing. New singers don’t pay it.`, 'small', 'ao-lv-mild'],
         ];

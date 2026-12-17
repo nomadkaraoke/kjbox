@@ -3645,6 +3645,10 @@ def _add_wait_pills(entries, rotation):
             elif k in first_entered:
                 waits.append(first_entered[k])
         entry["wait_minutes"] = max(waits) if waits else None
+        # Minutes since the longest-present member first put a song in tonight —
+        # Auto Order judges songs sung against time here (arrival-relative fairness).
+        here = [first_entered[k] for k in keys if k in first_entered]
+        entry["here_minutes"] = max(here) if here else None
 
 
 def _add_last_sang_to_singer_stats(singer_stats, rotation):
@@ -4302,9 +4306,22 @@ def run_auto_order(app, label="Auto Order", checkpoint=True):
     entries = rotation.get_rotation()
     _decorate_rotation_entries(entries, rotation)
     views = build_entry_views(entries)
-    result = compute_auto_order(views)
+    result = compute_auto_order(views, recent_first=_auto_order_history(rotation))
     rotation.reorder_by_ids(result.ordered_ids, label=label, checkpoint=checkpoint)
     return result
+
+
+def _auto_order_history(rotation):
+    """First-song flags for the songs performed just before the queue, so Auto
+    Order's newcomer weave counts across the queue boundary. Best-effort: any
+    failure just means no history (the weave still works within the queue)."""
+    from auto_order import AutoOrderConfig
+    try:
+        n = max(0, AutoOrderConfig().newcomer_window - 1)
+        return tuple(rotation.store.get_recent_first_song_flags(n))
+    except Exception:
+        logging.getLogger(__name__).exception("auto-order history lookup failed")
+        return ()
 
 
 def maybe_auto_reorder(app):
@@ -4373,7 +4390,8 @@ def auto_order_explain():
         try:
             entries = rotation.get_rotation()
             _decorate_rotation_entries(entries, rotation)
-            live, _res = explain_entries(build_entry_views(entries))
+            live, _res = explain_entries(build_entry_views(entries),
+                                         recent_first=_auto_order_history(rotation))
             payload["live"] = live
         except Exception:
             current_app.logger.exception("auto-order explain: live dry run failed")

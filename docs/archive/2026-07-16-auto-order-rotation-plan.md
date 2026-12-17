@@ -92,6 +92,13 @@ These emerged from review feedback and do most of the heavy lifting. Both are ap
 
 ## 6. The fairness vs. wait tension (goal #1 vs #4)
 
+> **2026-12 update:** a crowd of new singers arriving together used to put every regular ~90 min back
+> (the overdue term only beat a new singer at ~90 min). Now first songs are woven in at most 2 in any 3
+> rows, songs sung are judged against time here (a late arrival doesn't "catch up"), and overdue starts
+> at 45 min (`w_overdue` 700). Data, approaches and replay results:
+> [2026-12-13-new-singer-weave-plan.md](2026-12-13-new-singer-weave-plan.md). Numbers below that say
+> 60 min / 450 describe the original tuning.
+
 A flood of new singers could leave an established singer waiting hours. The **overdue**
 term resolves this: once a singer's *projected* wait passes the max it escalates strongly
 enough to leapfrog even new singers — but for **one song only**, because placing them
@@ -159,6 +166,13 @@ but aren't), `over_max_wait` (elapsed — the reorder CAN'T reduce this), `proje
 - **Round 3** (13/14 → then 14/14): **wait resets on placement** (the real #7 fix — a
   repeat singer no longer buries a new singer), **real song durations + 30 s turnaround**
   for the projection, excluded dead-timestamp nights, and made scenario selection stable.
+
+- **Round 4 (2026-12, live-night data, v0.159.0)**: a crowd of 6-10 newcomers per wave on 12-10 put
+  regulars 83-95 min back. Added the **newcomer weave** (`newcomer_window=3`, `newcomer_max=2`, soft
+  penalty 5000, below the KJ bump; seeded with the last performances' first-song flags so it holds across
+  the queue boundary), **arrival-relative fairness** (`rate_fairness`, `EntryView.here_minutes`), and
+  moved overdue to 45 min / 700. Tuned by whole-night replays (`scripts/auto_order_replay.py`), not
+  snapshots. See [2026-12-13-new-singer-weave-plan.md](2026-12-13-new-singer-weave-plan.md).
 
 ## 12. How it's wired (v0.90.0)
 

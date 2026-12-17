@@ -683,6 +683,41 @@ class RotationStore:
                     result[key] = mins
         return result
 
+    def get_recent_first_song_flags(self, n):
+        """Return, oldest first, up to ``n`` booleans for the most recently
+        performed songs tonight: True where that song was its singer's FIRST song
+        of the night (no member had a done entry before it).
+
+        Feeds Auto Order's newcomer weave, so its "at most 2 first songs in any 3
+        slots" cap counts the songs that played just before the queue too.
+        Performance order = ``done_at`` (entries done before that column existed
+        fall back to position). Case-insensitive on names; ``singers_json`` credits
+        each member, mirroring ``get_songs_sung_counts``.
+        """
+        if n <= 0:
+            return []
+        conn = self._get_conn()
+        rows = conn.execute(
+            "SELECT singer, singers_json FROM rotation_entries "
+            "WHERE LOWER(status) = 'done' "
+            "ORDER BY done_at IS NULL, done_at, position"
+        ).fetchall()
+        seen = set()
+        flags = []
+        for row in rows:
+            names = None
+            if row["singers_json"] is not None:
+                try:
+                    names = json.loads(row["singers_json"])
+                except (ValueError, TypeError):
+                    names = None
+            if not isinstance(names, list) or not names:
+                names = [row["singer"]]
+            keys = [str(nm).strip().lower() for nm in names]
+            flags.append(not any(k in seen for k in keys))
+            seen.update(keys)
+        return flags[-n:]
+
     def get_singer_stats(self):
         """Return per-singer aggregate stats from all entries (including done/left).
 

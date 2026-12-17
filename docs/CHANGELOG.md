@@ -2,6 +2,22 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-13 - Auto Order weaves a crowd of new singers in with the regulars (v0.159.0)
+
+Andrew: "a big group came in, and the 'new singers go first' rule was too broadly applied ... the regulars
+go from having an expected wait time of 10-30 minutes to all having to wait over an hour". On 12-10, 31 new
+singers arrived in four waves after the first hour and regulars went from ~20 min to 83-95 min between songs.
+- **At most 2 first songs in any 3 rows**: a crowd is woven in two at a time with someone who has already
+  sung between each pair. A KJ bump still wins; a normal night (1-2 newcomers at once) is unaffected.
+- **No catching up**: songs sung are counted against how long someone has been here, so a late arrival's 2nd
+  and 3rd songs no longer jump regulars who've been here since 9pm.
+- **Overdue sooner**: the "waited too long" boost starts at 45 min (was 60) and is stronger (700 per 30 min,
+  was 450), so a regular breaks through a stream of newcomers well before the old ~90 min.
+- Replaying every recorded night: 12-10's worst regular wait for a turn 113 -> 74 min; newcomers' typical
+  first-song wait 24 -> 40 min (worst 72); quiet nights unchanged. New whole-night harness
+  `scripts/auto_order_replay.py`; design + numbers in `archive/2026-12-13-new-singer-weave-plan.md`.
+- "How Auto Order works" gains the new rules and two examples (a crowd arriving; a late arrival).
+
 ## 2026-12-12 - SSD banner clears as soon as a restart finishes (v0.158.1)
 
 Live test of v0.158.0 on NomadPC: Restart SSD (18 s) and sleep → wake (drive's port really off while asleep, no

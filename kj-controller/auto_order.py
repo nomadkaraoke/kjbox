@@ -24,6 +24,12 @@ High level:
   song only), projected wait pressure + an overdue escalation (both RESET when a singer
   sings), spacing (never the same singer — by individual member — twice in a row, and a
   strong preference for >= ``spread_target`` between their songs), and mild stickiness.
+* **Newcomer weave**: at most ``newcomer_max`` FIRST songs in any ``newcomer_window``
+  consecutive slots (default 2 in 3), so a big group arriving at once is woven in with
+  the people already here instead of all jumping ahead of them.
+* **Arrival-relative fairness** (``rate_fairness``): songs sung are judged against how
+  long the singer has been here tonight, so someone who arrives at midnight doesn't
+  "catch up" on songs ahead of people who've been waiting since 9pm.
 
 Two ideas do most of the work and are applied to BOTH fairness and wait:
   * **project forward** — a singer's 2nd queued song is judged as if they've already
@@ -63,7 +69,10 @@ class AutoOrderConfig:
     spread_target: int = 5
 
     # --- Wait pressure ---
-    max_wait_minutes: int = 60  # waiting longer than this is "unreasonable"
+    max_wait_minutes: int = 45  # waiting longer than this is "unreasonable" (was 60 until
+                                # the 2026-12 crowd-arrival retune: at 60 the overdue boost only
+                                # beat a new singer at ~90 min, so regulars sat ~90 min behind
+                                # every wave of newcomers)
     avg_song_minutes: float = 4.0    # fallback song length for UNLINKED entries only
     turnaround_minutes: float = 0.5  # gap between songs (setup / mic handoff)
     overdue_step_minutes: int = 30   # each step past max_wait adds w_overdue
@@ -80,7 +89,7 @@ class AutoOrderConfig:
     w_spacing: float = 300.0    # strong: prefer a distinct under-served singer over
                                 # repeating someone within ``spread_target`` slots
     w_new_promote: float = 400.0  # extra boost for a brand-new (0-sung) singer
-    w_overdue: float = 450.0    # per overdue step: a singer waiting well past the
+    w_overdue: float = 700.0    # per overdue step: a singer waiting well past the
                                 # max can leapfrog even new singers for ONE song
                                 # (then their wait resets and they drop back)
     w_priority_bias: float = 8000.0  # KJ manual bump up/down (per-entry priority_bias
@@ -97,6 +106,29 @@ class AutoOrderConfig:
 
     # Stickiness for a brand-new singer is scaled by this (they should move freely up).
     new_singer_stick_factor: float = 0.0
+
+    # --- Newcomer weave (2026-12 crowd-arrival fix) ---
+    # At most ``newcomer_max`` first-ever songs in any ``newcomer_window`` consecutive
+    # slots (counting the songs that played just before the queue — see
+    # ``compute_auto_order(recent_first=...)``). Default 2 in 3 = "two new singers, then
+    # someone who's already sung". 0 disables. Replays of real nights: 2-in-4 left the
+    # newcomers of a busy night waiting up to ~2 h for their first song; 2-in-3 kept both
+    # groups' worst waits roughly level (docs/archive/2026-12-13-new-singer-weave-plan.md).
+    newcomer_window: int = 3
+    newcomer_max: int = 2
+    # Penalty for a first song that would breach the window. Dominates every soft term
+    # (so it reliably holds a newcomer back a slot) but sits BELOW the KJ bump (8000), so
+    # a KJ "bump up" on a new singer still wins, and far below the back-to-back veto.
+    w_newcomer_cap: float = 5000.0
+
+    # --- Arrival-relative fairness (2026-12 crowd-arrival fix) ---
+    # When on, "songs sung" in the fairness term is scaled by how long this singer has
+    # been here compared with the longest-present singer in the queue: 1 song in 40 min
+    # counts like ~4.5 songs for someone who's been here 3 h. Stops a late arrival's 2nd
+    # and 3rd songs leapfrogging regulars just because their nightly count is lower.
+    # Needs ``EntryView.here_minutes``; entries without it use the raw count.
+    rate_fairness: bool = True
+    rate_floor_minutes: float = 30.0  # nobody counts as here for less than this
 
 
 # ---------------------------------------------------------------------------
@@ -130,6 +162,9 @@ class EntryView:
     priority_bias: int = 0           # KJ manual bump: +1 up, -1 down, 0 normal. Adds a
                                      # strong scoring term so the weave leans this entry
                                      # earlier/later (never overriding the back-to-back veto).
+    here_minutes: Optional[float] = None  # minutes since this singer FIRST put a song in
+                                     # tonight (group: the longest-present member). Drives
+                                     # arrival-relative fairness; None -> raw sung count.
 
     def __post_init__(self):
         if not self.members:
@@ -218,6 +253,7 @@ def build_entry_views(entries):
             duration=e.get("duration"),
             being_made=being_made,
             priority_bias=int(e.get("priority_bias") or 0),
+            here_minutes=e.get("here_minutes"),
         ))
     return views
 
@@ -234,11 +270,16 @@ def _slot_minutes(e, config):
 # Core algorithm
 # ---------------------------------------------------------------------------
 
-def compute_auto_order(entries, config=None, trace=False):
+def compute_auto_order(entries, config=None, trace=False, recent_first=()):
     """Compute a fair reordering of the visible rotation queue.
 
     ``entries`` is a list of :class:`EntryView` in current display order.
     Returns an :class:`AutoOrderResult`.
+
+    ``recent_first`` lists, oldest first, whether each of the songs performed just
+    BEFORE row 1 was that singer's first song tonight. It seeds the newcomer weave so
+    the cap holds across the queue boundary (two newcomers just sang -> row 1's
+    neighbourhood already has its quota). Empty = no history (e.g. start of night).
 
     Entries still ``being_made`` are pinned to the very bottom (in their existing
     relative order) and held out of the weave entirely; only the remaining entries
@@ -258,7 +299,8 @@ def compute_auto_order(entries, config=None, trace=False):
 
     locked_idx = _locked_indices(woven_input, config)
     slot_trace = [] if trace else None
-    result_order = _weave(woven_input, locked_idx, config, slot_trace) + making
+    result_order = _weave(woven_input, locked_idx, config, slot_trace,
+                          recent_first=recent_first) + making
 
     # Build placements + rationale. Making entries were never woven, so their reason
     # reflects the pin, not the locked head.
@@ -285,7 +327,33 @@ def compute_auto_order(entries, config=None, trace=False):
     )
 
 
-def _weave(entries, locked_idx, config, slot_trace=None):
+@dataclass
+class _WeaveCtx:
+    """Per-weave state the scoring terms need beyond the candidate itself."""
+
+    ref_here: Optional[float] = None   # longest time-here among woven entries (minutes)
+    first_flags: list = field(default_factory=list)  # per filled slot (history first):
+                                       # True where that slot is someone's first song
+
+
+def _is_first_song(e, slot, member_slots):
+    """True if this entry would be its singer's first song tonight at ``slot``."""
+    return e.sung == 0 and _placed_before(e, slot, member_slots) == 0
+
+
+def _newcomer_cap_hit(e, slot, member_slots, ctx, config):
+    """True if placing ``e`` (a first song) at ``slot`` would put more than
+    ``newcomer_max`` first songs inside a ``newcomer_window``-slot stretch."""
+    if not config.newcomer_window or ctx is None:
+        return False
+    if not _is_first_song(e, slot, member_slots):
+        return False
+    look_back = config.newcomer_window - 1
+    recent = ctx.first_flags[-look_back:] if look_back > 0 else []
+    return sum(1 for f in recent if f) >= config.newcomer_max
+
+
+def _weave(entries, locked_idx, config, slot_trace=None, recent_first=()):
     """Scored greedy weave of ``entries`` (list[EntryView]) → new ordered list.
 
     Rows are positional in the passed list; ``locked_idx`` (from ``_locked_indices``)
@@ -346,6 +414,9 @@ def _weave(entries, locked_idx, config, slot_trace=None):
     # who last sang 100 min ago keeps a huge overdue boost on ALL their queued songs
     # and sings repeatedly ahead of a brand-new singer.
     member_last_time = {}
+    heres = [e.here_minutes for e in entries if e.here_minutes is not None]
+    ctx = _WeaveCtx(ref_here=max(heres) if heres else None,
+                    first_flags=[bool(f) for f in recent_first])
     open_set = set(open_slots)
     time_ahead = 0.0
     for pos in range(n):
@@ -355,16 +426,18 @@ def _weave(entries, locked_idx, config, slot_trace=None):
                 slot_trace.append({"slot": pos, "kind": "locked", "entry_id": e.id,
                                    "starts_in_minutes": round(time_ahead, 1),
                                    "candidates": []})
+            ctx.first_flags.append(_is_first_song(e, pos, member_slots))
             for m in e.members:
                 member_last_time[m] = time_ahead
             time_ahead += _slot_minutes(e, config)
             continue
         candidates = [q[0] for q in remaining.values() if q]
         best = _pick_best(candidates, pos, member_slots, bumped_ids,
-                          time_ahead, member_last_time, config)
+                          time_ahead, member_last_time, config, ctx)
         if slot_trace is not None:
             slot_trace.append(_trace_slot(candidates, best, pos, member_slots, bumped_ids,
-                                          time_ahead, member_last_time, config))
+                                          time_ahead, member_last_time, config, ctx))
+        ctx.first_flags.append(_is_first_song(best, pos, member_slots))
         remaining[best.owner].pop(0)
         result[pos] = best
         for m in best.members:
@@ -399,7 +472,8 @@ def _locked_indices(entries, config):
     return locked
 
 
-def _pick_best(candidates, slot, member_slots, bumped_ids, time_ahead, member_last_time, config):
+def _pick_best(candidates, slot, member_slots, bumped_ids, time_ahead, member_last_time,
+               config, ctx=None):
     """Return the highest-scoring eligible candidate for ``slot``.
 
     Back-to-back (any shared member at distance 1) carries a near-infinite penalty,
@@ -413,10 +487,13 @@ def _pick_best(candidates, slot, member_slots, bumped_ids, time_ahead, member_la
     best = None
     best_score = None
     for e in candidates:
-        score = _score(e, slot, member_slots, time_ahead, member_last_time, config)
+        score = _score(e, slot, member_slots, time_ahead, member_last_time, config, ctx)
         # A bumped duplicate placed back inside the top five is strongly penalised.
         if id(e) in bumped_ids and slot < config.lock_head:
             score -= config.w_bump_top5
+        # Newcomer weave: too many first songs in a row -> this one waits a slot.
+        if _newcomer_cap_hit(e, slot, member_slots, ctx, config):
+            score -= config.w_newcomer_cap
         # Deterministic tiebreak: higher score, then earliest submission, then
         # lowest original index, then id — no randomness (keeps replays stable).
         key = (score, -e.seq, -e.orig_index, -(e.id or 0))
@@ -468,7 +545,7 @@ def _projected_wait(e, time_ahead, member_last_time, config):
     return time_ahead - last_t
 
 
-def _score_terms(e, slot, member_slots, time_ahead, member_last_time, config):
+def _score_terms(e, slot, member_slots, time_ahead, member_last_time, config, ctx=None):
     """Score a candidate for a given slot, term by term. Higher total = place sooner.
 
     Returns a dict of every scoring term plus the context values that produced them
@@ -485,7 +562,18 @@ def _score_terms(e, slot, member_slots, time_ahead, member_last_time, config):
     # etc. — it defers to others who will still be more under-served at that point,
     # instead of every one of a burst-singer's songs staying maximally urgent.
     projected_sung = e.sung + _placed_before(e, slot, member_slots)
-    fairness = config.w_fair * (1.0 / (1.0 + projected_sung))
+    # Arrival-relative fairness: scale the count by (longest time here) / (own time
+    # here), both projected to when this slot comes up. Someone here half as long as the
+    # longest-present singer counts each song double, so a late arrival's 2nd/3rd songs
+    # don't leapfrog regulars on a lower nightly count. 0 stays 0 (new singers are new).
+    fair_sung = projected_sung
+    if (config.rate_fairness and projected_sung > 0 and e.here_minutes is not None
+            and ctx is not None and ctx.ref_here is not None):
+        floor = config.rate_floor_minutes
+        ref = max(ctx.ref_here + time_ahead, floor)
+        own = max(e.here_minutes + time_ahead, floor)
+        fair_sung = projected_sung * (ref / own)
+    fairness = config.w_fair * (1.0 / (1.0 + fair_sung))
 
     # New-singer promotion boost — applies only while the singer is still projected
     # to be brand new (i.e. none of their songs is scheduled ahead of this slot).
@@ -541,6 +629,7 @@ def _score_terms(e, slot, member_slots, time_ahead, member_last_time, config):
         "fairness": fairness, "new_singer": promote, "wait": wait, "overdue": overdue,
         "stick": stick, "spacing": spacing, "priority": bias,
         "projected_sung": projected_sung, "projected_wait": projected_wait,
+        "fair_sung": fair_sung,
         "nearest_gap": dist,
     }
 
@@ -548,9 +637,9 @@ def _score_terms(e, slot, member_slots, time_ahead, member_last_time, config):
 _TERM_ORDER = ("fairness", "new_singer", "wait", "overdue", "stick", "spacing", "priority")
 
 
-def _score(e, slot, member_slots, time_ahead, member_last_time, config):
+def _score(e, slot, member_slots, time_ahead, member_last_time, config, ctx=None):
     """Total score for a candidate at ``slot`` (sum of ``_score_terms``)."""
-    t = _score_terms(e, slot, member_slots, time_ahead, member_last_time, config)
+    t = _score_terms(e, slot, member_slots, time_ahead, member_last_time, config, ctx)
     # Same summation order as the original single expression, so floating-point
     # totals (and therefore tie-breaks) are bit-for-bit unchanged.
     return (t["fairness"] + t["new_singer"] + t["wait"] + t["overdue"]
@@ -558,19 +647,24 @@ def _score(e, slot, member_slots, time_ahead, member_last_time, config):
 
 
 def _trace_slot(candidates, best, slot, member_slots, bumped_ids, time_ahead,
-                member_last_time, config):
+                member_last_time, config, ctx=None):
     """Decision record for one open slot: every eligible candidate's breakdown,
     best first (same ranking key as ``_pick_best``)."""
     rows = []
     for e in candidates:
-        t = _score_terms(e, slot, member_slots, time_ahead, member_last_time, config)
-        total = _score(e, slot, member_slots, time_ahead, member_last_time, config)
+        t = _score_terms(e, slot, member_slots, time_ahead, member_last_time, config, ctx)
+        total = _score(e, slot, member_slots, time_ahead, member_last_time, config, ctx)
         bump = 0.0
         if id(e) in bumped_ids and slot < config.lock_head:
             bump = -config.w_bump_top5
             total -= config.w_bump_top5
+        cap = 0.0
+        if _newcomer_cap_hit(e, slot, member_slots, ctx, config):
+            cap = -config.w_newcomer_cap
+            total -= config.w_newcomer_cap
         terms = {k: round(t[k], 2) for k in _TERM_ORDER}
         terms["bump_top5"] = round(bump, 2)
+        terms["newcomer_cap"] = round(cap, 2)
         rows.append({
             "entry_id": e.id,
             "total": round(total, 2),
