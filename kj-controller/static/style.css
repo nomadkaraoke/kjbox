@@ -3776,6 +3776,16 @@ body.col-resizing {
     text-align: center;
     box-shadow: 0 0 0 1px #1a1a1a;
 }
+/* KJ's "film them, send the clips, don't post" reminder. Spelled out, and solid
+   once the singer is up now or next, which is when the KJ has to act on it. */
+.rotation-photo-consent.photo-consent-private {
+    border-color: #4fc3f7;
+    color: #4fc3f7;
+    white-space: nowrap;
+}
+.photo-consent-label { margin-left: 4px; font-size: 11px; font-weight: 600; }
+.rotation-singing .photo-consent-private,
+.rotation-next .photo-consent-private { background: #4fc3f7; color: #1a1a1a; }
 /* Per-song override (2026-10-14): small ♪ badge, top-left. */
 .rotation-photo-consent.photo-consent-song::before {
     content: '\266A';

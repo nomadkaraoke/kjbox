@@ -143,6 +143,7 @@
     song_override_singer: 'singer set for this song',
     song_override_kj: 'KJ set for this song',
     night_default: 'singer’s answer for the night',
+    private_clips: 'wants the clips sent privately, not posted',
     kj_override: 'you set this on the review page',
     edited: 'added to this clip by hand',
     unknown: 'never answered',
@@ -513,7 +514,8 @@
         onchange: (e) => {
           const v = e.target.value || null;
           if (v === 'yes' && r.kj_consent === 'no' && !confirm(
-            `${r.name} said NO in the app (${REASONS[r.kj_reason] || r.kj_reason}).\n\nOnly mark them OK if they told you otherwise in person.`)) {
+            r.kj_reason === 'private_clips' ? `${r.name} asked for their clips privately, NOT posted.\n\nOnly mark them OK if they told you otherwise in person.`
+            : `${r.name} said NO in the app (${REASONS[r.kj_reason] || r.kj_reason}).\n\nOnly mark them OK if they told you otherwise in person.`)) {
             e.target.value = val || '';
             return;
           }
@@ -522,7 +524,7 @@
           renderConsent();
         },
       },
-      h('option', { value: '', selected: !val }, `As logged (${CONSENT_TXT[r.kj_consent] || r.kj_consent})`),
+      h('option', { value: '', selected: !val }, `As logged (${r.kj_reason === 'private_clips' ? '✗ send privately' : CONSENT_TXT[r.kj_consent] || r.kj_consent})`),
       h('option', { value: 'yes', selected: val === 'yes' }, '✓ OK to post (told me)'),
       h('option', { value: 'no', selected: val === 'no' }, '✗ Don’t post'));
       ul.append(h('li', { class: pending ? 'pending' : '' },

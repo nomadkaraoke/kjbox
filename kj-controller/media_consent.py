@@ -1,6 +1,8 @@
 """Per-song social-media consent resolution.
 
-A performer's consent for ONE song resolves as:
+A performer the KJ marked "film privately" (``private`` on their night default)
+is always 'no', reason 'private_clips', whatever the per-song choices say.
+Otherwise a performer's consent for ONE song resolves as:
 
 1. explicit per-song overrides for that person — the requester's own override
    (``sing_requests.media_consent``, only for the singer who made the request)
@@ -39,6 +41,8 @@ def _name_parts(name):
 
 def _resolve_one(name, request_row, kj_overrides, night_defaults):
     key = fold(name)
+    if ((night_defaults or {}).get(key) or {}).get("private"):
+        return "no", "private_clips"
     overrides = []
     if request_row and request_row.get("media_consent") in ("yes", "no") \
             and fold(request_row.get("singer_name")) == key:
@@ -66,8 +70,10 @@ def resolve_performer(name, request_row=None, kj_overrides=None, night_defaults=
     part by part: yes only if every part is yes."""
     consent, reason = _resolve_one(name, request_row, kj_overrides, night_defaults)
     handle = ((night_defaults or {}).get(fold(name)) or {}).get("instagram")
+    parts = _name_parts(name)
+    if any(((night_defaults or {}).get(fold(p)) or {}).get("private") for p in parts):
+        consent, reason = "no", "private_clips"
     if consent == "unknown":
-        parts = _name_parts(name)
         if len(parts) > 1:
             results = [_resolve_one(p, request_row, kj_overrides, night_defaults) for p in parts]
             consents = {c for c, _ in results}

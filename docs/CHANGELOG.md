@@ -2,6 +2,14 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-18 - "Film privately, don't post" for a singer (v0.161.0)
+
+Andrew: two singers "both wanted me to record them and share the clips with them privately, not post online". The 📷
+menu (rotation rows and the Singers panel) gains **Film privately, don't post** for the night. The marker then reads
+"📷 Film privately", solid blue when the singer is up now or next. Those songs are never `postable` in
+`/history/night-media` (reason `private_clips`), and only the KJ can change the mark: a "yes" from the singer's phone
+or on one song doesn't undo it. night-clips v0.6.4 labels them "send privately" in its consent panel.
+
 ## 2026-12-18 - Photo consent on every row of the Singers panel (v0.160.0)
 
 Andrew: "tonight singer Ky said yes to social photo posting, Mj said no - how can i record that?" The 📷 marker was

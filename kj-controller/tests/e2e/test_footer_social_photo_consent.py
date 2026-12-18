@@ -425,7 +425,39 @@ class TestPreferenceSections:
         ky.click()
         menu = page.locator(".photo-consent-menu")
         # No song on this row, so no per-song choices.
-        expect(menu.locator("button")).to_have_text(["OK all night", "No photos all night"])
+        expect(menu.locator("button")).to_have_text(
+            ["OK all night", "No photos all night", "Film privately, don\u2019t post"])
         menu.locator("button", has_text="OK all night").click()
         expect(ky).to_have_attribute("data-consent", "yes")
         assert posted == [{"singer": "Ky", "consent": "yes"}]
+
+    def test_film_privately_marks_the_singer(self, app_page):
+        page = app_page
+        posted = []
+
+        def entries(mj):
+            return [{"id": i, "position": i, "singer": n, "song_artist": "Creep - Radiohead",
+                     "status": st, "photo_consent": {n: c}, "song_consent": {n: "yes"}}
+                    for i, (n, st, c) in enumerate(
+                        (("Mj", "Up Next", mj), ("Lexi H", "Waiting", "private")), 1)]
+
+        def on_post(route):
+            posted.append(json.loads(route.request.post_data))
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(
+                {"success": True, "entries": entries("private"), "singer_stats": []}))
+        page.route("**/rotation/singer/photo-consent", on_post)
+        page.route("**/rotation", lambda r: r.abort())
+        page.evaluate("(e) => { rotationData = e; renderRotation(e); }", entries("yes"))
+        mj = page.locator('.rotation-entry[data-entry-id="1"] .rotation-photo-consent')
+        mj.click()
+        page.locator(".photo-consent-menu button", has_text="Film privately").click()
+        expect(mj).to_have_attribute("data-consent", "private")
+        expect(mj).to_contain_text("Film privately")
+        assert posted == [{"singer": "Mj", "consent": "private"}]
+        # Solid when up next, outline while waiting.
+        lexi = page.locator('.rotation-entry[data-entry-id="2"] .rotation-photo-consent')
+        expect(mj).to_have_css("background-color", "rgb(79, 195, 247)")
+        expect(lexi).not_to_have_css("background-color", "rgb(79, 195, 247)")
+        # A song-level yes can't apply, so the menu doesn't offer one.
+        lexi.click()
+        expect(page.locator(".photo-consent-menu button")).to_have_count(3)

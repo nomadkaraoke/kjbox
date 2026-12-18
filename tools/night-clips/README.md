@@ -115,7 +115,9 @@ On the review page:
 
 The kjbox resolves every performer on every song to `yes`, `no` or `unknown`. It checks for a
 per-song override first (set by the singer or the KJ). If there isn't one, it uses the singer's
-answer for the night. If there's no answer either, the result is unknown. This tool then sorts
+answer for the night. If there's no answer either, the result is unknown. A singer the KJ marked
+**Film privately, don't post** is always `no`, whatever the per-song answers say; the Singers' consent panel shows
+them as "send privately", and **Show excluded** lists their clips so you can find the ones to send. This tool then sorts
 each clip into one of four groups:
 
 | Clip state | Rule | On the page |
