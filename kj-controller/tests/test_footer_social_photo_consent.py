@@ -224,6 +224,27 @@ class TestKjConsentAndRotation:
         entry = next(e for e in resp.get_json()["entries"] if e["singer"] == "Andrew")
         assert entry["photo_consent"] == {"Andrew": None}
 
+    def test_singer_stats_carry_consent_after_last_song(self, flask_test_client, flask_app):
+        """A singer with nothing left in the queue has no rotation row, so the
+        Singers panel is the only place the KJ can see or set their answer."""
+        def stats(payload):
+            return {s["name"]: s["photo_consent"] for s in payload["singer_stats"]}
+        for name in ("Ky", "Mj"):
+            entry = flask_app.rotation.add_entry(name, "Song")
+            flask_app.rotation.update_status(entry["id"], "Done")
+        body = flask_test_client.get("/rotation").get_json()
+        assert body["entries"] == []
+        assert stats(body) == {"Ky": None, "Mj": None}
+
+        resp = flask_test_client.post("/rotation/singer/photo-consent",
+                                      json={"singer": "Ky", "consent": "yes"})
+        assert stats(resp.get_json()) == {"Ky": "yes", "Mj": None}
+        flask_app.sing_store.set_photo_consent("mj", "no")
+        assert stats(flask_test_client.get("/rotation").get_json()) == {"Ky": "yes", "Mj": "no"}
+        # Undo redraws the panel from its own response; the answers must survive it.
+        undone = flask_test_client.post("/rotation/undo", json={"confirm": True}).get_json()
+        assert stats(undone) == {"Ky": "yes", "Mj": "no"}
+
     def test_kj_validation(self, flask_test_client):
         assert flask_test_client.post("/rotation/singer/photo-consent",
                                       json={"singer": "", "consent": "yes"}).status_code == 400

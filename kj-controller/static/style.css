@@ -3930,6 +3930,8 @@ body.col-resizing {
 }
 .rotation-singer-item .rotation-photo-consent { flex-shrink: 0; }
 .rotation-singer-item .rotation-photo-consent { margin-left: 2px; }
+/* .singer-stats-info clips overflow; leave room for the "?" badge. */
+.singer-stats-info .rotation-photo-consent { flex-shrink: 0; margin: 5px 5px 5px 0; }
 .rotation-singer-pill {
     background: #2a2a2a;
     color: #ffdf6b;

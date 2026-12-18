@@ -3748,13 +3748,39 @@ def _add_singer_session_info(singer_stats, app=None):
             continue
 
 
+def _add_singer_photo_consent(singer_stats, app=None):
+    """Attach tonight's ``photo_consent`` ("yes"|"no"|None) to each singer stat.
+
+    Lets the Singers panel show and change it for singers with nothing left in
+    the queue, who have no rotation row to carry the marker. Best-effort.
+    """
+    app = app or current_app._get_current_object()
+    store = getattr(app, "sing_store", None)
+    if store is None:
+        return
+    try:
+        consents = store.get_photo_consents()
+    except Exception:
+        return
+    for s in singer_stats:
+        rec = consents.get(store.photo_consent_key(s.get("name")))
+        s["photo_consent"] = rec["consent"] if rec else None
+
+
+def _decorated_singer_stats(rotation, app=None):
+    """Singer stats with everything the KJ's Singers panel draws on each row."""
+    singer_stats = rotation.get_singer_stats()
+    _add_last_sang_to_singer_stats(singer_stats, rotation)
+    _add_singer_session_info(singer_stats, app)
+    _add_singer_photo_consent(singer_stats, app)
+    return singer_stats
+
+
 def _singer_action_response(rotation):
     """Build standard response for singer action routes."""
     entries = rotation.get_rotation()
     _decorate_rotation_entries(entries, rotation)
-    singer_stats = rotation.get_singer_stats()
-    _add_last_sang_to_singer_stats(singer_stats, rotation)
-    _add_singer_session_info(singer_stats)
+    singer_stats = _decorated_singer_stats(rotation)
     return jsonify({"success": True, "entries": entries, "singer_stats": singer_stats})
 
 
@@ -4064,9 +4090,7 @@ def get_rotation():
     try:
         entries = rotation.get_rotation()
         _decorate_rotation_entries(entries, rotation)
-        singer_stats = rotation.get_singer_stats()
-        _add_last_sang_to_singer_stats(singer_stats, rotation)
-        _add_singer_session_info(singer_stats)
+        singer_stats = _decorated_singer_stats(rotation)
         payload = {
             "entries": entries,
             "singer_stats": singer_stats,
@@ -4358,8 +4382,7 @@ def _auto_order_response(app, checkpoint=True):
     rotation = app.rotation
     entries = rotation.get_rotation()
     _decorate_rotation_entries(entries, rotation)
-    singer_stats = rotation.get_singer_stats()
-    _add_last_sang_to_singer_stats(singer_stats, rotation)
+    singer_stats = _decorated_singer_stats(rotation, app)
     return {
         "success": True,
         "changed": bool(result and result.changed),
@@ -5295,8 +5318,7 @@ def _undo_or_redo(direction):
 
         entries = rotation.get_rotation()
         _decorate_rotation_entries(entries, rotation)
-        singer_stats = rotation.get_singer_stats()
-        _add_last_sang_to_singer_stats(singer_stats, rotation)
+        singer_stats = _decorated_singer_stats(rotation)
         return jsonify({
             "success": True,
             "direction": direction,

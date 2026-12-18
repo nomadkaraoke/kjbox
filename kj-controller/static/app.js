@@ -6767,7 +6767,9 @@ async function autoRemoveCancelledEntry(entryId) {
 // unknown gets its own look (📷 with an amber "?" badge, no strike) so it can't be
 // mistaken for an explicit no. A per-song override ("not THIS song", from the
 // singer's phone or the KJ) wins over the night choice and adds a ♪ badge.
-// Click opens a menu: night-wide OK/no, or OK/no for this song only.
+// Click opens a menu: night-wide OK/no, or OK/no for this song only. Rows in the
+// Singers panel have no single song, so they pass an entry without an id and get
+// just the night-wide choices.
 function photoConsentMarker(entry, singerName) {
     const night = (entry.photo_consent || {})[singerName] || '';
     const songMap = entry.song_consent || {};
@@ -6820,9 +6822,11 @@ function openPhotoConsentMenu(anchor, entry, singerName, night, songKey) {
     menu.appendChild(head);
     item('OK all night', () => setSingerPhotoConsent(singerName, 'yes'), night === 'yes');
     item('No photos all night', () => setSingerPhotoConsent(singerName, 'no'), night === 'no');
-    const song = (entry.song_consent || {})[singerName] || '';
-    item('OK for this song only', () => setEntryMediaConsent(entry.id, singerName, 'yes'), song === 'yes');
-    item('Don\u2019t post THIS song', () => setEntryMediaConsent(entry.id, singerName, 'no'), song === 'no');
+    if (entry.id != null) {
+        const song = (entry.song_consent || {})[singerName] || '';
+        item('OK for this song only', () => setEntryMediaConsent(entry.id, singerName, 'yes'), song === 'yes');
+        item('Don\u2019t post THIS song', () => setEntryMediaConsent(entry.id, singerName, 'no'), song === 'no');
+    }
     if (songKey) {
         item('Clear song override', () => setEntryMediaConsent(entry.id, songKey, null), false);
     }
@@ -6860,6 +6864,7 @@ async function setSingerPhotoConsent(singer, consent) {
         });
         const data = await response.json();
         if (data.entries) { rotationData = data.entries; renderRotation(rotationData); }
+        if (data.singer_stats) renderSingerStats(data.singer_stats);
         showRotationIndicator(response.ok ? 'success' : 'error');
     } catch (e) {
         showRotationIndicator('error');
@@ -8104,6 +8109,11 @@ function buildSingerRow(singer) {
     name.className = 'singer-stats-name';
     name.textContent = singer.name;
     info.appendChild(name);
+
+    // Photo/video consent for the whole night. Here as well as on rotation rows so
+    // the KJ can still set it once the singer has nothing left in the queue.
+    info.appendChild(photoConsentMarker(
+        { photo_consent: { [singer.name]: singer.photo_consent } }, singer.name));
 
     // Device icon \u2014 only for singers with a real singer-UI device session, so
     // the KJ can tell them apart at a glance from duet-partner labels / KJ-added
