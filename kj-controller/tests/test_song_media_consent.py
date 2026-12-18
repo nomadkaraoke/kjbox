@@ -281,3 +281,58 @@ def test_singer_song_override_shows_on_rotation(flask_test_client, flask_app):
     entry = next(e for e in entries if e["id"] == store.get_request(req["id"])["linked_entry_id"])
     assert entry["song_consent"] == {"Mija": "no"}
     assert entry["photo_consent"] == {"Mija": "yes"}
+
+
+# --- "Film privately, don't post" (2026-12-18) -------------------------------------------
+
+class TestFilmPrivately:
+    def test_beats_song_level_yes(self):
+        d = {"mj": {"consent": "no", "private": True}}
+        req = {"singer_name": "Mj", "media_consent": "yes"}
+        p, postable = resolve_song({"singer": "Mj"}, req, {"mj": "yes", "*": "yes"}, d)
+        assert (p[0]["consent"], p[0]["reason"], postable) == ("no", "private_clips", False)
+
+    def test_one_private_partner_blocks_a_duet(self):
+        d = {"mj": {"consent": "no", "private": True}, "ky": {"consent": "yes"},
+             "mj & ky": {"consent": "yes"}}
+        assert resolve_song({"singers": ["Mj", "Ky"]}, night_defaults=d)[1] is False
+        p, postable = resolve_song({"singer": "Mj & Ky"}, night_defaults=d)
+        assert p[0]["reason"] == "private_clips" and postable is False
+
+    def test_only_the_kj_can_set_or_change_it(self, store):
+        with pytest.raises(ValueError):
+            store.set_photo_consent("Mj", "private")
+        store.set_photo_consent("Mj", "private", source="kj")
+        store.set_photo_consent("Mj", "yes", source="singer", instagram="mj")
+        assert store.get_photo_consent("Mj") == "no"
+        assert store.get_photo_consents()["mj"]["private"] is True
+        assert store.get_night_consent_defaults(TONIGHT)[0]["mj"]["private"] is True
+        store.set_photo_consent("Mj", "yes", source="kj")
+        assert store.get_photo_consents()["mj"] == {"consent": "yes", "source": "kj", "instagram": None}
+
+    @pytest.mark.parametrize("old,new", [("private", None), ("private", "yes"), ("yes", "private"),
+                                         ("no", "private")])
+    def test_survives_rename_and_merge(self, store, old, new):
+        store.set_photo_consent("Old", old, source="kj")
+        if new:
+            store.set_photo_consent("New", new, source="kj")
+        assert store.carry_photo_consent("Old", "New") == "no"
+        assert store.get_photo_consents()["new"]["private"] is True
+
+    def test_kj_marks_singer_and_night_media_excludes_them(self, flask_test_client, flask_app):
+        rot, token = flask_app.rotation, flask_app.sing_store.ensure_token()
+        entry = rot.add_entry("Lexi H", "Creep - Radiohead")
+        body = flask_test_client.post("/rotation/singer/photo-consent",
+                                      json={"singer": "Lexi H", "consent": "private"}).get_json()
+        row = next(e for e in body["entries"] if e["id"] == entry["id"])
+        assert row["photo_consent"] == {"Lexi H": "private"}
+        assert next(s for s in body["singer_stats"] if s["name"] == "Lexi H")["photo_consent"] == "private"
+        # Her phone re-sends a remembered "yes" with the next request.
+        assert _submit(flask_test_client, token, "Lexi H", consent="yes").status_code < 300
+        flask_test_client.post("/rotation/entry/media-consent",
+                               json={"entry_id": entry["id"], "consent": "yes"})
+        rot.update_status(entry["id"], "Done")
+        song = next(s for s in flask_test_client.get(
+            f"/history/night-media?night={TONIGHT}").get_json()["songs"] if s["singer"] == "Lexi H")
+        assert song["postable"] is False
+        assert song["performers"][0]["reason"] == "private_clips"

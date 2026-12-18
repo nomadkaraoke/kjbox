@@ -3748,8 +3748,16 @@ def _add_singer_session_info(singer_stats, app=None):
             continue
 
 
+def _kj_consent_value(rec):
+    """A ``get_photo_consents`` record as the KJ UI shows it: "private" (film
+    them, don't post) is its own answer there, not just a "no"."""
+    if not rec:
+        return None
+    return "private" if rec.get("private") else rec["consent"]
+
+
 def _add_singer_photo_consent(singer_stats, app=None):
-    """Attach tonight's ``photo_consent`` ("yes"|"no"|None) to each singer stat.
+    """Attach tonight's ``photo_consent`` ("yes"|"no"|"private"|None) to each singer stat.
 
     Lets the Singers panel show and change it for singers with nothing left in
     the queue, who have no rotation row to carry the marker. Best-effort.
@@ -3764,7 +3772,7 @@ def _add_singer_photo_consent(singer_stats, app=None):
         return
     for s in singer_stats:
         rec = consents.get(store.photo_consent_key(s.get("name")))
-        s["photo_consent"] = rec["consent"] if rec else None
+        s["photo_consent"] = _kj_consent_value(rec)
 
 
 def _decorated_singer_stats(rotation, app=None):
@@ -3981,7 +3989,7 @@ def _add_media_meta(entries):
 
 
 def _add_photo_consent(entries, app=None):
-    """Attach ``photo_consent = {singer_name: "yes"|"no"|None}`` to each entry.
+    """Attach ``photo_consent = {singer_name: "yes"|"no"|"private"|None}`` to each entry.
 
     One map entry per singer on the row (duet rows list every partner) so the
     KJ UI can put a 📷 / struck-through 📷 marker beside each name. Tonight-
@@ -4017,7 +4025,7 @@ def _add_photo_consent(entries, app=None):
         out = {}
         for n in names:
             rec = consents.get(" ".join(n.split()).casefold()) if n else None
-            out[n] = rec["consent"] if rec else None
+            out[n] = _kj_consent_value(rec)
         e["photo_consent"] = out
         # Per-song overrides for THIS performance (KJ's, plus the singer's own
         # "don't post this one"): {name|'*': 'yes'|'no'}; 'no' wins a clash.
@@ -5384,7 +5392,8 @@ def rename_singer_route():
 def singer_photo_consent_route():
     """KJ sets/clears a singer's social-media photo consent for tonight.
 
-    Body: ``{singer, consent: "yes"|"no"|null}``.
+    Body: ``{singer, consent: "yes"|"no"|"private"|null}``. "private" = film
+    them and send them the clips, never post.
     """
     rotation = getattr(current_app, 'rotation', None)
     store = getattr(current_app, 'sing_store', None)
@@ -5395,8 +5404,8 @@ def singer_photo_consent_route():
     consent = data.get('consent')
     if not singer:
         return jsonify({"error": "singer is required"}), 400
-    if consent not in ('yes', 'no', None):
-        return jsonify({"error": "consent must be 'yes', 'no' or null"}), 400
+    if consent not in ('yes', 'no', 'private', None):
+        return jsonify({"error": "consent must be 'yes', 'no', 'private' or null"}), 400
     store.set_photo_consent(singer, consent, source='kj')
     return _singer_action_response(rotation)
 

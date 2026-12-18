@@ -853,6 +853,10 @@ class SingStore:
     # ------------------------------------------------------------------
 
     PHOTO_CONSENT_VALUES = ("yes", "no")
+    # KJ-only night choice: film this singer and send them the clips, but never
+    # post them. Stored as its own value and read back as consent "no" plus
+    # ``private: True``, so anything that only knows yes/no stays safe.
+    PHOTO_CONSENT_PRIVATE = "private"
 
     @staticmethod
     def photo_consent_key(name):
@@ -903,6 +907,10 @@ class SingStore:
     def set_photo_consent(self, name, consent, source="singer", instagram=_UNSET):
         """Record ``consent`` ('yes'/'no') for ``name``; ``None`` clears it.
 
+        The KJ can also set 'private' (film them, send the clips, don't post).
+        Only the KJ can change that again: a singer's phone re-sends its
+        remembered "yes" with each request, which must not undo it.
+
         ``instagram`` (optional) sets/clears the singer's handle; omitted keeps
         the stored one. Every change is also appended to photo_consent_events.
         Raises ValueError on an unknown value, blank name or bad handle.
@@ -910,10 +918,13 @@ class SingStore:
         key = self.photo_consent_key(name)
         if not key:
             raise ValueError("singer name is required")
-        if consent is not None and consent not in self.PHOTO_CONSENT_VALUES:
+        private_ok = source == "kj" and consent == self.PHOTO_CONSENT_PRIVATE
+        if consent is not None and consent not in self.PHOTO_CONSENT_VALUES and not private_ok:
             raise ValueError("consent must be 'yes', 'no' or null")
         handle_given = instagram is not self._UNSET
         handle = self.normalize_instagram(instagram) if handle_given else None
+        if source != "kj" and (self.get_photo_consents().get(key) or {}).get("private"):
+            return
         conn = self._get_conn()
         if consent is None:
             conn.execute("DELETE FROM singer_photo_consent WHERE name_key = ?", (key,))
@@ -941,6 +952,7 @@ class SingStore:
     def get_photo_consents(self):
         """``{name_key: {"consent", "source", "instagram"}}`` for choices made tonight.
 
+        A 'private' choice reads as consent "no" with an extra ``private: True``.
         Fails closed (empty) with no night marker, like phone resolution.
         """
         night_started = self.get_night_started_at()
@@ -951,7 +963,14 @@ class SingStore:
             "WHERE updated_at >= ?",
             (night_started,),
         ).fetchall()
-        return {r[0]: {"consent": r[1], "source": r[2], "instagram": r[3]} for r in rows}
+        return {r[0]: {**self._consent_fields(r[1]), "source": r[2], "instagram": r[3]}
+                for r in rows}
+
+    @classmethod
+    def _consent_fields(cls, stored):
+        if stored == cls.PHOTO_CONSENT_PRIVATE:
+            return {"consent": "no", "private": True}
+        return {"consent": stored}
 
     def get_photo_consent(self, name):
         """Tonight's consent for ``name`` ('yes'/'no') or None."""
@@ -961,7 +980,7 @@ class SingStore:
     def carry_photo_consent(self, old_name, new_name):
         """Carry tonight's consent across a rename/merge of ``old_name`` →
         ``new_name``. If both have a choice and they disagree, 'no' wins —
-        never widen permission on a guess. The Instagram handle and tonight's
+        never widen permission on a guess — and 'private' beats both. The Instagram handle and tonight's
         KJ per-song overrides follow too. Best-effort; returns the result."""
         self._carry_song_overrides(old_name, new_name)
         consents = self.get_photo_consents()
@@ -970,6 +989,10 @@ class SingStore:
             return None
         new = consents.get(self.photo_consent_key(new_name))
         handle = (new or {}).get("instagram") or old.get("instagram")
+        if old.get("private") or (new or {}).get("private"):
+            self.set_photo_consent(new_name, self.PHOTO_CONSENT_PRIVATE, source="kj",
+                                   instagram=handle)
+            return "no"
         if new and new["consent"] == old["consent"] and new.get("instagram") == handle:
             return new["consent"]
         merged = "no" if new and new["consent"] != old["consent"] else old["consent"]
@@ -1087,13 +1110,13 @@ class SingStore:
                 if consent is None:
                     out.pop(key, None)
                 else:
-                    out[key] = {"consent": consent, "instagram": handle}
+                    out[key] = {**self._consent_fields(consent), "instagram": handle}
             return out, "events"
         out = {}
         for key, consent, handle, updated in conn.execute(
                 "SELECT name_key, consent, instagram, updated_at FROM singer_photo_consent"):
             if night_of(updated) == night:
-                out[key] = {"consent": consent, "instagram": handle}
+                out[key] = {**self._consent_fields(consent), "instagram": handle}
         return out, "legacy"
 
     def get_tip_settings(self):

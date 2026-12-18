@@ -6770,10 +6770,13 @@ async function autoRemoveCancelledEntry(entryId) {
 // Click opens a menu: night-wide OK/no, or OK/no for this song only. Rows in the
 // Singers panel have no single song, so they pass an entry without an id and get
 // just the night-wide choices.
+// "private" (KJ only) = they asked to be filmed and sent the clips, not posted. It
+// beats every other choice and is spelled out, as it's the KJ's reminder to film.
 function photoConsentMarker(entry, singerName) {
     const night = (entry.photo_consent || {})[singerName] || '';
     const songMap = entry.song_consent || {};
-    const songVal = songMap[singerName] || songMap['*'] || '';
+    const isPrivate = night === 'private';
+    const songVal = isPrivate ? '' : (songMap[singerName] || songMap['*'] || '');
     const consent = songVal || night;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -6781,7 +6784,15 @@ function photoConsentMarker(entry, singerName) {
         + (songVal ? ' photo-consent-song' : '');
     btn.dataset.consent = consent || 'unknown';
     btn.textContent = '\ud83d\udcf7';   // 📷 ('no' is struck through, 'unknown' gets a ? badge, in CSS)
-    btn.title = songVal
+    if (isPrivate) {
+        const label = document.createElement('span');
+        label.className = 'photo-consent-label';
+        label.textContent = 'Film privately';
+        btn.appendChild(label);
+    }
+    btn.title = isPrivate
+        ? 'Film ' + singerName + ' and send them the clips. Do NOT post them (click to change)'
+        : songVal
         ? (songVal === 'yes'
             ? singerName + ' is OK with photos/videos of THIS song being posted (song override; click to change)'
             : singerName + ' does NOT want photos/videos of THIS song posted (song override; click to change)')
@@ -6793,7 +6804,7 @@ function photoConsentMarker(entry, singerName) {
     btn.setAttribute('aria-label', btn.title);
     btn.onclick = (ev) => {
         ev.stopPropagation();
-        openPhotoConsentMenu(btn, entry, singerName, night, songMap[singerName] ? singerName : (songMap['*'] ? '*' : null));
+        openPhotoConsentMenu(btn, entry, singerName, night, isPrivate ? null : songMap[singerName] ? singerName : (songMap['*'] ? '*' : null));
     };
     return btn;
 }
@@ -6822,7 +6833,8 @@ function openPhotoConsentMenu(anchor, entry, singerName, night, songKey) {
     menu.appendChild(head);
     item('OK all night', () => setSingerPhotoConsent(singerName, 'yes'), night === 'yes');
     item('No photos all night', () => setSingerPhotoConsent(singerName, 'no'), night === 'no');
-    if (entry.id != null) {
+    item('Film privately, don\u2019t post', () => setSingerPhotoConsent(singerName, 'private'), night === 'private');
+    if (entry.id != null && night !== 'private') {
         const song = (entry.song_consent || {})[singerName] || '';
         item('OK for this song only', () => setEntryMediaConsent(entry.id, singerName, 'yes'), song === 'yes');
         item('Don\u2019t post THIS song', () => setEntryMediaConsent(entry.id, singerName, 'no'), song === 'no');
