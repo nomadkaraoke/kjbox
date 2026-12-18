@@ -2,6 +2,13 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-18 - Photo consent on every row of the Singers panel (v0.160.0)
+
+Andrew: "tonight singer Ky said yes to social photo posting, Mj said no - how can i record that?" The 📷 marker was
+only on rotation rows, so once a singer's last song was done there was nowhere to set it. The Singers panel (Active,
+Done and Gone) now shows the same marker beside each name: tap for "OK all night" / "No photos all night". Per-song
+choices stay on the rotation row. `singer_stats` gains `photo_consent` ("yes"/"no"/null).
+
 ## 2026-12-13 - Auto Order weaves a crowd of new singers in with the regulars (v0.159.0)
 
 Andrew: "a big group came in, and the 'new singers go first' rule was too broadly applied ... the regulars

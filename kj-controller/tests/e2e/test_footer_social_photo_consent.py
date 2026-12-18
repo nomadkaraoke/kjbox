@@ -398,3 +398,34 @@ class TestPreferenceSections:
         notify.click()
         expect(page.locator('[data-testid="pref-box-notify"]')).to_contain_text("+15555550123")
 
+    def test_singers_panel_sets_consent_for_done_singer(self, app_page):
+        """Ky and Mj (2026-12-17) answered after their last song, when neither
+        had a rotation row left to carry the marker."""
+        page = app_page
+        posted = []
+
+        def stats(ky=None):
+            return [{"name": n, "status": "done", "entries_sung": 1, "entries_waiting": 0,
+                     "last_sang_minutes": 1, "entries": [], "photo_consent": c}
+                    for n, c in (("Mj", "no"), ("Ky", ky))]
+
+        def on_post(route):
+            posted.append(json.loads(route.request.post_data))
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(
+                {"success": True, "entries": [], "singer_stats": stats("yes")}))
+        page.route("**/rotation/singer/photo-consent", on_post)
+        # Hold off the poll so it can't replace the stubbed singers.
+        page.route("**/rotation", lambda r: r.abort())
+        page.evaluate("""(s) => { localStorage.setItem('kj-singers-done-collapsed', '0');
+                                  renderSingerStats(s); }""", stats())
+        mj = page.locator(".singer-stats-row", has_text="Mj").locator(".rotation-photo-consent")
+        ky = page.locator(".singer-stats-row", has_text="Ky").locator(".rotation-photo-consent")
+        expect(mj).to_have_attribute("data-consent", "no")
+        expect(ky).to_have_attribute("data-consent", "unknown")
+        ky.click()
+        menu = page.locator(".photo-consent-menu")
+        # No song on this row, so no per-song choices.
+        expect(menu.locator("button")).to_have_text(["OK all night", "No photos all night"])
+        menu.locator("button", has_text="OK all night").click()
+        expect(ky).to_have_attribute("data-consent", "yes")
+        assert posted == [{"singer": "Ky", "consent": "yes"}]
