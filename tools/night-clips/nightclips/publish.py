@@ -111,7 +111,13 @@ class Publisher:
             p.get_by_role("button", name=re.compile(r"^(New post|Create)$", re.I)),
             p.locator("svg[aria-label='New post']").locator("xpath=ancestor::*[self::a or @role='link' or @role='button'][1]"),
             p.locator("a:has(svg[aria-label='New post'])"),
+            # Dec 2026 sidebar: no "Create" menu; Post / Live video / Ad are links of their own.
+            p.locator("a[href='#']:has(svg[aria-label='Post'])"),
         ]
+
+    def new_post_dialog(self):
+        return [self.page.get_by_role("dialog").filter(
+            has_text=re.compile(r"Create new post|Drag photos and videos", re.I))]
 
     def is_logged_in(self) -> bool:
         return self.first_visible(self.create_button(), timeout_ms=1500) is not None
@@ -229,22 +235,23 @@ class Publisher:
         p = self.page
         self.click_any("create", self.create_button())
         p.wait_for_timeout(800)
-        # Newer UI shows a submenu (Post / Live video / Ad / AI). Older UI opens the dialog directly.
-        self.click_any(
-            "create > Post",
-            [
-                p.get_by_role("link", name=re.compile(r"^Post$", re.I)),
-                p.get_by_role("menuitem", name=re.compile(r"^Post$", re.I)),
-                p.get_by_role("button", name=re.compile(r"^Post$", re.I)),
-                p.locator("svg[aria-label='Post']").locator("xpath=ancestor::*[self::a or @role='link' or @role='button' or @role='menuitem'][1]"),
-            ],
-            timeout_ms=3000,
-            required=False,
-        )
-        dlg = self.first_visible(
-            [p.get_by_role("dialog").filter(has_text=re.compile(r"Create new post|Drag photos and videos", re.I))],
-            timeout_ms=SHORT,
-        )
+        # The Dec 2026 sidebar's Post link opens the dialog directly. The older UI shows a submenu
+        # (Post / Live video / Ad / AI) first. Never click Post again once the dialog is up: it
+        # covers the sidebar link and the click would hang.
+        dlg = self.first_visible(self.new_post_dialog(), timeout_ms=2500)
+        if dlg is None:
+            self.click_any(
+                "create > Post",
+                [
+                    p.get_by_role("link", name=re.compile(r"^Post$", re.I)),
+                    p.get_by_role("menuitem", name=re.compile(r"^Post$", re.I)),
+                    p.get_by_role("button", name=re.compile(r"^Post$", re.I)),
+                    p.locator("svg[aria-label='Post']").locator("xpath=ancestor::*[self::a or @role='link' or @role='button' or @role='menuitem'][1]"),
+                ],
+                timeout_ms=3000,
+                required=False,
+            )
+            dlg = self.first_visible(self.new_post_dialog(), timeout_ms=SHORT)
         if dlg is None:
             raise StepFailed("create: the 'Create new post' dialog didn't open")
 
