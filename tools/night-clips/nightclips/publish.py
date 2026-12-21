@@ -233,13 +233,15 @@ class Publisher:
 
     def open_new_post(self) -> None:
         p = self.page
+        *menu, _post_link = self.create_button()
+        has_menu = self.first_visible(menu, timeout_ms=1000) is not None
         self.click_any("create", self.create_button())
         p.wait_for_timeout(800)
         # The Dec 2026 sidebar's Post link opens the dialog directly. The older UI shows a submenu
         # (Post / Live video / Ad / AI) first. Never click Post again once the dialog is up: it
         # covers the sidebar link and the click would hang.
-        dlg = self.first_visible(self.new_post_dialog(), timeout_ms=2500)
-        if dlg is None:
+        dlg = self.first_visible(self.new_post_dialog(), timeout_ms=2500 if has_menu else SHORT)
+        if dlg is None and has_menu:
             self.click_any(
                 "create > Post",
                 [

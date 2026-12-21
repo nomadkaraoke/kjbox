@@ -16,6 +16,10 @@ def link(label, onclick="", href="#"):
 FLAT = link("Home", href="/") + link("Post", "window.clicks=(window.clicks||0)+1;openDlg()") + link("Live video")
 # Before: Create opens a submenu that holds Post.
 SUBMENU = link("Home", href="/") + link("New post", "showMenu()") + "<div id=m></div>"
+# Oldest: Create opens the dialog directly.
+DIRECT = link("Home", href="/") + link("New post", "openDlg()")
+# The flat sidebar when Instagram is slow to open the dialog.
+SLOW = link("Post", "window.clicks=(window.clicks||0)+1;setTimeout(openDlg,4500)")
 LOGGED_OUT = "<form><input name=username><input name=password type=password></form>"
 
 
@@ -46,7 +50,7 @@ def publisher(browser, tmp_path):
     page.close()
 
 
-@pytest.mark.parametrize("layout", [FLAT, SUBMENU], ids=["flat-sidebar", "create-submenu"])
+@pytest.mark.parametrize("layout", [FLAT, SUBMENU, DIRECT], ids=["flat-sidebar", "create-submenu", "create-direct"])
 def test_detects_login_and_opens_the_post_dialog(publisher, layout):
     publisher.page.set_content(html(layout))
     assert publisher.is_logged_in()
@@ -54,8 +58,9 @@ def test_detects_login_and_opens_the_post_dialog(publisher, layout):
     assert publisher.page.get_by_role("dialog").count() == 1
 
 
-def test_flat_sidebar_clicks_post_only_once(publisher):
-    publisher.page.set_content(html(FLAT))
+@pytest.mark.parametrize("layout", [FLAT, SLOW], ids=["fast", "slow-dialog"])
+def test_flat_sidebar_clicks_post_only_once(publisher, layout):
+    publisher.page.set_content(html(layout))
     publisher.open_new_post()
     assert publisher.page.evaluate("window.clicks") == 1
 
