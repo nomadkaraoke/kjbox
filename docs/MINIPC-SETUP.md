@@ -32,7 +32,7 @@ Step-by-step guide to set up the Nomad Karaoke mini PC to run the same karaoke s
 | yt-dlp | 2025.07.21 | Already installed |
 | git | 2.43.0 | Already installed |
 | avahi-daemon | — | Already running, broadcasting `nomadpc.local` |
-| cloudflared | — | `cloudflared-nomad.service`: remote-managed tunnel `nomad-kjbox` to `kjbox`/`sing` (web), `kjvnc` (VNC), `kjssh` (SSH) `.nomadkaraoke.com` — see §2.6 |
+| cloudflared | — | `cloudflared-nomad.service`: remote-managed tunnel `nomad-kjbox` to `kjbox`/`sing` (web, incl. the VNC preview websocket at `kjbox…/websockify`), `kjssh` (SSH) `.nomadkaraoke.com` — see §2.6 |
 | Tailscale | — | Already installed, IP `100.82.90.111` |
 | PipeWire | 1.0.5 | Audio server (replaces PulseAudio/raw ALSA) |
 
@@ -301,7 +301,6 @@ not Andrew's personal account.
 | Hostname | Service | Purpose |
 |----------|---------|---------|
 | `kjbox.nomadkaraoke.com` | `https://localhost:443` | KJ Controller web UI (Access-gated) |
-| `kjvnc.nomadkaraoke.com` | `http://localhost:6080` | Websockify (VNC preview WebSocket; **not** Access-gated, see §2.7) |
 | `kjssh.nomadkaraoke.com` | `ssh://localhost:22` | SSH remote access (**not** Access-gated; keys only from here, §1.5) |
 | `sing.nomadkaraoke.com` | `https://localhost:443` | **Public** singer request form (no Access) |
 
@@ -313,8 +312,6 @@ dashboard → Zero Trust → Networks → Tunnels → nomad-kjbox):
 ingress:
   - hostname: kjssh.nomadkaraoke.com
     service: ssh://localhost:22
-  - hostname: kjvnc.nomadkaraoke.com
-    service: http://localhost:6080
   - hostname: kjbox.nomadkaraoke.com
     service: https://localhost:443
     originRequest:
@@ -328,7 +325,7 @@ ingress:
 
 **Notes:**
 - `noTLSVerify: true` is needed because the origin uses a mkcert certificate (not publicly trusted)
-- The websockify hostname (`kjvnc`) is on a separate ingress because Cloudflare tunnels don't support path-based routing on the same hostname
+- The VNC preview websocket is **not** its own hostname: Caddy proxies `kjbox.nomadkaraoke.com/websockify` to websockify (:6080), so it sits behind the KJ Controller Access app. `kjvnc.nomadkaraoke.com` (its own ingress, no Access) was retired 2026-12-22 (kjbox #357, karaoke-gen #1291)
 - `sing.nomadkaraoke.com` is served by the same Flask app as `kjbox.*`, but a Flask `before_request` guard blocks every route except `/sing/*` when the Host header matches the public hostname — so admin endpoints can never leak via the public tunnel
 - DNS: each hostname is a proxied CNAME to `04c88337-f076-45ed-bc19-4ac1222b4228.cfargotunnel.com` in the Nomad account's nomadkaraoke.com zone
 
@@ -342,7 +339,7 @@ tunnel deleted from the personal account. Its old config/credentials were moved 
 Cloudflare Access protects the tunnel endpoints so only authorized users can access the controller remotely. This is configured in the Cloudflare Zero Trust dashboard (not on the device).
 
 **Setup:** https://one.dash.cloudflare.com/ (Nomad Karaoke account, team domain `nomadkaraoke.cloudflareaccess.com`) → Access → Applications
-- **Application "KJ Controller":** Self-hosted, covers `kjbox.nomadkaraoke.com` only. `kjvnc` and `kjssh` currently have **no** Access application (same as before the account move); SSH still requires key auth
+- **Application "KJ Controller":** Self-hosted, covers `kjbox.nomadkaraoke.com` (and so the VNC preview at `/websockify`). `kjssh` has **no** Access application; SSH is key-only from the tunnel (§1.5)
 - **`sing.nomadkaraoke.com`:** **NO Access policy**; this is the singer request form and must be reachable by anyone with a QR
 - **Auth method:** One-time PIN — user enters email, receives one-time code
 - **Policy (allow):** `andrew.d.beveridge@gmail.com`, `david.t.axe@gmail.com`, any `@nomadkaraoke.com`, any `@beveridge.uk`
@@ -460,7 +457,7 @@ EOF
 - `media_folders` — scanned into a local JSON index (`media_index.json`). Good for small collections like YTDownloads. **Do NOT add large external drives here** — use the external catalog instead.
 - `external_file_list` / `external_media_mount` — used by the SQLite FTS5 external catalog system for large collections like HyperMule (~415K files). See [Phase 6: USB External Drive](#phase-6-usb-external-drive) for details.
 - `tls_cert` / `tls_key` — when present, Flask serves HTTPS on port 443 instead of HTTP on port 80. See [Phase 5.6](#56-tls-certificates-configured).
-- `websockify_host` — tunnel hostname for VNC WebSocket. When accessing via tunnel (e.g., `kjbox.nomadkaraoke.com`), the noVNC client connects to this hostname. When accessing locally (`.local`, `localhost`, or IP), it connects directly to `hostname:6080`. Leave empty if not using a tunnel.
+- `websockify_host` — set (any non-empty value) to mark the box as tunnel-reachable. When accessing via the tunnel (e.g., `kjbox.nomadkaraoke.com`), the noVNC client connects to `wss://<that page's host>/websockify` (Caddy → :6080, behind Access); the value itself is no longer used as a hostname. When accessing locally (`.local`, `localhost`, or IP), it connects directly to `hostname:6080`. Leave empty if not using a tunnel.
 - `rotation_sheet_id` / `rotation_credentials_file` — (optional) Google Sheet ID and GCP service account key for singer rotation integration. When configured, a Rotation panel appears in the KJ Controller UI. Requires sharing the sheet with the service account email (Editor access).
 
 **Audio note:** This mini PC has PipeWire installed, but VLC bypasses it and uses ALSA directly for HDMI audio. PipeWire's HDMI routing doesn't reliably produce sound on this hardware. The `hdmiout` ALSA device (defined in `/etc/asound.conf`) maps directly to `hw:0,7`. See [AUDIO.md](AUDIO.md) for the full NomadPC audio setup and troubleshooting.
@@ -791,6 +788,13 @@ sudo systemctl enable --now x11vnc
 **Important flags:**
 - `-shared` — allows multiple simultaneous VNC connections. Without this, a new connection kicks the existing one.
 - `After=display-manager.service` + `WantedBy=multi-user.target` — avoids ordering cycle with `graphical.target` during shutdown.
+
+**Viewing the screen from a Mac with RealVNC Viewer** (x11vnc on :5900, VNC password auth):
+- On the nomadkj LAN (or any LAN the box is on): connect to `nomadpc.local` (mDNS). If mDNS is flaky on the GL.iNet
+  router, use `192.168.8.170` (the box's ethernet address there).
+- Remotely: there is no public VNC endpoint. Forward it through SSH (key-only via kjssh):
+  `ssh -f -N -L 127.0.0.1:5901:localhost:5900 nomadpctunnel`, then connect RealVNC to `localhost:5901`.
+  Andrew's laptop has this as `nomadpc-vnc` (`~/.local/bin`; `nomadpc-vnc stop` closes the forward).
 
 **Note:** The Pi uses RealVNC (proprietary, RA2ne auth). The mini PC uses x11vnc (open source, standard VNC auth). The websockify + noVNC browser preview should work with either — the key difference is the auth type. x11vnc uses standard VNC password auth which noVNC handles natively (no `serververification` workaround needed).
 
