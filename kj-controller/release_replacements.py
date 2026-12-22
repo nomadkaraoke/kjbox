@@ -109,6 +109,25 @@ def drop_superseded(rows, config, fields=("path", "file_path", "filename", "name
     return kept
 
 
+def drop_superseded_groups(groups, config):
+    """Grouped Divebar results (``{"artist", "title", "tracks": [...]}``) minus tracks of
+    replaced releases; a song left with no tracks is dropped."""
+    mapping = load_map(config)
+    if not mapping or not groups:
+        return groups
+    kept = []
+    for group in groups:
+        tracks = (group or {}).get("tracks") if isinstance(group, dict) else None
+        if not tracks:
+            kept.append(group)
+            continue
+        live = [t for t in tracks
+                if not superseded_by((t or {}).get("drive_path") or (t or {}).get("filename"), config, mapping)]
+        if live:
+            kept.append({**group, "tracks": live} if len(live) != len(tracks) else group)
+    return kept
+
+
 def replacement_file(new_code, config):
     """The new release's file in the NOMAD-720p mirror, or None if it hasn't arrived."""
     folder = master_dir(config)

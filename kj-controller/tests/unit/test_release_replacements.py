@@ -91,6 +91,24 @@ class TestMatching:
         rows = [{"path": f"/lib/{OLD}"}, {"filename": OLD}, {"file_path": f"/m/{NEW}"}, {"title": "x"}]
         assert rr.drop_superseded(rows, cfg) == [{"file_path": f"/m/{NEW}"}, {"title": "x"}]
 
+    def test_drop_superseded_groups_filters_divebar_tracks(self, cfg):
+        import divebar
+        write_manifest(cfg)
+        groups = divebar.group_results([
+            {"artist": "This Is Me Smiling", "title": "So Excited to Sleep", "brand_code": "NOMAD",
+             "drive_path": f"Nomad Karaoke/MP4-720p/{OLD}"},
+            {"artist": "This Is Me Smiling", "title": "So Excited to Sleep", "brand_code": "NOMAD",
+             "drive_path": f"Nomad Karaoke/MP4-720p/{NEW}"},
+            {"artist": "Other", "title": "Song", "drive_path": "Nomad Karaoke/MP4/NOMAD-0165 - Other.mp4"},
+            {"artist": "Kept", "title": "Song", "drive_path": "Community/KEPT-0001 - Kept - Song.mp4"},
+        ])
+        out = rr.drop_superseded_groups(groups, cfg)
+        assert [(g["artist"], [t["drive_path"].rsplit("/", 1)[-1] for t in g["tracks"]]) for g in out] == [
+            ("This Is Me Smiling", [NEW]),
+            ("Kept", ["KEPT-0001 - Kept - Song.mp4"]),
+        ]
+        assert rr.drop_superseded_groups(None, cfg) is None
+
     def test_drop_superseded_is_a_no_op_without_manifest(self, cfg):
         rows = [{"path": OLD}]
         assert rr.drop_superseded(rows, cfg) is rows

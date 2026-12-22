@@ -6098,7 +6098,7 @@ def unified_search(query, app, *, grouped=False, local_only=False,
             db_results = db_future.result()
         except Exception:
             db_results = []
-    db_results = release_replacements.drop_superseded(db_results, cfg)
+    db_results = release_replacements.drop_superseded_groups(db_results, cfg)
 
     # Mark KN tracks already present in the local library (singer-facing hint).
     for song in kn_results:
