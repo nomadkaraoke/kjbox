@@ -33,6 +33,7 @@ def test_load_config_includes_vnc_defaults(tmp_path):
     """VNC and TLS config keys have sensible defaults."""
     config = load_config(config_file=str(tmp_path / 'nonexistent.json'))
     assert config['websockify_port'] == 6080
+    assert config['websockify_listen'] == ''  # all interfaces unless a box sets e.g. 127.0.0.1 (NomadPC)
     assert config['vnc_target'] == 'localhost:5900'
     assert config['websockify_enabled'] is True
     assert 'tls_cert' in config

@@ -88,6 +88,7 @@ def load_config(config_file=None):
         # guide mix is being reworked (wrong-track + out-of-sync playback issues).
         "audio_processing_enabled": False,
         "websockify_port": 6080,
+        "websockify_listen": "",
         "vnc_target": "localhost:5900",
         "websockify_enabled": True,
         "tls_cert": os.path.join(APP_DIR, 'certs', 'cert.pem'),

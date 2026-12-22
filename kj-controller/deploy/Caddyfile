@@ -34,8 +34,17 @@
 	# VNC preview websocket. Via the tunnel the KJ page connects to wss://<its own host>/websockify, so
 	# the websocket shares the page's Cloudflare Access session (kjvnc.nomadkaraoke.com, which had no
 	# Access app, is retired). websockify ignores the path.
-	handle /websockify* {
+	# Only for localhost (cloudflared, so the tunnel path is behind Access), the KJ LAN (GL.iNet
+	# 192.168.8.0/24) and the tailnet; venue or guest Wi-Fi clients get 403.
+	@vnc_allowed {
+		path /websockify*
+		remote_ip 127.0.0.1/8 ::1 192.168.8.0/24 100.64.0.0/10 fd7a:115c:a1e0::/48
+	}
+	handle @vnc_allowed {
 		reverse_proxy 127.0.0.1:6080
+	}
+	handle /websockify* {
+		respond "VNC preview is only available on the KJ LAN, the tailnet or via kjbox.nomadkaraoke.com" 403
 	}
 
 	# Everything else → Flask app.
