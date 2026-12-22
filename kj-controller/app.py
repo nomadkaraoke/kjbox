@@ -613,8 +613,12 @@ def start_app():  # pragma: no cover
         if not os.path.isfile(ws_bin):
             ws_bin = shutil.which('websockify')
         if ws_bin:
-            log_message(f"Starting websockify on :{ws_port} -> {vnc_target}...", cfg)
-            ws_cmd = [ws_bin, str(ws_port), vnc_target]
+            # websockify_listen: bind address ("" = all interfaces). NomadPC sets 127.0.0.1: Caddy proxies
+            # /websockify to it, and only for localhost (the tunnel), the KJ LAN and the tailnet.
+            ws_listen = cfg.get('websockify_listen', '')
+            ws_source = f"{ws_listen}:{ws_port}" if ws_listen else str(ws_port)
+            log_message(f"Starting websockify on {ws_source} -> {vnc_target}...", cfg)
+            ws_cmd = [ws_bin, ws_source, vnc_target]
             tls_cert = cfg.get('tls_cert', '')
             tls_key = cfg.get('tls_key', '')
             if tls_cert and tls_key and os.path.isfile(tls_cert) and os.path.isfile(tls_key):

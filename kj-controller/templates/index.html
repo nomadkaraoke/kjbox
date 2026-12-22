@@ -1251,12 +1251,12 @@
             if (!pw) return;
 
             const wsProto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-            // Via the tunnel, use this page's own host: Caddy proxies /websockify to websockify, so the
-            // websocket rides the same Cloudflare Access session as the page (kjvnc.* is retired).
-            // On the LAN, connect to websockify's port directly.
-            const tunnelWsHost = window.KJ_CONFIG.websockifyHost;
-            const isTunnel = tunnelWsHost && !location.hostname.endsWith('.local') && location.hostname !== 'localhost' && !location.hostname.match(/^[\d.]+$/);
-            const wsHost = isTunnel ? (location.host + '/websockify') : (location.hostname + ':' + (window.KJ_CONFIG.websockifyPort || 6080));
+            // Boxes behind Caddy (websockify_host set, e.g. NomadPC) always use this page's own host:
+            // Caddy proxies /websockify to websockify (which listens on localhost only), so via the tunnel the
+            // websocket rides the page's Cloudflare Access session, and on the LAN it is limited to the KJ LAN
+            // and the tailnet. Other boxes (no proxy) connect to websockify's port directly.
+            const viaProxy = !!window.KJ_CONFIG.websockifyHost && location.protocol === 'https:';
+            const wsHost = viaProxy ? (location.host + '/websockify') : (location.hostname + ':' + (window.KJ_CONFIG.websockifyPort || 6080));
             const wsUrl = wsProto + wsHost;
             localStorage.setItem(STORAGE_KEY, pw);
             setStatus('Connecting...', '');
