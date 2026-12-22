@@ -79,10 +79,15 @@ User `nomad` (UID 1000) exists with autologin enabled. KJ Controller runs as thi
 
 SSH key `andrew@beveridge.uk` is already authorized in `/home/nomad/.ssh/authorized_keys`.
 
-Password authentication is still enabled (the `#PasswordAuthentication yes` line is commented out, meaning default=yes). To harden:
-```bash
-ssh nomadlocalkinodirect 'sudo sed -i "s/#PasswordAuthentication yes/PasswordAuthentication no/" /etc/ssh/sshd_config && sudo systemctl restart ssh'
-```
+Also authorized: `nomad-autopilot@andrewmastech` (the build host's Autopilot key, 2026-12-21; see workspace
+`docs/AUTOPILOT.md`).
+
+**Passwords are refused from the internet (2026-12-21).** `kjssh.nomadkaraoke.com` (§2.6) tunnels SSH here with no
+Cloudflare Access in front, and tunnel connections arrive from localhost, so password SSH had been reachable from
+anywhere. `/etc/ssh/sshd_config.d/10-tunnel-keys-only.conf` sets `PasswordAuthentication no`, with a `Match Address`
+block that allows passwords only from LAN (192.168/16, 10/8, 172.16/12) and Tailscale (100.64/10). Keys work from
+anywhere. Check with `sudo sshd -T -C addr=127.0.0.1,user=nomad,host=x | grep -i passwordauth` (expect `no`). Undo:
+delete the file and `sudo systemctl reload ssh`.
 
 ### 1.6 Disable Sleep/Screensaver/Power Management
 
@@ -297,7 +302,7 @@ not Andrew's personal account.
 |----------|---------|---------|
 | `kjbox.nomadkaraoke.com` | `https://localhost:443` | KJ Controller web UI (Access-gated) |
 | `kjvnc.nomadkaraoke.com` | `http://localhost:6080` | Websockify (VNC preview WebSocket; **not** Access-gated, see §2.7) |
-| `kjssh.nomadkaraoke.com` | `ssh://localhost:22` | SSH remote access (**not** Access-gated; sshd key auth) |
+| `kjssh.nomadkaraoke.com` | `ssh://localhost:22` | SSH remote access (**not** Access-gated; keys only from here, §1.5) |
 | `sing.nomadkaraoke.com` | `https://localhost:443` | **Public** singer request form (no Access) |
 
 **Current ingress** (remote config; read it with
