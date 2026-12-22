@@ -31,6 +31,13 @@
 		}
 	}
 
+	# VNC preview websocket. Via the tunnel the KJ page connects to wss://<its own host>/websockify, so
+	# the websocket shares the page's Cloudflare Access session (kjvnc.nomadkaraoke.com, which had no
+	# Access app, is retired). websockify ignores the path.
+	handle /websockify* {
+		reverse_proxy 127.0.0.1:6080
+	}
+
 	# Everything else → Flask app.
 	reverse_proxy 127.0.0.1:5001 {
 		header_up X-Forwarded-Proto https
