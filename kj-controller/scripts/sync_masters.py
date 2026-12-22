@@ -17,6 +17,7 @@ kill switch; `master_sync_delete_dry_run` logs the delete set without acting.
 """
 
 import fcntl
+import json
 import os
 import subprocess
 import sys
@@ -130,6 +131,51 @@ def _reconcile_deletions(config, src, dest, env, gcloud_bin):
     return deleted
 
 
+def _replacements_source(config, src):
+    """gs://.../files/Nomad Karaoke/release-replacements.json (next to the MP4-720p folder)."""
+    explicit = config.get("release_replacements_source")
+    if explicit:
+        return explicit
+    parent = src.rstrip("/").rsplit("/", 1)[0]
+    return f"{parent}/release-replacements.json" if parent.startswith("gs://") else ""
+
+
+def _sync_replacements_manifest(config, src, env, gcloud_bin):
+    """Download gen's list of replaced releases. Returns True when it changed.
+
+    Missing or unreadable -> keep the previous copy (never treat a failed read as
+    "no replacements"). Written atomically so the app never reads half a file."""
+    from release_replacements import manifest_path
+    source = _replacements_source(config, src)
+    if not source:
+        return False
+    try:
+        proc = subprocess.run([gcloud_bin, "storage", "cat", source], env=env,
+                              capture_output=True, text=True, timeout=120)
+    except Exception:  # noqa: BLE001
+        return False
+    if proc.returncode != 0:
+        return False
+    try:
+        data = json.loads(proc.stdout)
+        if not isinstance(data.get("replacements"), list):
+            return False
+    except (ValueError, AttributeError):
+        return False
+    path = manifest_path(config)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            if fh.read() == proc.stdout:
+                return False
+    except OSError:
+        pass
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(proc.stdout)
+    os.replace(tmp, path)
+    return True
+
+
 def run_sync(config, *, gcloud_bin="gcloud", requests_lib=requests):
     if not config.get("master_sync_enabled"):
         return {"changed": False, "copied": 0, "deleted": 0, "rescanned": False, "error": "disabled"}
@@ -163,6 +209,13 @@ def run_sync(config, *, gcloud_bin="gcloud", requests_lib=requests):
     # (deletes/renames propagate to the box). Guarded so a transient failure can't wipe it.
     deleted = _reconcile_deletions(config, src, dest, env, gcloud_bin)
 
+    replacements_changed = False
+    if config.get("release_replacements_enabled", True):
+        try:
+            replacements_changed = _sync_replacements_manifest(config, src, env, gcloud_bin)
+        except Exception:  # noqa: BLE001 - never fail the master sync over it
+            replacements_changed = False
+
     after = _snapshot(dest)
     # Change detection is filesystem-based (new/resized/removed files), NOT parsed from
     # gcloud stdout/stderr (whose format is not a stable contract).
@@ -181,7 +234,20 @@ def run_sync(config, *, gcloud_bin="gcloud", requests_lib=requests):
             rescanned = True
         except Exception:  # noqa: BLE001
             rescanned = False  # rescan will happen on the next natural scan anyway
-    return {"changed": changed, "copied": copied, "deleted": deleted, "rescanned": rescanned, "error": None}
+    relinked = None
+    if (changed or replacements_changed) and requests_lib is not None:
+        # A replacement can be published before its new master arrives: re-check on
+        # either change so queued singers move as soon as the new file is here.
+        apply_url = config.get("release_replacements_apply_url") or (
+            f"http://127.0.0.1:{config.get('app_bind_port', 5001)}/library/replacements/apply"
+        )
+        try:
+            resp = requests_lib.post(apply_url, timeout=30)
+            relinked = len((resp.json() or {}).get("changes") or [])
+        except Exception:  # noqa: BLE001
+            relinked = None
+    return {"changed": changed, "copied": copied, "deleted": deleted, "rescanned": rescanned,
+            "replacements_changed": replacements_changed, "relinked": relinked, "error": None}
 
 
 def _vocals_config_view(config):
@@ -204,6 +270,7 @@ def _vocals_config_view(config):
         config.get("download_folder", ""), "NOMAD-vocals-padded"
     )
     view["master_sync_delete_removed"] = config.get("vocals_sync_delete_removed", False)
+    view["release_replacements_enabled"] = False
     return view
 
 

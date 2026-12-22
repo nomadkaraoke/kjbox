@@ -99,3 +99,15 @@ delete) pokes `/rescan` so the index updates immediately.
 - `master_sync_max_deletes` (default `50`).
 
 - First post-move run may re-pull a few masters if local mtimes differ; subsequent runs are tiny.
+
+
+## Replaced releases (v0.162.0+)
+
+After the master rsync, `sync_masters.run_sync` also fetches gen's
+`files/Nomad Karaoke/release-replacements.json` (sibling of the `MP4-720p/` source; override with
+`release_replacements_source`) with the same SA key, writes it atomically to
+`release-replacements.json` next to `rotation.db` (override `release_replacements_file`), and on any
+change (manifest or masters) POSTs `http://127.0.0.1:<app_bind_port>/library/replacements/apply`
+(override `release_replacements_apply_url`). A failed or malformed read keeps the previous copy;
+`release_replacements_enabled: false` turns it off (the vocals-guide sync view always does).
+See `kj-controller/release_replacements.py`.

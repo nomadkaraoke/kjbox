@@ -2,6 +2,23 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-21 - Remade Nomad releases replace the old ones (v0.162.0)
+
+Andrew is remaking early Nomad tracks (e.g. NOMAD-0165 "This Is Me Smiling - So Excited to Sleep", 2023, remade as
+NOMAD-1986). gen's admin **Replaces Old** action (gen v0.302.0) deletes the old release everywhere it controls and
+publishes `gs://nomadkaraoke-divebar-files/files/Nomad Karaoke/release-replacements.json`. The master-sync timer now
+downloads it to `~/kjdata/release-replacements.json` (next to rotation.db; a copy in the NOMAD-720p mirror would be
+deleted by reconcile) and pokes `POST /library/replacements/apply`. The box then:
+
+- hides every copy of a replaced release from search (local, Library panel, singer search, Divebar rows), which
+  matters for the old file on the 4TB library drive that nothing deletes;
+- moves rotation entries that aren't on stage or done onto the new master once it has arrived (on manifest change,
+  on new masters, and at startup);
+- links the remake whenever a KJ links an old copy by hand.
+
+`GET /library/replacements` lists them. Matching is by the `NOMAD-#### - ` filename prefix. A failed or malformed
+download keeps the previous copy.
+
 ## 2026-12-18 - "Film privately, don't post" for a singer (v0.161.0)
 
 Andrew: two singers "both wanted me to record them and share the clips with them privately, not post online". The 📷
