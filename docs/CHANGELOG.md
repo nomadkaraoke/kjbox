@@ -2,6 +2,22 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-22 - Remote access locked down: SSH keys-only, kjvnc retired, VNC allowlist, Tailscale re-joined (v0.162.1–v0.162.3)
+
+The Cloudflare tunnel had exposed two things to the internet with no Access login: password SSH (`kjssh`) and VNC
+via websockify (`kjvnc`). Now:
+
+- **SSH:** `/etc/ssh/sshd_config.d/10-tunnel-keys-only.conf`: passwords only from LAN/Tailscale; keys anywhere
+  (2026-12-21). Build host's Autopilot key authorised for `nomad`.
+- **VNC preview:** `kjvnc.nomadkaraoke.com` deleted (karaoke-gen #1291); the KJ page uses
+  `kjbox.nomadkaraoke.com/websockify` behind the KJ Controller Access app (#357).
+- **VNC allowlist:** only localhost, the KJ LAN (192.168.8.0/24) and the tailnet reach VNC: x11vnc `-allow` drop-in,
+  websockify bound to 127.0.0.1 (`websockify_listen`, #359), Caddy `remote_ip` on `/websockify`.
+- **websockify orphan:** with `KillMode=process` websockify survived every restart since 2026-12-12, so new options
+  never applied; startup now stops a stale one first (#360).
+- **Tailscale:** re-joined Andrew's beveradb tailnet as `nomadpc.taildb15c0.ts.net` (100.65.135.97),
+  `--accept-dns=false`. RealVNC default entry: `nomadpc.taildb15c0.ts.net`. Details: MINIPC-SETUP.md §1.5, §2.5, §5.5.
+
 ## 2026-12-21 - Remade Nomad releases replace the old ones (v0.162.0)
 
 Andrew is remaking early Nomad tracks (e.g. NOMAD-0165 "This Is Me Smiling - So Excited to Sleep", 2023, remade as
