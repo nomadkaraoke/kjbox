@@ -33,7 +33,7 @@ Step-by-step guide to set up the Nomad Karaoke mini PC to run the same karaoke s
 | git | 2.43.0 | Already installed |
 | avahi-daemon | — | Already running, broadcasting `nomadpc.local` |
 | cloudflared | — | `cloudflared-nomad.service`: remote-managed tunnel `nomad-kjbox` to `kjbox`/`sing` (web, incl. the VNC preview websocket at `kjbox…/websockify`), `kjssh` (SSH) `.nomadkaraoke.com` — see §2.6 |
-| Tailscale | — | Already installed, IP `100.82.90.111` |
+| Tailscale | — | On Andrew's **beveradb** tailnet as `nomadpc.taildb15c0.ts.net` (100.65.135.97), see §2.5 |
 | PipeWire | 1.0.5 | Audio server (replaces PulseAudio/raw ALSA) |
 
 ### Not Installed (Need to Set Up)
@@ -276,7 +276,10 @@ ping nomadpc.local
 
 ### 2.5 Install Tailscale (DONE)
 
-Tailscale is installed and running. NomadPC's Tailscale IP: **`100.82.90.111`**
+**Re-joined 2026-12-22** to Andrew's **beveradb.github** tailnet (it had been logged out; the old IP 100.82.90.111 is
+gone): `nomadpc.taildb15c0.ts.net` = **`100.65.135.97`**. Joined with `tailscale up --hostname=nomadpc
+--accept-dns=false` (keep the venue/router DNS: `l.kjbox.cc` depends on it). `tailscaled` is enabled at boot. Disable
+key expiry for `nomadpc` in the Tailscale admin, or it drops off around 2027-06-20.
 
 ```bash
 # If reinstalling:
@@ -360,7 +363,7 @@ Host nomadpc
 
 # Tailscale (works from anywhere when Mac Tailscale is running)
 Host nomadpcts
-    HostName 100.82.90.111
+    HostName nomadpc.taildb15c0.ts.net
     User nomad
     Port 22
 
@@ -789,10 +792,18 @@ sudo systemctl enable --now x11vnc
 - `-shared` — allows multiple simultaneous VNC connections. Without this, a new connection kicks the existing one.
 - `After=display-manager.service` + `WantedBy=multi-user.target` — avoids ordering cycle with `graphical.target` during shutdown.
 
+**Who can reach VNC (2026-12-22):** only localhost, the KJ LAN (GL.iNet 192.168.8.0/24) and the tailnet; venue or
+guest Wi-Fi clients are refused. Enforced in three places:
+- x11vnc (:5900): drop-in `/etc/systemd/system/x11vnc.service.d/10-allow-networks.conf` adds
+  `-allow 127.0.0.1,192.168.8.,100.` (others are dropped right after the RFB version exchange).
+- websockify (:6080): `"websockify_listen": "127.0.0.1"` in NomadPC's local `config.json` (kjbox #359).
+- Caddy `/websockify` (the KJ page's VNC preview): `remote_ip` allowlist in `deploy/Caddyfile`; via the tunnel it is
+  behind the KJ Controller Access app.
+
 **Viewing the screen from a Mac with RealVNC Viewer** (x11vnc on :5900, VNC password auth):
-- On the nomadkj LAN (or any LAN the box is on): connect to `nomadpc.local` (mDNS). If mDNS is flaky on the GL.iNet
-  router, use `192.168.8.170` (the box's ethernet address there).
-- Remotely: there is no public VNC endpoint. Forward it through SSH (key-only via kjssh):
+- Anywhere, with Tailscale on: `nomadpc.taildb15c0.ts.net`. Use this one by default.
+- On the KJ LAN with no internet (Tailscale may not connect): `nomadpc.local`, or `192.168.8.170` if mDNS is flaky.
+- Fallback with no Tailscale: forward through SSH (key-only via kjssh):
   `ssh -f -N -L 127.0.0.1:5901:localhost:5900 nomadpctunnel`, then connect RealVNC to `localhost:5901`.
   Andrew's laptop has this as `nomadpc-vnc` (`~/.local/bin`; `nomadpc-vnc stop` closes the forward).
 
