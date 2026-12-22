@@ -400,6 +400,12 @@ def create_app(config=None):
     flask_app.chromium = ChromiumManager(cfg)
     flask_app.rotation = _init_rotation(cfg)
     flask_app.rotation.media = flask_app.media
+    try:
+        # Queued singers on a release that was replaced while the box was off.
+        import release_replacements
+        release_replacements.relink_rotation(flask_app.rotation, cfg)
+    except Exception as exc:  # noqa: BLE001 - never block startup
+        log_message(f"Replaced-release relink skipped: {exc}", cfg)
     flask_app.sing_store = SingStore(
         cfg.get('rotation_db_path', os.path.expanduser('~/kjdata/rotation.db'))
     )

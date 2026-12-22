@@ -1,6 +1,7 @@
 """Flask Blueprint with all route handlers."""
 
 import concurrent.futures
+import release_replacements
 import glob
 import json
 import logging
@@ -1630,6 +1631,23 @@ def master_sync_status():
     state = _master_sync_state(current_app._get_current_object())
     with state["lock"]:
         return jsonify({"running": state["running"], "result": state["result"]})
+
+
+@routes_bp.route('/library/replacements', methods=['GET'])
+def list_release_replacements():
+    """Replaced Nomad releases (old brand code -> remake), from gen's manifest."""
+    return jsonify({"replacements": release_replacements.load_map(current_app.kj_config)})
+
+
+@routes_bp.route('/library/replacements/apply', methods=['POST'])
+def apply_release_replacements():
+    """Move not-yet-sung rotation entries off replaced releases (master sync pokes this)."""
+    changes = release_replacements.relink_rotation(
+        getattr(current_app, 'rotation', None), current_app.kj_config)
+    if changes:
+        log_message(f"Moved {len(changes)} rotation entr{'y' if len(changes) == 1 else 'ies'} "
+                    f"onto remade releases", current_app.kj_config)
+    return jsonify({"success": True, "changes": changes})
 
 
 @routes_bp.route('/filler_music', methods=['GET'])
@@ -4578,6 +4596,8 @@ def link_rotation_file():
     # Index paths can be NFD while the drive is NFC (or vice versa): link the
     # spelling that exists so the gate, playback and Night Log all agree.
     file_path = existing_unicode_variant(file_path)
+    # Linking a copy of a replaced release links the remake instead.
+    file_path = release_replacements.resolve(file_path, getattr(current_app, 'kj_config', None))
 
     entry_id, err = _resolve_or_create_rotation_entry_id(data, rotation)
     if err:
@@ -6040,6 +6060,10 @@ def unified_search(query, app, *, grouped=False, local_only=False,
     for _overlap, _score, path, entry in fuzzy_hits[:LOCAL_FUZZY_LIMIT]:
         local_results.append(_build_local_media_row(app, path, entry))
 
+    # Copies of a release that was replaced by a remake never show (the old
+    # file may still be on the library drive).
+    local_results = release_replacements.drop_superseded(local_results, cfg)
+
     if local_only:
         # Live "Try Another" fast path — annotate + rank the local library only,
         # mirroring the flat search shape so the picker sorts best-first without
@@ -6074,6 +6098,7 @@ def unified_search(query, app, *, grouped=False, local_only=False,
             db_results = db_future.result()
         except Exception:
             db_results = []
+    db_results = release_replacements.drop_superseded_groups(db_results, cfg)
 
     # Mark KN tracks already present in the local library (singer-facing hint).
     for song in kn_results:
