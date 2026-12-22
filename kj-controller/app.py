@@ -183,6 +183,16 @@ def _get_secret_key(cfg):
         return os.urandom(32)
 
 
+def _kill_stale_websockify(ws_port, run=subprocess.run):
+    """Stop any websockify still serving ws_port before starting a new one.
+
+    kj-controller.service uses KillMode=process, so the websockify child outlives restarts. The new one then
+    can't bind the port and exits quietly, leaving the old process (and its old listen address/options)
+    running: on NomadPC one from 2026-12-12 survived until 2026-12-22."""
+    run(['pkill', '-f', rf'websockify .*(^|[ :]){ws_port} '], capture_output=True)
+    time.sleep(0.5)
+
+
 def _make_on_karaoke_end(overlay_mgr, coordinator):
     """Callback fired by the active renderer when a karaoke track ends naturally.
 
@@ -617,6 +627,7 @@ def start_app():  # pragma: no cover
             # /websockify to it, and only for localhost (the tunnel), the KJ LAN and the tailnet.
             ws_listen = cfg.get('websockify_listen', '')
             ws_source = f"{ws_listen}:{ws_port}" if ws_listen else str(ws_port)
+            _kill_stale_websockify(ws_port)
             log_message(f"Starting websockify on {ws_source} -> {vnc_target}...", cfg)
             ws_cmd = [ws_bin, ws_source, vnc_target]
             tls_cert = cfg.get('tls_cert', '')
