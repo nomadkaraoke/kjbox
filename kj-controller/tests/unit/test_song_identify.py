@@ -230,3 +230,52 @@ def test_self_titled_song_does_not_beat_the_title_search(tmp_path):
         assert r["best"]["artist"] == want, (q, r["candidates"])
     # Typing the name twice still means the self-titled song.
     assert ident.identify("bones bones")["best"]["artist"] == "BONES"
+
+
+def test_typed_start_of_a_title_beats_a_fuzzy_short_title(tmp_path):
+    # Live 2026-11-26: "Me and julio" auto-picked Ali G & Shaggy — Me Julie ("julio" ≈
+    # "julie", "and" found inside the artist name) and the singer requested it, though
+    # three songs' titles begin with exactly what he typed. A fuzzy match must not be
+    # auto-applied over a title that starts with the typed words: ask "Which one?"
+    # with the title-start match first.
+    _build_rows(tmp_path, [
+        ("Ali G and Shaggy", "Me Julie", 37, 1),
+        ("Paul Simon", "Me and Julio Down by the Schoolyard", 71, 1),
+        ("Simon & Garfunkel", "Me and Julio Down by the Schoolyard", 33, 1),
+        ("Me First and the Gimme Gimmes", "Me and Julio Down by the Schoolyard", 35, 1),
+        ("Toto", "Africa", 80, 1),
+        ("Bob Marley", "Africa Unite", 50, 1),
+    ])
+    ident = SongIdentifier(str(tmp_path / "song_id.db"))
+    for q in ("Me and julio", "me and jul"):
+        r = ident.identify(q)
+        assert r["status"] == "candidates", (q, r["status"], r["candidates"])
+        assert (r["best"]["artist"], r["best"]["title"]) == ("Paul Simon", "Me and Julio Down by the Schoolyard"), q
+        assert r["candidates"][0]["artist"] == "Paul Simon"
+    # The fuzzy song is still reachable when it's what was typed.
+    assert ident.identify("me julie")["best"]["title"] == "Me Julie"
+    # An exact title keeps winning over longer titles that start with it.
+    r = ident.identify("africa")
+    assert (r["status"], r["best"]["artist"]) == ("confident", "Toto")
+
+
+def test_artist_search_is_not_overridden_by_a_title_starting_with_the_name(tmp_path):
+    # Replay of real queries: "charlie puth" must not promote a song whose title
+    # merely starts with the artist's name over the artist's own songs.
+    _build_rows(tmp_path, [
+        ("Charlie Puth", "Attention", 80, 1),
+        ("Charlie Puth", "Charlie Be Quiet!", 60, 0),
+        ("Done For Me", "Charlie Puth & Kehlani", 20, 0),
+    ])
+    ident = SongIdentifier(str(tmp_path / "song_id.db"))
+    r = ident.identify("charlie puth")
+    assert r["best"]["artist"] == "Charlie Puth", r["candidates"]
+
+
+def test_dropped_g_spelling_counts_as_typed_exactly(tmp_path):
+    # Review: "livin" and "living" are one word to the scorer; the title-start guard
+    # must agree, or a correct "Livin'" leader is demoted for a "Living" cover.
+    from song_identify import _starts_title, _typed_exactly, Match
+    livin = Match("Bon Jovi", "Livin' on a Prayer", 1.0, 80, True, {"artist_cov": 0})
+    assert _typed_exactly(["living", "on", "a", "prayer"], livin)
+    assert _starts_title("living on a", livin)

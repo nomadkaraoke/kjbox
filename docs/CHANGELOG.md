@@ -2,6 +2,14 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
+## 2026-12-25 - Song identifier: typing the start of a title asks "Which one?" (v0.162.5)
+
+On 2026-11-26 a singer typed "Me and julio" and the identifier auto-picked Ali G & Shaggy — Me Julie (fuzzy
+"julio" ≈ "julie"); he requested it and it played. Now, when the leading guess is only a fuzzy title match and a
+shown song's title starts with exactly what was typed, the singer gets "Which one?" with that song first. Checked
+against every real query in `search_log.db` with the new `scripts/song_id_replay.py`: 12 of 3,254 changed. The
+frozen held-out eval set didn't change. Details: SONG-IDENTIFICATION.md §8.
+
 ## 2026-12-22 - Remote access locked down: SSH keys-only, kjvnc retired, VNC allowlist, Tailscale re-joined (v0.162.1–v0.162.3)
 
 The Cloudflare tunnel had exposed two things to the internet with no Access login: password SSH (`kjssh`) and VNC
