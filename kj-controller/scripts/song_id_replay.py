@@ -8,8 +8,9 @@ under /var/tmp first; never edit the live checkout):
   nice ./venv/bin/python scripts/song_id_replay.py OLD_DIR NEW_DIR \\
       [--db song_id.db] [--log search_log.db]
 
-OLD_DIR / NEW_DIR each hold a song_identify.py (text_normalize is imported from
-OLD_DIR). Read-only: opens both databases in read-only mode.
+OLD_DIR / NEW_DIR each hold a song_identify.py (its helpers, e.g. text_normalize,
+come from OLD_DIR if present, else from this checkout). Avoid the daily catalog sync
+(12:15 UTC): a rebuild mid-run would give the two versions different indexes. Read-only: opens both databases in read-only mode.
 """
 import argparse
 import importlib.util
@@ -42,6 +43,7 @@ def main():
     ap.add_argument("--log", default=os.path.join(HERE, "search_log.db"))
     a = ap.parse_args()
     sys.path.insert(0, a.old_dir)
+    sys.path.append(HERE)   # text_normalize etc. from this checkout if OLD_DIR lacks them
     old = _load("sid_old", os.path.join(a.old_dir, "song_identify.py")).SongIdentifier(a.db)
     new = _load("sid_new", os.path.join(a.new_dir, "song_identify.py")).SongIdentifier(a.db)
     if not (old.available and new.available):
