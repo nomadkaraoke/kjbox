@@ -1,6 +1,7 @@
 """Integration tests for Flask routes via test client."""
 
 import json
+import os
 import threading
 import time
 from unittest.mock import patch
@@ -1346,6 +1347,43 @@ def test_play_bare_cdg_with_sibling_mpv(
     args, kwargs = play_mock.call_args
     assert args[0] == str(cdg)
     assert kwargs['audio_file'] == str(mp3)
+
+
+def test_play_bare_cdg_with_stray_packets_mpv_uses_sanitized_copy(
+    flask_test_client, flask_app, tmp_media_dir, mocker
+):
+    """A bare .cdg whose stray packets fail mpv's probe plays from a sanitized
+    temp copy; the library file is left untouched."""
+    import cdg_sanitize
+    media_dir = tmp_media_dir / "media"
+    cdg = media_dir / "stray.cdg"
+    mp3 = media_dir / "stray.mp3"
+    good = bytes([0x09, 1, 0, 0]) + bytes(20)
+    stray = bytes([0x2c]) + bytes(23)
+    original = good * 16 + stray + good * 16
+    cdg.write_bytes(original)
+    mp3.write_text("a")
+
+    flask_app.vlc.enabled = True
+    flask_app.vlc.render_mode = 'mpv'
+    play_mock = mocker.patch.object(flask_app.vlc, 'play_video')
+
+    response = flask_test_client.post('/play',
+        data=json.dumps({"file_path": str(cdg)}),
+        content_type='application/json')
+    assert response.status_code == 200
+
+    import time
+    time.sleep(0.2)
+    play_mock.assert_called_once()
+    args, kwargs = play_mock.call_args
+    assert args[0] != str(cdg)
+    assert os.path.basename(args[0]) == "stray.cdg"
+    assert cdg_sanitize.needs_sanitize(args[0]) is False
+    assert kwargs['audio_file'] == str(mp3)
+    assert kwargs['display_path'] == str(cdg)
+    assert cdg.read_bytes() == original
+    flask_app.zip_playback.cleanup()
 
 
 def test_play_bare_cdg_with_sibling_vlc(

@@ -637,6 +637,18 @@ class MpvKaraokePlayer:
             if time_pos is not None and time_pos > 0:
                 self.audio_error = False
                 return
+            # mpv drops back to idle when it can't open the file at all (e.g.
+            # "Failed to recognize file format"). The song will never start, so
+            # say so now instead of after the full window: the KJ is staring at
+            # a blank screen and needs to pick another version.
+            if time_pos is None and self._get_property("idle-active") is True:
+                log_message(
+                    f"ERROR: mpv could not open {os.path.basename(self._last_file_path or '')}"
+                    " — nothing is playing; pick another version",
+                    self.config,
+                )
+                self.audio_error = True
+                return
         if not self.active:
             return
         log_message(
