@@ -2,7 +2,7 @@
 
 Device configuration changes. For Pi details, see [archive/NOMADPI-DETAILS.md](archive/NOMADPI-DETAILS.md). For mini PC setup, see [MINIPC-SETUP.md](MINIPC-SETUP.md).
 
-## 2026-12-25 - Song identifier: typing the start of a title asks "Which one?" (v0.162.4)
+## 2026-12-25 - Song identifier: typing the start of a title asks "Which one?" (v0.162.5)
 
 On 2026-11-26 a singer typed "Me and julio" and the identifier auto-picked Ali G & Shaggy — Me Julie (fuzzy
 "julio" ≈ "julie"); he requested it and it played. Now, when the leading guess is only a fuzzy title match and a
