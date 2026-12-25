@@ -146,6 +146,39 @@ def _same_song(a, b):
     return min(len(ta), len(tb)) >= 6 and fuzz.ratio(ta, tb) >= NEAR_DUP_TITLE_RATIO
 
 
+def _typed_exactly(words, match):
+    """Every typed word is a word of the song's title as typed (the last one may be
+    partly typed). False when any word only matched fuzzily ("julio" ≈ "julie") or
+    only inside the artist's name ("and" in "Ali G and Shaggy")."""
+    toks = set(song_norm(match.title).split())
+    *head, last = words
+    return all(w in toks for w in head) and any(t.startswith(last) for t in toks)
+
+
+def _starts_title(qnorm, match):
+    """The typed words are the start of the song's title ("me and jul" → "Me and
+    Julio Down by the Schoolyard")."""
+    return song_norm(_VERSION_SUFFIX_RE.sub("", match.title)).startswith(qnorm)
+
+
+def _title_start_override(words, qnorm, best, shown, ranked):
+    """A shown candidate whose title begins with exactly what was typed, when the
+    leader is only a fuzzy match on the title alone. None when the leader is fine."""
+    if len(words) < 2 or len(qnorm.replace(" ", "")) < 6:
+        return None
+    if best.detail.get("artist_cov", 0) > 0 or _starts_title(qnorm, best) or _typed_exactly(words, best):
+        return None
+    if any(song_norm(m.artist).startswith(qnorm) for m in ranked):
+        # An artist search ("charlie puth", "panic at the"): a song whose TITLE starts
+        # with the artist's name ("Charlie Puth & Kehlani") isn't what they mean.
+        return None
+    for m in shown:
+        if (m is not best and _starts_title(qnorm, m) and m.score >= CANDIDATE_SCORE
+                and m.detail.get("q_cov", 0) >= CANDIDATE_MIN_QCOV):
+            return m
+    return None
+
+
 def _edit_budget(word):
     n = len(word)
     if n <= 3:
@@ -504,4 +537,12 @@ class SongIdentifier:
             status = "candidates"
         else:
             status = "none"
+        if status != "none":
+            starter = _title_start_override(words, qnorm, best, ranked[:limit], ranked)
+            if starter is not None:
+                # Live 2026-11-26: "Me and julio" auto-picked Ali G & Shaggy — Me Julie
+                # (fuzzy "julio" ≈ "julie") over Paul Simon's "Me and Julio Down by the
+                # Schoolyard". Ask instead, with the title the singer is typing first.
+                best, status = starter, "candidates"
+                top = [starter.to_dict()] + [m.to_dict() for m in ranked[:limit] if m is not starter][:limit - 1]
         return {"status": status, "best": best.to_dict() | {"detail": best.detail}, "candidates": top}
