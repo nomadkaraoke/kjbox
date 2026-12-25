@@ -44,6 +44,8 @@ def main():
     sys.path.insert(0, a.old_dir)
     old = _load("sid_old", os.path.join(a.old_dir, "song_identify.py")).SongIdentifier(a.db)
     new = _load("sid_new", os.path.join(a.new_dir, "song_identify.py")).SongIdentifier(a.db)
+    if not (old.available and new.available):
+        sys.exit(f"song_id.db not found at {a.db}: pass --db (nothing was compared)")
     log = sqlite3.connect(f"file:{a.log}?mode=ro", uri=True)
     queries = [q for (q,) in log.execute(
         "SELECT DISTINCT query FROM search_events WHERE type='identify' AND query IS NOT NULL")]

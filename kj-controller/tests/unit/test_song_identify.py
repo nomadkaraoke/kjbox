@@ -270,3 +270,12 @@ def test_artist_search_is_not_overridden_by_a_title_starting_with_the_name(tmp_p
     ident = SongIdentifier(str(tmp_path / "song_id.db"))
     r = ident.identify("charlie puth")
     assert r["best"]["artist"] == "Charlie Puth", r["candidates"]
+
+
+def test_dropped_g_spelling_counts_as_typed_exactly(tmp_path):
+    # Review: "livin" and "living" are one word to the scorer; the title-start guard
+    # must agree, or a correct "Livin'" leader is demoted for a "Living" cover.
+    from song_identify import _starts_title, _typed_exactly, Match
+    livin = Match("Bon Jovi", "Livin' on a Prayer", 1.0, 80, True, {"artist_cov": 0})
+    assert _typed_exactly(["living", "on", "a", "prayer"], livin)
+    assert _starts_title("living on a", livin)

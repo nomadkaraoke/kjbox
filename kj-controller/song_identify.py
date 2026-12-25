@@ -146,19 +146,25 @@ def _same_song(a, b):
     return min(len(ta), len(tb)) >= 6 and fuzz.ratio(ta, tb) >= NEAR_DUP_TITLE_RATIO
 
 
+def _fold(text):
+    """Dropped-g spellings as one word ("living" = "livin"), as ``_word_sim`` and the
+    index build treat them."""
+    return " ".join(w[:-1] if len(w) >= 6 and w.endswith("ing") else w for w in text.split())
+
+
 def _typed_exactly(words, match):
     """Every typed word is a word of the song's title as typed (the last one may be
     partly typed). False when any word only matched fuzzily ("julio" ≈ "julie") or
     only inside the artist's name ("and" in "Ali G and Shaggy")."""
-    toks = set(song_norm(match.title).split())
-    *head, last = words
+    toks = set(_fold(song_norm(match.title)).split())
+    *head, last = _fold(" ".join(words)).split()
     return all(w in toks for w in head) and any(t.startswith(last) for t in toks)
 
 
 def _starts_title(qnorm, match):
     """The typed words are the start of the song's title ("me and jul" → "Me and
     Julio Down by the Schoolyard")."""
-    return song_norm(_VERSION_SUFFIX_RE.sub("", match.title)).startswith(qnorm)
+    return _fold(song_norm(_VERSION_SUFFIX_RE.sub("", match.title))).startswith(_fold(qnorm))
 
 
 def _title_start_override(words, qnorm, best, shown, ranked):
