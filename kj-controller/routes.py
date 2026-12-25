@@ -1239,7 +1239,9 @@ def handle_play():
             return jsonify({"error": "This is a graphics-only .cdg with no audio track — "
                                      "use the CDG+MP3 zip version instead."}), 400
         if getattr(vlc, 'render_mode', None) == RENDER_MODE_MPV:
-            actual_play_path = validated         # mpv renders the .cdg directly
+            # mpv renders the .cdg directly; a sanitized temp copy stands in
+            # when the library file has packets mpv's probe rejects.
+            actual_play_path = current_app.zip_playback.prepare_bare_cdg(validated)
             audio_file = audio_sibling
         else:
             actual_play_path = audio_sibling     # VLC auto-discovers the sibling .cdg

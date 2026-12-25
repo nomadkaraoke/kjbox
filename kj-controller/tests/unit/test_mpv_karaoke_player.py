@@ -614,6 +614,45 @@ def test_verify_playback_progress_flags_persistent_stall(player, mocker):
     assert player.audio_error is True
 
 
+def test_verify_playback_progress_flags_unopenable_file_immediately(player, mocker):
+    # mpv couldn't open the file ("Failed to recognize file format") and went
+    # back to idle: flag it on the first poll, not after the full window.
+    player.active = True
+    player.audio_error = False
+    player._last_file_path = '/tmp/x/Song.cdg'
+    props = mocker.patch.object(
+        player, '_get_property',
+        side_effect=lambda prop: {'time-pos': None, 'idle-active': True}[prop])
+    sleep = mocker.patch('mpv_manager.time.sleep')
+    log = mocker.patch('mpv_manager.log_message')
+
+    player._verify_playback_progress()
+
+    assert player.audio_error is True
+    assert sleep.call_count == 1
+    assert 'could not open Song.cdg' in log.call_args.args[0]
+    assert props.call_count == 2
+
+
+def test_verify_playback_progress_slow_open_is_not_a_failure(player, mocker):
+    # Still opening (no time-pos yet, but not idle) → keep waiting.
+    player.active = True
+    player.audio_error = False
+    seq = iter([(None, False), (None, False), (0.3, False)])
+    state = {}
+
+    def prop(name):
+        if name == 'time-pos':
+            state['cur'] = next(seq)
+            return state['cur'][0]
+        return state['cur'][1]
+
+    mocker.patch.object(player, '_get_property', side_effect=prop)
+    mocker.patch('mpv_manager.time.sleep')
+    player._verify_playback_progress()
+    assert player.audio_error is False
+
+
 def test_verify_playback_progress_noop_when_inactive(player, mocker):
     # Song was stopped/replaced before the check ran — don't touch audio_error.
     player.active = False

@@ -205,6 +205,32 @@ ssh nomadpc "curl -s -X POST http://127.0.0.1:5001/fix_audio -H 'Content-Type: a
 Track A auto-recovery (v0.68.0+) auto-restarts the engine and shows the KJ an amber banner if a
 file still crashes it, so a crash is a ~2s blip rather than a dead show.
 
+## A CDG Song Plays But Nothing Appears (mpv)
+
+**Symptoms:** the KJ plays a CDG (zip or `.cdg`+`.mp3`), filler fades out, the controller logs
+`Playback started for X.cdg`, but there is no picture and no sound. Other versions of the same song
+play fine.
+
+**Cause:** mpv never opened the file. ffmpeg's `cdg` demuxer probe scores a file 0 if any packet in
+its probe buffer has a command byte other than `0x00`/`0x09`; some authoring tools leave a couple of
+such stray packets near the start (typically packet 16). mpv then logs
+`Failed to recognize file format` and goes back to idle. The `ffmpeg` CLI and ffprobe still accept
+the file, so it looks healthy when you test it that way.
+
+**Fix (v0.162.4+):** `cdg_sanitize.py` zeroes stray packets in every extracted `.cdg` (a bare library
+`.cdg` gets a sanitized temp copy). Decoders ignore those packets, so graphics and timing are
+unchanged. If mpv still drops to idle, the KJ sees the "Playback may not be progressing" banner
+within a second and the journal says `ERROR: mpv could not open ...`.
+
+**Diagnose:** turn on mpv's log without restarting it, play the song, read the log:
+```bash
+# via the IPC socket /tmp/mpv-karaoke.sock: set_property msg-level all=v, then log-file /tmp/mpv.log
+grep -E "Failed to recognize|Opening failed|Found 'cdg'" /tmp/mpv.log
+```
+Don't set `demuxer-lavf-format` over IPC to force `cdg`: it also applies to the external `.mp3`,
+and setting it back to `""` breaks every later load until mpv is respawned (restart kj-controller
+while idle).
+
 ## 4TB USB SSD Drops Offline (Medium Not Present / 0 Capacity)
 
 **Symptoms:**

@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import zipfile
 
+import cdg_sanitize
+
 logger = logging.getLogger(__name__)
 
 
@@ -96,8 +98,33 @@ class ZipPlayback:
             self.cleanup()
             return None
 
+        # Zero stray subcode packets that make mpv refuse the .cdg (see
+        # cdg_sanitize). The temp dir is ours, so this never touches the library.
+        cdg_sanitize.sanitize_tree(self._temp_dir)
         self._chmod_tree(self._temp_dir)
         return self._temp_dir
+
+    def prepare_bare_cdg(self, cdg_path):
+        """Return a path mpv can open for a bare (un-zipped) library .cdg.
+
+        Usually that is ``cdg_path`` itself. When the file has stray packets
+        that fail mpv's probe, a sanitized copy is made in a fresh temp dir
+        (removed by the next extraction or ``cleanup``) and its path returned,
+        so the library file is never modified. Falls back to ``cdg_path`` if
+        the copy fails.
+        """
+        if not cdg_sanitize.needs_sanitize(cdg_path):
+            return cdg_path
+        self.cleanup()
+        try:
+            self._temp_dir = tempfile.mkdtemp(prefix='kj-zip-extract-')
+            copy = cdg_sanitize.sanitized_copy(cdg_path, self._temp_dir)
+        except OSError as exc:
+            logger.warning("Could not make a sanitized copy of %s: %s", cdg_path, exc)
+            self.cleanup()
+            return cdg_path
+        self._chmod_tree(self._temp_dir)
+        return copy
 
     def _chmod_tree(self, root):
         """Make the extracted tree world-readable (players may run as another
